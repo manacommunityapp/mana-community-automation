@@ -3,6 +3,7 @@ playwright-report/
 playwright-report-*/
 test-results/
 blob-report/
+.cache/
 .env
 .env.local
 .n8n/
