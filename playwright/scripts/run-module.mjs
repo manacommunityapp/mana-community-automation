@@ -1,0 +1,71 @@
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, "..", "..");
+const frontendRoot =
+  process.env.MANA_FRONTEND_ROOT || path.resolve(repoRoot, "..", "..", "frontend");
+
+const candidateNodeModules = [
+  path.join(repoRoot, "node_modules"),
+  path.join(frontendRoot, "node_modules"),
+  path.resolve(frontendRoot, "..", "..", "mana-community-app", "node_modules"),
+];
+
+const foundNodeModules = candidateNodeModules.find((dir) =>
+  fs.existsSync(path.join(dir, "@playwright", "test", "cli.js")),
+);
+
+if (!foundNodeModules) {
+  console.error(
+    "Playwright CLI not found in mana-community-automation, frontend/node_modules, or sibling mana-community-app/node_modules.",
+  );
+  process.exit(1);
+}
+
+const pwCli = path.join(foundNodeModules, "@playwright", "test", "cli.js");
+const moduleArg = process.argv[2] || "all";
+const extraArgs = process.argv.slice(3);
+
+const moduleConfigMap = {
+  all: "playwright/playwright.config.ts",
+  procurement: "playwright/modules/procurement/playwright.config.ts",
+  "cpos-crm": "playwright/modules/cpos-crm/playwright.config.ts",
+  "community-admin": "playwright/modules/community-admin/playwright.config.ts",
+  "resident-hub": "playwright/modules/resident-hub/playwright.config.ts",
+  "vendor-commerce": "playwright/modules/vendor-commerce/playwright.config.ts",
+  "operations-gate": "playwright/modules/operations-gate/playwright.config.ts",
+  "super-admin": "playwright/modules/super-admin/playwright.config.ts",
+  sports: "playwright/modules/sports/playwright.config.ts",
+  healthcare: "playwright/modules/healthcare/playwright.config.ts",
+  education: "playwright/modules/education/playwright.config.ts",
+  "service-provider": "playwright/modules/service-provider/playwright.config.ts",
+  workforce: "playwright/modules/workforce/playwright.config.ts",
+};
+
+const configPath = moduleConfigMap[moduleArg];
+if (!configPath) {
+  console.error(
+    `Unknown module '${moduleArg}'. Available: ${Object.keys(moduleConfigMap).join(", ")}`,
+  );
+  process.exit(1);
+}
+
+const env = { ...process.env };
+env.NODE_PATH = env.NODE_PATH
+  ? `${foundNodeModules}${path.delimiter}${env.NODE_PATH}`
+  : foundNodeModules;
+
+const res = spawnSync(
+  process.execPath,
+  [pwCli, "test", "-c", configPath, ...extraArgs],
+  {
+    cwd: repoRoot,
+    env,
+    stdio: "inherit",
+  },
+);
+
+process.exit(res.status ?? 1);

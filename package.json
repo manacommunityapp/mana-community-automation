@@ -1,0 +1,27 @@
+{
+  "name": "@manacommunityapp/automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Module-wise Playwright E2E automation suite for the Mana Community ecosystem",
+  "scripts": {
+    "test:all": "node playwright/scripts/run-module.mjs all",
+    "test:procurement": "node playwright/scripts/run-module.mjs procurement",
+    "test:cpos-crm": "node playwright/scripts/run-module.mjs cpos-crm",
+    "test:community-admin": "node playwright/scripts/run-module.mjs community-admin",
+    "test:resident-hub": "node playwright/scripts/run-module.mjs resident-hub",
+    "test:vendor-commerce": "node playwright/scripts/run-module.mjs vendor-commerce",
+    "test:operations-gate": "node playwright/scripts/run-module.mjs operations-gate",
+    "test:super-admin": "node playwright/scripts/run-module.mjs super-admin",
+    "test:sports": "node playwright/scripts/run-module.mjs sports",
+    "test:healthcare": "node playwright/scripts/run-module.mjs healthcare",
+    "test:education": "node playwright/scripts/run-module.mjs education",
+    "test:service-provider": "node playwright/scripts/run-module.mjs service-provider",
+    "test:workforce": "node playwright/scripts/run-module.mjs workforce"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}
