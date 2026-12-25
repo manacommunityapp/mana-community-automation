@@ -295,7 +295,7 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
       await page.goto(`${ctx.url}/home`);
       await expect(page.getByText("Driver", { exact: true })).toBeVisible();
       await expect(page.getByText("School bus")).toBeVisible();
-      await expect(page.getByText("Service jobs")).toBeVisible();
+      await expect(page.getByText("Service jobs", { exact: true })).toBeVisible();
       expect(ctx.pageErrors).toEqual([]);
     } finally {
       await ctx.cleanup();

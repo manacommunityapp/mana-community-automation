@@ -64,12 +64,12 @@
 | `TC-MOBILE_E2E-002` | mobile-e2e | P2 | - | verifies mobile shared n8nWorkflowService exposes domain workflows & Trust Check | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-003` | mobile-e2e | P2 | - | 1. Mana Community: onboarding + account validation + sign-in to Resident Feed & negative 401/429 | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-004` | mobile-e2e | P2 | - | 2. Mana Gate: Guard login -> dashboard + SOS/visitors, plus 401/WrongApp negative checks | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
-| `TC-MOBILE_E2E-005` | mobile-e2e | P2 | - | 3. Mana Partner: Hub tiles & Vendor Dashboard routing + 500 error resilience | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-005` | mobile-e2e | P2 | - | 3. Mana Partner: Hub tiles & Vendor role routing + 500 error resilience | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-006` | mobile-e2e | P2 | - | 4. Mana Field: workforce capability access + negative MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-007` | mobile-e2e | P2 | - | 5. Mana Sports: player Hub view vs role-gated Organiser tile & pending onboarding gate | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-008` | mobile-e2e | P2 | - | 6. Mana Education: family Hub tiles + self-registration disabled validation | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-009` | mobile-e2e | P2 | - | 7. Mana Health Pro: Doctor hub + negative MEMBER role restriction | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
-| `TC-MOBILE_E2E-010` | mobile-e2e | P2 | - | 8. Mana Manage: Community Admin Hub (Property & CRM, Governance, Procurement) + MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-010` | mobile-e2e | P2 | - | 8. Mana Manage: Community Admin Dashboard + Hub (Property & CRM, Governance, Procurement) + MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-011` | mobile-e2e | P2 | - | 9. Mana Workforce: HR Admin tiles vs STAFF role gating & MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-N8N_WORKFLOWS-001` | n8n-workflows | P2 | - | validates all 176 n8n workflow definitions across 33 domains and checks zero hardcoded secrets | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-002` | n8n-workflows | P2 | - | verifies automationService client SDK offline fallback contracts | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
