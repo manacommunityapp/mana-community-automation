@@ -21,6 +21,8 @@
     "test:contracts": "node playwright/scripts/run-module.mjs contracts",
     "test:performance": "node playwright/scripts/run-module.mjs performance",
     "test:n8n": "node playwright/scripts/run-module.mjs n8n-workflows",
+    "test:mobile-e2e": "node playwright/scripts/run-module.mjs mobile-e2e",
+    "maestro:all": "maestro test mobile/maestro/flows",
     "n8n:all": "node n8n/scripts/run-all-workflows.cjs",
     "n8n:health": "node n8n/scripts/run-health-wellness-workflows.cjs",
     "n8n:home": "node n8n/scripts/run-home-services-workflows.cjs",

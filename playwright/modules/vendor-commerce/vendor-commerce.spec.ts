@@ -18,6 +18,8 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await page.getByLabel("Title").fill("Cold-Pressed Groundnut Oil 1L");
     await page.getByLabel("Category").fill("GROCERIES");
     await page.getByLabel("Price", { exact: true }).fill("290");
+    await page.getByRole("button", { name: "AI Listing Screener" }).click();
+    await expect(page.getByText(/cleared policy screening/)).toBeVisible();
     await page.getByRole("button", { name: "Save product" }).click();
     await expect(page.getByText("Cold-Pressed Groundnut Oil 1L")).toBeVisible();
 

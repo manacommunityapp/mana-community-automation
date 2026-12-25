@@ -11,6 +11,8 @@ test.describe("Workforce 360 & HRM E2E", () => {
     await page.getByRole("link", { name: "Job Board" }).click();
     await expect(page.getByRole("heading", { name: "Mana Community Job Board" })).toBeVisible();
     await expect(page.getByText("Senior HVAC Technician")).toBeVisible();
+    await page.getByRole("button", { name: "AI Hiring Insights" }).click();
+    await expect(page.getByText(/AI Hiring Review:/)).toBeVisible();
 
     await page.getByRole("button", { name: "Post Job" }).click();
     await page.locator("#new-job-title").fill("Night Shift Gate Supervisor");

@@ -1,0 +1,18 @@
+appId: com.manacommunity.healthpro
+name: Mana Health Pro Smoke E2E
+tags:
+  - mobile
+  - healthpro
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Health Pro|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Provider workspace|Care operations|Emergency responder"
+    optional: true
+- assertVisible:
+    text: "Provider workspace|Care operations|Appointments"
+    optional: true

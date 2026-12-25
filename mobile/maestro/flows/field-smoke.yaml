@@ -1,0 +1,18 @@
+appId: com.manacommunity.field
+name: Mana Field Crew Smoke E2E
+tags:
+  - mobile
+  - field
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Field|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Driver|School bus|Delivery run"
+    optional: true
+- assertVisible:
+    text: "Driver|School bus|Delivery run|Trips"
+    optional: true

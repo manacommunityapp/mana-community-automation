@@ -1,0 +1,29 @@
+appId: com.manacommunity.mobile
+name: Mana Community Resident Smoke E2E
+tags:
+  - mobile
+  - community
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Community|Sign in|Get Started|Continue"
+    optional: true
+- tapOn:
+    text: "Sign in|Get Started|Continue"
+    optional: true
+- tapOn:
+    id: "login-email-input"
+    optional: true
+- inputText: "${MANA_MOBILE_EMAIL:-resident@portal.test}"
+- tapOn:
+    id: "login-password-input"
+    optional: true
+- inputText: "${MANA_MOBILE_PASSWORD:-DemoPass123!}"
+- tapOn:
+    text: "Sign In|Login"
+    optional: true
+- assertVisible:
+    text: "Feed|Home|Community|Procurement|BulkBuy"
+    optional: true

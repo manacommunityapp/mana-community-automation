@@ -38,6 +38,8 @@ test.describe("Super Admin Platform Control E2E", () => {
     await expect(page.getByText("Deccan Green Solutions")).toBeVisible();
     await page.getByPlaceholder("Headline (optional)").fill("EV Inter-Community Tariff");
     await page.getByPlaceholder("Share announcement across CPN network...").fill("Uniform fast-charging rate live across 8 partner societies.");
+    await page.getByRole("button", { name: "AI Moderate Post" }).click();
+    await expect(page.getByText(/AI Moderation:/)).toBeVisible();
     await page.getByRole("button", { name: "Publish CPN post" }).click();
     await expect(page.getByText("CPN broadcast published.")).toBeVisible();
     await expect(page.getByText("EV Inter-Community Tariff")).toBeVisible();

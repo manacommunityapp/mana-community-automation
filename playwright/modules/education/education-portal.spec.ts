@@ -37,5 +37,7 @@ test.describe("Education Portal E2E", () => {
     await expect(page.getByRole("heading", { name: "Academics, Campuses & Courses" })).toBeVisible();
     await expect(page.getByText("Science & Maths")).toBeVisible();
     await expect(page.getByText("Applied Physics")).toBeVisible();
+    await page.getByRole("button", { name: "AI Curriculum Audit" }).click();
+    await expect(page.getByText(/Academy AI Audit:/)).toBeVisible();
   });
 });

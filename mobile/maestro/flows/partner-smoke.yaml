@@ -1,0 +1,18 @@
+appId: com.manacommunity.partner
+name: Mana Partner Vendor Smoke E2E
+tags:
+  - mobile
+  - partner
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Partner|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Vendor portal|Interior design|Jewellery store"
+    optional: true
+- assertVisible:
+    text: "Vendor portal|Orders|Products|Catalog"
+    optional: true

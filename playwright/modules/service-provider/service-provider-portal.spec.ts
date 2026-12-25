@@ -10,6 +10,8 @@ test.describe("Service Provider Portal E2E", () => {
     await page.goto(`${PORTAL_URLS["service-provider"]}/services`);
     await expect(page.getByRole("heading", { name: "Services" })).toBeVisible();
     await expect(page.getByText("2BHK Deep Sanitization")).toBeVisible();
+    await page.getByRole("button", { name: "AI Schedule Optimizer" }).click();
+    await expect(page.getByText(/AI Optimizer:/)).toBeVisible();
 
     await page.getByLabel("Category").selectOption("101");
     await page.getByLabel("Service title").fill("AC Foam Jet Wash");

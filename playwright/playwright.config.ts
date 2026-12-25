@@ -32,6 +32,7 @@ export default defineConfig({
     { name: "contracts", testMatch: "**/contracts/**/*.spec.ts" },
     { name: "performance", testMatch: "**/performance/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "n8n-workflows", testMatch: "**/n8n-workflows/**/*.spec.ts" },
+    { name: "mobile-e2e", testMatch: "**/mobile-e2e/**/*.spec.ts", use: { ...devices["Pixel 7"] } },
   ],
   webServer: [
     viteWebServer("community-admin"),

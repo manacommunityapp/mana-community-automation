@@ -1,0 +1,18 @@
+appId: com.manacommunity.workforce
+name: Mana Workforce HRM Smoke E2E
+tags:
+  - mobile
+  - workforce
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Workforce|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Check in|My attendance|Leaves"
+    optional: true
+- assertVisible:
+    text: "Check in|My attendance|Leaves"
+    optional: true

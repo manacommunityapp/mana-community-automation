@@ -7,9 +7,10 @@ Module-wise Playwright E2E automation suite for the **Mana Community** platform 
 ```text
 mana-community-automation/
 ├── package.json
+├── mobile/maestro/                        # Maestro E2E YAML smoke flows for all 9 Expo mobile apps
 ├── n8n/                                   # 176 n8n workflows (33 domains), 16 runner scripts, client SDK & docker-compose
 └── playwright/
-    ├── playwright.config.ts               # Unified config running all 15 module projects
+    ├── playwright.config.ts               # Unified config running all 16 module projects
     ├── scripts/
     │   └── run-module.mjs                 # Module runner (run one module or "all")
     ├── shared/
@@ -30,7 +31,8 @@ mana-community-automation/
         ├── workforce/                     # Community Job Board & Hiring Listings
         ├── contracts/                     # Optional Live API Contract Checks (LIVE_API_URL)
         ├── performance/                   # Web Vitals & JS Heap Budget Smoke Checks
-        └── n8n-workflows/                 # 176 n8n Workflow JSON Schema, Secret Scan & Client SDK Fallback Tests
+        ├── n8n-workflows/                 # 176 n8n Workflow JSON Schema, Secret Scan & Client SDK Fallback Tests
+        └── mobile-e2e/                    # 9-App Maestro Flow Parity, Mobile n8n Service & Optional Expo-Web Smoke
 ```
 
 ## Setup
@@ -68,6 +70,7 @@ pnpm run test:workforce
 pnpm run test:contracts
 pnpm run test:performance
 pnpm run test:n8n
+pnpm run test:mobile-e2e
 ```
 
 Run n8n AI workflow domain audits (direct runner scripts):

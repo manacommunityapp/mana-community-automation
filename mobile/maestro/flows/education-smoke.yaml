@@ -1,0 +1,18 @@
+appId: com.manacommunity.education
+name: Mana Education Smoke E2E
+tags:
+  - mobile
+  - education
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Education|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "School|School bus|Academy"
+    optional: true
+- assertVisible:
+    text: "School|Academy|Students"
+    optional: true

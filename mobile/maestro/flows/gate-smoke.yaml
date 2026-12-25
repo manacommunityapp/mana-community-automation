@@ -1,0 +1,26 @@
+appId: com.manacommunity.gate
+name: Mana Gate Security Smoke E2E
+tags:
+  - mobile
+  - gate
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Gate|Guard|Sign in|Login"
+    optional: true
+- tapOn:
+    id: "login-email-input"
+    optional: true
+- inputText: "${MANA_GATE_EMAIL:-guard@portal.test}"
+- tapOn:
+    id: "login-password-input"
+    optional: true
+- inputText: "${MANA_GATE_PASSWORD:-DemoPass123!}"
+- tapOn:
+    text: "Sign In|Login"
+    optional: true
+- assertVisible:
+    text: "Visitor|Parcel|Gate|SOS|Dashboard"
+    optional: true

@@ -46,6 +46,7 @@ const moduleConfigMap = {
   contracts: "playwright/modules/contracts/playwright.config.ts",
   performance: "playwright/modules/performance/playwright.config.ts",
   "n8n-workflows": "playwright/modules/n8n-workflows/playwright.config.ts",
+  "mobile-e2e": "playwright/modules/mobile-e2e/playwright.config.ts",
 };
 
 const configPath = moduleConfigMap[moduleArg];

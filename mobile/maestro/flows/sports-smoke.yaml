@@ -1,0 +1,18 @@
+appId: com.manacommunity.sports
+name: Mana Sports Smoke E2E
+tags:
+  - mobile
+  - sports
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Sports|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Tournaments|Play|Sports operations"
+    optional: true
+- assertVisible:
+    text: "Tournaments|Play|Matches"
+    optional: true

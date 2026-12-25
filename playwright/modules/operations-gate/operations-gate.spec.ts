@@ -41,6 +41,8 @@ test.describe("Operations & Gate Management E2E", () => {
     await expect(page.getByRole("heading", { name: "Turnstiles, ANPR & Safety Dispatch" })).toBeVisible();
     await expect(page.getByText("ONLINE")).toBeVisible();
     await page.getByPlaceholder("Incident location").fill("Tower B Lobby");
+    await page.getByRole("button", { name: "AI SOS Triage" }).click();
+    await expect(page.getByText("AI Incident Plan")).toBeVisible();
     await page.getByRole("button", { name: "Trigger SOS" }).click();
     await expect(page.getByText("Emergency SOS (MEDICAL) dispatched to response desk.")).toBeVisible();
 
