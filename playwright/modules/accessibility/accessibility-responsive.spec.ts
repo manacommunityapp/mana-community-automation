@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import {
@@ -54,12 +55,10 @@ const PORTAL_CHECKS = [
   },
 ];
 
-test.describe("Accessibility & Responsive Baseline @accessibility @responsive", () => {
+test.describe("Accessibility (WCAG 2.1 AA via axe-core) & Responsive Baseline @accessibility @responsive", () => {
   for (const portal of PORTAL_CHECKS) {
     for (const vp of VIEWPORTS) {
-      test(`${portal.name} renders cleanly at ${vp.name} with accessible controls and no overflow`, async ({
-        page,
-      }) => {
+      test(`${portal.name} passes responsive & control checks at ${vp.name}`, async ({ page }) => {
         const pageErrors: string[] = [];
         page.on("pageerror", (err) => pageErrors.push(err.message));
 
@@ -104,7 +103,6 @@ test.describe("Accessibility & Responsive Baseline @accessibility @responsive", 
         expect(audit.hCount, `Missing semantic headings on ${portal.name}`).toBeGreaterThan(0);
         expect(audit.unnamedButtons, `Unnamed buttons on ${portal.name}`).toEqual([]);
         expect(audit.unnamedLinks, `Unnamed links on ${portal.name}`).toEqual([]);
-        // Allow 2px rounding tolerance on desktop; flag real horizontal overflow
         if (vp.width >= 1024) {
           expect(
             audit.overflow,
@@ -113,5 +111,46 @@ test.describe("Accessibility & Responsive Baseline @accessibility @responsive", 
         }
       });
     }
+
+    test(`${portal.name} has zero critical axe-core WCAG 2.1 AA violations`, async ({ page }, testInfo) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await portal.attach(page);
+      await page.goto(portal.url);
+      await expect(page.getByRole("heading").first()).toBeVisible();
+
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+
+      const critical = results.violations.filter((v) => v.impact === "critical");
+      const serious = results.violations.filter((v) => v.impact === "serious");
+
+      if (serious.length > 0 || critical.length > 0) {
+        await testInfo.attach(`${portal.name}-axe-violations.json`, {
+          body: JSON.stringify(
+            results.violations.map((v) => ({
+              id: v.id,
+              impact: v.impact,
+              help: v.help,
+              nodes: v.nodes.slice(0, 5).map((n) => n.target),
+            })),
+            null,
+            2,
+          ),
+          contentType: "application/json",
+        });
+      }
+
+      if (serious.length > 0) {
+        console.warn(
+          `[a11y] ${portal.name} serious violations (${serious.length}): ${serious.map((v) => `${v.id}(${v.nodes.length})`).join(", ")}`,
+        );
+      }
+
+      expect(
+        critical,
+        `Critical WCAG violations on ${portal.name}: ${critical.map((v) => `${v.id}: ${v.help}`).join("; ")}`,
+      ).toEqual([]);
+    });
   }
 });

@@ -25,6 +25,9 @@
     "test:rbac-tenant": "node playwright/scripts/run-module.mjs rbac-tenant",
     "test:cross-module": "node playwright/scripts/run-module.mjs cross-module",
     "test:accessibility": "node playwright/scripts/run-module.mjs accessibility",
+    "test:cross-browser": "node playwright/scripts/run-module.mjs cross-browser",
+    "test:visual": "node playwright/scripts/run-module.mjs visual",
+    "test:live-api-rbac": "node playwright/scripts/run-module.mjs live-api-rbac",
     "test:traceability": "node playwright/scripts/generate-traceability.mjs",
     "maestro:all": "maestro test mobile/maestro/flows",
     "n8n:all": "node n8n/scripts/run-all-workflows.cjs",
@@ -43,6 +46,7 @@
     "n8n:start": "npx n8n"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.62.1",
     "@types/node": "^22.10.0",
     "typescript": "^5.7.2"

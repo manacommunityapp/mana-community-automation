@@ -8,6 +8,7 @@ const modulesDir = path.join(repoRoot, "playwright", "modules");
 const reportsDir = path.join(repoRoot, "playwright", "reports");
 
 const MODULE_PRIORITY = {
+  "live-api-rbac": "P0",
   "rbac-tenant": "P0",
   "cross-module": "P0",
   contracts: "P0",
@@ -27,10 +28,13 @@ const MODULE_PRIORITY = {
   "mobile-e2e": "P2",
   performance: "P2",
   accessibility: "P3",
+  "cross-browser": "P2",
+  visual: "P3",
 };
 
 const MODULE_ENV = {
   contracts: "LIVE_API",
+  "live-api-rbac": "LIVE_API_AUTHENTICATED",
   "rbac-tenant": "MOCKED_UI + LIVE_API",
   "cross-module": "MULTI_CONTEXT_STATEFUL_MOCK",
   "n8n-workflows": "CONTRACT_VALIDATION",

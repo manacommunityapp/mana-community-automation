@@ -36,6 +36,9 @@ export default defineConfig({
     { name: "rbac-tenant", testMatch: "**/rbac-tenant/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "cross-module", testMatch: "**/cross-module/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "accessibility", testMatch: "**/accessibility/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "cross-browser", testMatch: "**/cross-browser/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "visual", testMatch: "**/visual/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "live-api-rbac", testMatch: "**/live-api-rbac/**/*.spec.ts" },
   ],
   webServer: [
     viteWebServer("community-admin"),

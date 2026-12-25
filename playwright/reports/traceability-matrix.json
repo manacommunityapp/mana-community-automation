@@ -1,16 +1,18 @@
 {
-  "generatedAt": "2026-12-25T16:29:32.709Z",
-  "totalModules": 19,
-  "totalSpecFiles": 19,
-  "totalTestCases": 67,
+  "generatedAt": "2026-12-25T16:39:20.794Z",
+  "totalModules": 22,
+  "totalSpecFiles": 22,
+  "totalTestCases": 75,
   "summaryByModule": {
-    "accessibility": 1,
+    "accessibility": 2,
     "community-admin": 3,
     "contracts": 4,
     "cpos-crm": 8,
+    "cross-browser": 1,
     "cross-module": 8,
     "education": 2,
     "healthcare": 2,
+    "live-api-rbac": 4,
     "mobile-e2e": 11,
     "n8n-workflows": 3,
     "operations-gate": 2,
@@ -22,6 +24,7 @@
     "sports": 2,
     "super-admin": 2,
     "vendor-commerce": 2,
+    "visual": 2,
     "workforce": 2
   },
   "matrix": [
@@ -29,7 +32,21 @@
       "testCaseId": "TC-ACCESSIBILITY-001",
       "module": "accessibility",
       "priority": "P3",
-      "scenario": "${portal.name} renders cleanly at ${vp.name} with accessible controls and no overflow",
+      "scenario": "${portal.name} passes responsive & control checks at ${vp.name}",
+      "tags": [
+        "@accessibility",
+        "@responsive"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/accessibility/accessibility-responsive.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-ACCESSIBILITY-002",
+      "module": "accessibility",
+      "priority": "P3",
+      "scenario": "${portal.name} has zero critical axe-core WCAG 2.1 AA violations",
       "tags": [
         "@accessibility",
         "@responsive"
@@ -205,6 +222,20 @@
       "status": "AUTOMATED"
     },
     {
+      "testCaseId": "TC-CROSS_BROWSER-001",
+      "module": "cross-browser",
+      "priority": "P2",
+      "scenario": "${portal.name} loads and renders primary heading with zero uncaught errors",
+      "tags": [
+        "@smoke",
+        "@responsive"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cross-browser/cross-browser-smoke.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
       "testCaseId": "TC-CROSS_MODULE-001",
       "module": "cross-module",
       "priority": "P0",
@@ -365,6 +396,74 @@
       "tags": [],
       "environment": "MOCKED_UI",
       "automationFile": "playwright/modules/healthcare/healthcare-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-LIVE_API_RBAC-001",
+      "module": "live-api-rbac",
+      "priority": "P0",
+      "scenario": "unauthenticated requests to protected write and read endpoints return 401/403",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "LIVE_API_AUTHENTICATED",
+      "automationFile": "playwright/modules/live-api-rbac/live-api-rbac.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-LIVE_API_RBAC-002",
+      "module": "live-api-rbac",
+      "priority": "P0",
+      "scenario": "Community A user cannot access Community B scoped endpoints by spoofing X-Community-Id or path ID",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "LIVE_API_AUTHENTICATED",
+      "automationFile": "playwright/modules/live-api-rbac/live-api-rbac.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-LIVE_API_RBAC-003",
+      "module": "live-api-rbac",
+      "priority": "P0",
+      "scenario": "Community A and Community B residents see disjoint private community feeds",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "LIVE_API_AUTHENTICATED",
+      "automationFile": "playwright/modules/live-api-rbac/live-api-rbac.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-LIVE_API_RBAC-004",
+      "module": "live-api-rbac",
+      "priority": "P0",
+      "scenario": "Resident token is denied admin-only API operations (403)",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "LIVE_API_AUTHENTICATED",
+      "automationFile": "playwright/modules/live-api-rbac/live-api-rbac.spec.ts",
       "describeBlocks": 1,
       "status": "AUTOMATED"
     },
@@ -802,6 +901,32 @@
       "tags": [],
       "environment": "MOCKED_UI",
       "automationFile": "playwright/modules/vendor-commerce/vendor-commerce.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-VISUAL-001",
+      "module": "visual",
+      "priority": "P3",
+      "scenario": "${target.name} matches desktop 1440x900 baseline",
+      "tags": [
+        "@visual"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/visual/visual-baseline.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-VISUAL-002",
+      "module": "visual",
+      "priority": "P3",
+      "scenario": "${target.name} matches mobile 390x844 baseline",
+      "tags": [
+        "@visual"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/visual/visual-baseline.spec.ts",
       "describeBlocks": 1,
       "status": "AUTOMATED"
     },

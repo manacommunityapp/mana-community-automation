@@ -50,6 +50,9 @@ const moduleConfigMap = {
   "rbac-tenant": "playwright/modules/rbac-tenant/playwright.config.ts",
   "cross-module": "playwright/modules/cross-module/playwright.config.ts",
   accessibility: "playwright/modules/accessibility/playwright.config.ts",
+  "cross-browser": "playwright/modules/cross-browser/playwright.config.ts",
+  visual: "playwright/modules/visual/playwright.config.ts",
+  "live-api-rbac": "playwright/modules/live-api-rbac/playwright.config.ts",
 };
 
 const configPath = moduleConfigMap[moduleArg];
