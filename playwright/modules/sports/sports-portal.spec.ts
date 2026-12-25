@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachSportsBackend, createInitialSportsState } from "./fixtures/sports-backend.ts";
 
@@ -25,5 +26,34 @@ test.describe("Sports Portal E2E", () => {
 
     await page.getByRole("link", { name: "Community trainers" }).first().click();
     await expect(page.getByText("Saina Patel")).toBeVisible();
+  });
+
+  test("negative: shows alert when tournaments API fails and denies unauthorized resident", async ({ page }) => {
+    const state = createInitialSportsState();
+    await attachSportsBackend(page, state);
+    await page.route("**/api/tournaments/community", (route) =>
+      route.fulfill({ status: 500, json: { message: "Sports feed unavailable" } }),
+    );
+
+    await page.goto(`${PORTAL_URLS.sports}/tournaments`);
+    await expect(page.getByRole("alert")).toContainText("Sports feed unavailable");
+
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9005,
+        email: "member@portal.test",
+        fullName: "Resident User",
+        role: "MEMBER",
+        roles: ["MEMBER"],
+        communityId: 1,
+        permissions: ["View Events"],
+        enabledModules: ["EVENTS"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS.sports);
+    await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
 });

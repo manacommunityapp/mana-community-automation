@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import {
   attachCommunityAdminBackend,
@@ -88,5 +89,82 @@ test.describe("Community Admin Hub E2E", () => {
     await page.getByRole("button", { name: "Log snag" }).click();
     await expect(page.getByText("Builder handover snag logged.")).toBeVisible();
     await expect(page.getByText(/Clubhouse Espresso/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Export Tally Sales XML" }).click();
+    await expect(page.getByText(/Downloaded tally-sales-vouchers-.*\.xml\./)).toBeVisible();
+  });
+
+  test("reviews pending KYC queue (approve & reject)", async ({ page }) => {
+    const state = createInitialCommunityAdminState();
+    await attachCommunityAdminBackend(page, state);
+
+    await page.goto(PORTAL_URLS["community-admin"]);
+    await page.getByLabel("Community Admin navigation").getByRole("link", { name: "KYC Review" }).click();
+    await expect(page.getByRole("heading", { name: "KYC Verification Queue" })).toBeVisible();
+    await expect(page.getByText("User #1001")).toBeVisible();
+    await expect(page.getByText("User #1008")).toBeVisible();
+
+    await page.getByRole("button", { name: "Approve" }).first().click();
+    await expect(page.getByText("KYC request #91 marked VERIFIED.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Reject" }).first().click();
+    await expect(page.getByText("KYC request #92 marked REJECTED.")).toBeVisible();
+    await expect(page.getByText("Queue is clear")).toBeVisible();
+  });
+
+  test("negative: shows validation/API error banners and blocks unauthorized resident access", async ({ page }) => {
+    const state = createInitialCommunityAdminState();
+    await attachCommunityAdminBackend(page, state);
+
+    // 1. CPOS validation when tenant name / GSTIN omitted
+    await page.goto(`${PORTAL_URLS["community-admin"]}/cpos/properties`);
+    await page.getByRole("button", { name: "Run AI Lease & KYC Check" }).click();
+    await expect(page.getByText("Enter the tenant name and GSTIN first.")).toBeVisible();
+
+    // 2. Governance support conflict (409) shows error banner instead of false confirmation
+    await page.route("**/api/governance/proposals/*/support", (route) =>
+      route.fulfill({ status: 409, json: { message: "You already supported this proposal." } }),
+    );
+    await page.getByLabel("Community Admin navigation").getByRole("link", { name: "Governance & Voting" }).click();
+    await page.getByRole("button", { name: "Support", exact: true }).first().click();
+    await expect(page.getByText("You already supported this proposal.")).toBeVisible();
+    await expect(page.getByText("Your support has been recorded.")).toHaveCount(0);
+
+    // 3. Enterprise Ops empty Tally export & meter server rejection
+    await page.route("**/api/finance/tally-export/*", (route) =>
+      route.fulfill({ status: 200, contentType: "application/xml", body: "" }),
+    );
+    await page.route("**/api/v1/iot/meters", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 400, json: { message: "Meter serial already registered" } })
+        : route.fallback(),
+    );
+    await page.getByLabel("Community Admin navigation").getByRole("link", { name: "IoT, AdTech & Accounting" }).click();
+    await page.getByRole("button", { name: "Export Tally Sales XML" }).click();
+    await expect(page.getByText(/Could not export Tally sales vouchers\./)).toBeVisible();
+
+    await page.getByPlaceholder("Meter ID (e.g. MTR-B2-104)").fill("MTR-DUP-01");
+    await page.getByPlaceholder("Flat (e.g. B2-104)").fill("A-101");
+    await page.getByRole("button", { name: "Register meter" }).click();
+    await expect(page.getByText(/Could not register the meter\./)).toBeVisible();
+
+    // 4. Unauthorized MEMBER account is denied admin workspace
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9001,
+        email: "member@portal.test",
+        fullName: "Resident Only",
+        role: "MEMBER",
+        roles: ["MEMBER"],
+        communityId: 1,
+        permissions: ["View Events"],
+        enabledModules: ["EVENTS"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS["community-admin"]);
+    await expect(page.getByRole("heading", { name: "Community admin workspace unavailable" })).toBeVisible();
   });
 });

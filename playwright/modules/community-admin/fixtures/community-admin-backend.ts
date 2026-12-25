@@ -27,6 +27,7 @@ export interface CommunityAdminMockState {
   notices: any[];
   proposals: any[];
   complaints: any[];
+  kycPending: any[];
   cposProperties: any[];
   cposLeases: any[];
   smartMeters: any[];
@@ -45,6 +46,10 @@ export function createInitialCommunityAdminState(): CommunityAdminMockState {
     ],
     complaints: [
       { id: 101, ticketNumber: "HD-101", subject: "Lift B intercom intermittent", category: "ELECTRICAL", priority: "HIGH", status: "OPEN", residentName: "Kiran Verma", createdAt: "2026-12-22T11:00:00Z" },
+    ],
+    kycPending: [
+      { id: 91, userId: 1001, idType: "PASSPORT", verificationType: "DOCUMENT", idNumberLast4: "8841", status: "PENDING" },
+      { id: 92, userId: 1008, idType: "PAN", verificationType: "DOCUMENT", idNumberLast4: "4321", status: "PENDING" },
     ],
     cposProperties: [
       { id: 1, propertyCode: "TW-A-101", title: "3BHK Corner Residence", occupancyStatus: "OCCUPIED", price: 8500000 },
@@ -169,6 +174,17 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
     }
     if (path.startsWith("/finance/tally-export/") && method === "POST") {
       return route.fulfill({ status: 200, contentType: "application/xml", body: "<ENVELOPE><HEADER/></ENVELOPE>" });
+    }
+    if (path === "/kyc/pending" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.kycPending });
+    }
+    const kycDecision = path.match(/^\/kyc\/(\d+)\/(approve|reject)$/);
+    if (kycDecision && method === "POST") {
+      const id = Number(kycDecision[1]);
+      const status = kycDecision[2] === "approve" ? "VERIFIED" : "REJECTED";
+      const existing = state.kycPending.find((k) => k.id === id) ?? { id, userId: 1001 };
+      state.kycPending = state.kycPending.filter((k) => k.id !== id);
+      return route.fulfill({ status: 200, json: { ...existing, status, rejectionReason: body?.reason } });
     }
     return undefined;
   });

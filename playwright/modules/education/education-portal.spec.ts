@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachEducationBackend, createInitialEducationState } from "./fixtures/education-backend.ts";
 
@@ -39,5 +40,41 @@ test.describe("Education Portal E2E", () => {
     await expect(page.getByText("Applied Physics")).toBeVisible();
     await page.getByRole("button", { name: "AI Curriculum Audit" }).click();
     await expect(page.getByText(/Academy AI Audit:/)).toBeVisible();
+  });
+
+  test("negative: shows duplicate institution error banner and denies unauthorized resident", async ({ page }) => {
+    const state = createInitialEducationState();
+    await attachEducationBackend(page, state);
+    await page.route("**/api/education/institutions", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 409, json: { message: "Institution code already exists" } })
+        : route.fallback(),
+    );
+
+    await page.goto(PORTAL_URLS.education);
+    await page.getByRole("button", { name: "Manage institutions" }).click();
+    await page.getByPlaceholder("Institution name").fill("Mana Global School Duplicate");
+    await page.getByPlaceholder(/Institution code/).fill("MGS-01");
+    await page.getByRole("button", { name: "Create institution" }).click();
+    await expect(page.getByText("Institution code already exists")).toBeVisible();
+    await expect(page.getByText("Institution registered.")).toHaveCount(0);
+
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9007,
+        email: "outsider@portal.test",
+        fullName: "Resident User",
+        role: "MEMBER",
+        roles: ["MEMBER"],
+        communityId: 1,
+        permissions: ["View Events"],
+        enabledModules: ["EVENTS"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS.education);
+    await expect(page.getByRole("heading", { name: "Education workspace unavailable" })).toBeVisible();
   });
 });

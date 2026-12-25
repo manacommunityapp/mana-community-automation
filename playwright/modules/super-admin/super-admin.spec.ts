@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachSuperAdminBackend, createInitialSuperAdminState } from "./fixtures/super-admin-backend.ts";
 
@@ -48,5 +49,57 @@ test.describe("Super Admin Platform Control E2E", () => {
     await expect(page.getByRole("heading", { name: "FinOps, Forensics & Recovery" })).toBeVisible();
     await expect(page.getByText("Verified").first()).toBeVisible();
     await expect(page.getByText(/INC-GST-2026/)).toBeVisible();
+  });
+
+  test("negative: forensic hash tamper shows Mismatch (never Verified), 500 shows Unavailable, non-super-admin denied", async ({ page }) => {
+    const state = createInitialSuperAdminState();
+    await attachSuperAdminBackend(page, state);
+
+    // 1. Tampered hash chain must never claim Verified
+    await page.route("**/api/forensics/audit/verify*", (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          totalLocalEvents: 50,
+          totalExternalAnchors: 4,
+          chainValid: false,
+          signaturesValid: true,
+          externalAnchorMatch: true,
+          tailTruncationDetected: false,
+          failureReason: "Hash chain broken at event 42",
+        },
+      }),
+    );
+    await page.goto(PORTAL_URLS["super-admin"]);
+    await page.getByRole("link", { name: "FinOps & Recovery" }).click();
+    await expect(page.getByText("Mismatch").first()).toBeVisible();
+    await expect(page.getByText(/Hash chain broken at event 42/)).toBeVisible();
+    await expect(page.getByText("Verified", { exact: true })).toHaveCount(0);
+
+    // 2. HTTP 500 on verification shows Unavailable / Unchecked
+    await page.route("**/api/forensics/audit/verify*", (route) =>
+      route.fulfill({ status: 500, json: { message: "Forensic store unreachable" } }),
+    );
+    await page.getByRole("button", { name: "Refresh" }).click();
+    await expect(page.getByText("Unavailable").first()).toBeVisible();
+
+    // 3. Community Admin cannot access Super Admin portal
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9003,
+        email: "cadmin@portal.test",
+        fullName: "Community Admin Only",
+        role: "COMMUNITY_ADMIN",
+        roles: ["COMMUNITY_ADMIN"],
+        communityId: 1,
+        permissions: ["View Admin", "Manage Communities"],
+        enabledModules: ["ADMIN_HUB"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS["super-admin"]);
+    await expect(page.getByRole("heading", { name: "Platform workspace unavailable" })).toBeVisible();
   });
 });

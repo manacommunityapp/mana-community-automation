@@ -323,4 +323,32 @@ test.describe.serial("CPOS Property CRM End-to-End Suite", () => {
     await page.getByRole("button", { name: "Submit Referral Lead" }).click();
     await expect(page.getByText("Broker referral submitted via self-service portal.")).toBeVisible();
   });
+
+  test("8. Negative: CSV import failure and unit double-hold conflict display server error cleanly", async ({ page }) => {
+    await attachCrmBackend(page, state);
+
+    await page.route("**/api/v1/cpos/crm/leads/import", (route) =>
+      route.fulfill({ status: 400, json: { message: "Malformed CSV header: missing lead_name" } }),
+    );
+    await page.goto(`${CRM_ADMIN_URL}/cpos/crm/leads`);
+    await page.getByRole("button", { name: "Import CSV" }).click();
+    await page.getByLabel("CSV file").setInputFiles({
+      name: "bad.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("wrong,columns\n1,2", "utf-8"),
+    });
+    await expect(page.getByText("Malformed CSV header: missing lead_name")).toBeVisible();
+    await page.getByRole("button", { name: "Close dialog" }).click();
+
+    await page.route("**/api/v1/cpos/crm/leads/*/link-unit/*", (route) =>
+      route.fulfill({ status: 409, json: { message: "Unit already soft-held by another lead" } }),
+    );
+    await page.goto(`${CRM_ADMIN_URL}/cpos/crm/real-estate`);
+    await page.getByPlaceholder("e.g. B-403").fill("C-707");
+    await page.getByRole("button", { name: "Add Unit" }).click();
+    await expect(page.getByText("Unit added to inventory.")).toBeVisible();
+    await page.getByRole("button", { name: "Soft-Hold for Lead" }).first().click();
+    await expect(page.getByText("Unit already soft-held by another lead")).toBeVisible();
+    await expect(page.getByText("Unit soft-held and linked to lead.")).toHaveCount(0);
+  });
 });

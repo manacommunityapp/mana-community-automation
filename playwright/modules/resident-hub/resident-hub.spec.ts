@@ -79,6 +79,7 @@ test.describe("Resident Hub E2E", () => {
     await page.getByPlaceholder("Amount ₹").fill("750");
     await page.getByRole("button", { name: "Request top-up" }).click();
     await expect(page.getByText(/Top-up request #\d+ for ₹750 created\. It is not paid yet, so your balance has not changed\./)).toBeVisible();
+    await expect(page.getByText("₹1,200")).toBeVisible();
     await expect(page.getByText("BUS-04")).toBeVisible();
     await page.getByRole("button", { name: "Claim" }).click();
     await expect(page.getByText("Claimed voucher FRESH50.")).toBeVisible();
@@ -113,5 +114,55 @@ test.describe("Resident Hub E2E", () => {
     await page.getByPlaceholder("Ask about dues, bookings, or society rules...").fill("When are dues billed?");
     await page.getByRole("button", { name: "Ask AI" }).click();
     await expect(page.getByText(/generated on the 1st of every month/)).toBeVisible();
+  });
+
+  test("resident Aadhaar KYC verification with negative validation & invalid OTP + wallet/session negative cases", async ({ page }) => {
+    const state = createInitialResidentState();
+    await attachResidentBackend(page, state);
+
+    await page.goto(PORTAL_URLS.resident);
+    await page.getByRole("link", { name: "KYC verification" }).click();
+    await expect(page.getByRole("heading", { name: "KYC & Identity Verification" })).toBeVisible();
+
+    // 1. Negative: short Aadhaar blocked client-side before sending
+    await page.getByPlaceholder("12-digit Aadhaar number (hashed client-side)").fill("12345");
+    await page.getByRole("button", { name: "Send OTP" }).click();
+    await expect(page.getByText("Enter a valid 12-digit Aadhaar number (hashed locally before sending).")).toBeVisible();
+
+    // 2. Initiate with valid 12 digits -> negative invalid OTP -> positive valid OTP
+    await page.getByPlaceholder("12-digit Aadhaar number (hashed client-side)").fill("123456789012");
+    await page.getByRole("button", { name: "Send OTP" }).click();
+    await expect(page.getByText("OTP sent to your registered Aadhaar mobile.")).toBeVisible();
+
+    await page.getByPlaceholder("Enter 6-digit OTP").fill("000000");
+    await page.getByRole("button", { name: "Verify OTP" }).click();
+    await expect(page.getByText("Invalid Aadhaar OTP.")).toBeVisible();
+
+    await page.getByPlaceholder("Enter 6-digit OTP").fill("123456");
+    await page.getByRole("button", { name: "Verify OTP" }).click();
+    await expect(page.getByText("KYC verified.")).toBeVisible();
+    await expect(page.getByText("VERIFIED", { exact: true })).toBeVisible();
+
+    // 3. Negative: wallet top-up server error leaves balance unchanged and surfaces error
+    await page.route("**/api/v1/mana-pay/topups", (route) =>
+      route.fulfill({ status: 400, json: { message: "Daily wallet limit exceeded" } }),
+    );
+    await page.getByRole("link", { name: "Wallet & Mobility" }).click();
+    await page.getByPlaceholder("Amount ₹").fill("500");
+    await page.getByRole("button", { name: "Request top-up" }).click();
+    await expect(page.getByText(/Could not create the top-up\./)).toBeVisible();
+    await expect(page.getByText("₹1,200")).toBeVisible();
+
+    // 4. Negative: expired/unauthenticated session (401) renders sign-in form
+    await page.unrouteAll();
+    await page.route("**/api/**", (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.endsWith("/users/me") || url.pathname.endsWith("/v1/auth/me")) {
+        return route.fulfill({ status: 401, json: { message: "Unauthorized" } });
+      }
+      return route.fulfill({ status: 200, json: [] });
+    });
+    await page.goto(PORTAL_URLS.resident);
+    await expect(page.getByRole("heading", { name: "Sign in to Mana" })).toBeVisible();
   });
 });

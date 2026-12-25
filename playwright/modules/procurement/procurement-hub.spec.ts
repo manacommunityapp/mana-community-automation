@@ -245,4 +245,54 @@ test.describe.serial("Mana Business & Procurement Hub E2E (Admin + Vendor + Resi
     await adminCtx.close();
     await vendorCtx.close();
   });
+
+  test("5. Negative: rejected RFQ creation & invalid reverse auction bid display server error cleanly", async ({
+    browser,
+  }) => {
+    const adminCtx = await browser.newContext();
+    const vendorCtx = await browser.newContext();
+    const adminPage = await adminCtx.newPage();
+    const vendorPage = await vendorCtx.newPage();
+
+    await attachProcurementBackend(adminPage, state, "admin");
+    await attachProcurementBackend(vendorPage, state, "vendor");
+
+    await adminPage.route("**/api/procurement-hub/rfqs", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 400, json: { message: "Estimated budget must be greater than zero" } })
+        : route.fallback(),
+    );
+    await adminPage.goto(`${PORTAL_URLS.admin}/procurement`);
+    await adminPage.getByPlaceholder("RFQ title *").fill("Invalid Zero-Budget RFQ");
+    await adminPage.getByPlaceholder("Item / product name *").fill("Cable Ties");
+    await adminPage.getByPlaceholder("Quantity *").fill("10");
+    await adminPage.getByPlaceholder("Estimated budget (₹)").fill("0");
+    await adminPage.getByRole("button", { name: "Create & Publish RFQ" }).click();
+    await expect(adminPage.getByText("Estimated budget must be greater than zero")).toBeVisible();
+    await expect(adminPage.getByText("RFQ created and published.")).toHaveCount(0);
+
+    // Create a valid auction RFQ so the vendor has a live auction to bid on
+    await adminPage.unroute("**/api/procurement-hub/rfqs");
+    await adminPage.getByPlaceholder("RFQ title *").fill("Basement Pump Overhaul");
+    await adminPage.getByPlaceholder("Item / product name *").fill("5HP Submersible Pump");
+    await adminPage.getByPlaceholder("Quantity *").fill("2");
+    await adminPage.getByPlaceholder("Estimated budget (₹)").fill("60000");
+    await adminPage.getByRole("button", { name: "Create & Publish RFQ" }).click();
+    await expect(adminPage.getByText("Basement Pump Overhaul")).toBeVisible();
+    await adminPage.getByRole("button", { name: "Start Auction" }).first().click();
+    await expect(adminPage.getByText("Reverse auction enabled.")).toBeVisible();
+
+    await vendorPage.route("**/api/procurement-hub/supplier/auctions/*/bids", (route) =>
+      route.fulfill({ status: 400, json: { message: "Bid must be strictly lower than current best bid" } }),
+    );
+    await vendorPage.goto(PORTAL_URLS.vendor);
+    await vendorPage.getByRole("link", { name: "Society Procurement" }).click();
+    await vendorPage.getByRole("button", { name: /Auctions/ }).click();
+    await vendorPage.getByPlaceholder("Total bid ₹").first().fill("99999");
+    await vendorPage.getByRole("button", { name: "Bid", exact: true }).first().click();
+    await expect(vendorPage.getByText("Bid must be strictly lower than current best bid")).toBeVisible();
+
+    await adminCtx.close();
+    await vendorCtx.close();
+  });
 });

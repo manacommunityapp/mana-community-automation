@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachServiceProviderBackend, createInitialServiceProviderState } from "./fixtures/service-provider-backend.ts";
 
@@ -20,5 +21,41 @@ test.describe("Service Provider Portal E2E", () => {
 
     await expect(page.getByText("Service offering created.")).toBeVisible();
     await expect(page.getByText("AC Foam Jet Wash")).toBeVisible();
+  });
+
+  test("negative: shows server validation error on offering failure and denies resident with catalog view only", async ({ page }) => {
+    const state = createInitialServiceProviderState();
+    await attachServiceProviderBackend(page, state);
+    await page.route("**/api/service-platform/providers/me/offerings", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 400, json: { message: "Base price below category floor" } })
+        : route.fallback(),
+    );
+
+    await page.goto(`${PORTAL_URLS["service-provider"]}/services`);
+    await page.getByLabel("Category").selectOption("101");
+    await page.getByLabel("Service title").fill("Underpriced TestWash");
+    await page.getByLabel("Base price").fill("1");
+    await page.getByRole("button", { name: "Add offering" }).click();
+    await expect(page.getByText("Base price below category floor")).toBeVisible();
+    await expect(page.getByText("Service offering created.")).toHaveCount(0);
+
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9008,
+        email: "resident@portal.test",
+        fullName: "Resident User",
+        role: "MEMBER",
+        roles: ["MEMBER"],
+        communityId: 1,
+        permissions: ["View Service Catalog"],
+        enabledModules: ["SERVICE_PLATFORM"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS["service-provider"]);
+    await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
 });

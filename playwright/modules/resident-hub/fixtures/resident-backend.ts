@@ -50,6 +50,7 @@ export interface ResidentMockState {
   splits: any[];
   evChargers: any[];
   policies: any[];
+  kycStatus: any | null;
 }
 
 export function createInitialResidentState(): ResidentMockState {
@@ -152,6 +153,7 @@ export function createInitialResidentState(): ResidentMockState {
     policies: [
       { id: 1, policyNumber: "POL-9901", providerName: "HDFC Ergo Home", status: "ACTIVE" },
     ],
+    kycStatus: null,
   };
 }
 
@@ -267,6 +269,20 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
     if (path === "/insurance/policies" && method === "GET") return route.fulfill({ status: 200, json: state.policies });
     if (path === "/ai/chat" && method === "POST") {
       return route.fulfill({ status: 200, json: { reply: "Society maintenance bills are generated on the 1st of every month." } });
+    }
+    if (path === "/kyc/my-status" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.kycStatus });
+    }
+    if (path === "/kyc/aadhaar/initiate" && method === "POST") {
+      state.kycStatus = { id: 701, userId: 1001, idType: "AADHAAR", idNumberLast4: body.aadhaarLast4, status: "OTP_SENT" };
+      return route.fulfill({ status: 200, json: state.kycStatus });
+    }
+    if (path === "/kyc/aadhaar/verify" && method === "POST") {
+      if (String(body.otp) !== "123456") {
+        return route.fulfill({ status: 400, json: { message: "Invalid Aadhaar OTP." } });
+      }
+      state.kycStatus = { id: 701, userId: 1001, idType: "AADHAAR", idNumberLast4: state.kycStatus?.idNumberLast4 || "9012", status: "VERIFIED" };
+      return route.fulfill({ status: 200, json: state.kycStatus });
     }
     return undefined;
   });

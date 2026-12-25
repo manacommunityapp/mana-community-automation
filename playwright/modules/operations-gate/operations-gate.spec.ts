@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachOperationsBackend, createInitialOperationsState } from "./fixtures/operations-backend.ts";
 
@@ -56,5 +57,67 @@ test.describe("Operations & Gate Management E2E", () => {
     await page.getByRole("button", { name: "Issue card" }).click();
     await expect(page.getByText("RFID access card issued.")).toBeVisible();
     await expect(page.getByText("RFID-905")).toBeVisible();
+  });
+
+  test("negative: wrong parcel OTP, SOS 500 safety alert, degraded hardware status, and resident role denial", async ({ page }) => {
+    const state = createInitialOperationsState();
+    await attachOperationsBackend(page, state);
+
+    // Seed pending parcel and reject wrong OTP
+    state.parcels.push({
+      id: 77,
+      flatNumber: "B-404",
+      courierName: "DTDC",
+      trackingNumber: "DT-7700",
+      status: "PENDING_PICKUP",
+      receivedAt: new Date().toISOString(),
+    });
+    await page.route("**/api/parcels/*/acknowledge", (route) =>
+      route.fulfill({ status: 400, json: { message: "Invalid pickup OTP" } }),
+    );
+    await page.goto(PORTAL_URLS.operations);
+    await page.getByRole("link", { name: "Parcel Desk" }).click();
+    await expect(page.getByText("B-404")).toBeVisible();
+    await page.getByPlaceholder("Resident OTP").fill("0000");
+    await page.getByRole("button", { name: "Confirm pickup" }).click();
+    await expect(page.getByText("Invalid pickup OTP")).toBeVisible();
+    await expect(page.getByText("B-404")).toBeVisible();
+
+    // Hardware degraded & SOS failure must show Unavailable + urgent fallback warning
+    await page.route("**/api/v1/access/turnstiles/verifier-status", (route) =>
+      route.fulfill({ status: 500, json: { message: "Verifier offline" } }),
+    );
+    await page.route("**/api/child-security/exit/dashboard", (route) =>
+      route.fulfill({ status: 500, json: { message: "Service unavailable" } }),
+    );
+    await page.route("**/api/emergency/sos/trigger", (route) =>
+      route.fulfill({ status: 500, json: { message: "Dispatch gateway down" } }),
+    );
+    await page.getByRole("link", { name: "Turnstiles, ANPR & SOS" }).click();
+    await expect(page.getByText("Unavailable").first()).toBeVisible();
+    await expect(page.getByText("Configured")).toHaveCount(0);
+
+    await page.getByPlaceholder("Incident location (required)").fill("Basement P2");
+    await page.getByRole("button", { name: "Trigger SOS" }).click();
+    await expect(page.getByText(/SOS could not be confirmed\. Alert the response team directly now\./)).toBeVisible();
+
+    // Resident holding View Visitors only must be denied Operations portal access
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9002,
+        email: "resident@portal.test",
+        fullName: "Resident User",
+        role: "MEMBER",
+        roles: ["MEMBER"],
+        communityId: 1,
+        permissions: ["View Visitors"],
+        enabledModules: ["VISITORS"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS.operations);
+    await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
 });

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachVendorBackend, createInitialVendorState } from "./fixtures/vendor-backend.ts";
 
@@ -23,6 +24,11 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await page.getByRole("button", { name: "Save product" }).click();
     await expect(page.getByText("Cold-Pressed Groundnut Oil 1L")).toBeVisible();
 
+    await page.getByRole("button", { name: "Pause" }).first().click();
+    await expect(page.getByText("PAUSED", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Resume" }).first().click();
+    await expect(page.getByText("ACTIVE", { exact: true }).first()).toBeVisible();
+
     await page.getByRole("link", { name: "Orders" }).click();
     await expect(page.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
     await expect(page.getByText("Order ORD-201")).toBeVisible();
@@ -35,5 +41,42 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await expect(page.getByText("Diwali Gourmet Showcase")).toBeVisible();
     await expect(page.getByText(/HONEY15/)).toBeVisible();
     await expect(page.getByText("Ravi Fine Gems")).toBeVisible();
+  });
+
+  test("negative: shows error alert on failed listing save and denies resident without vendor role", async ({ page }) => {
+    const state = createInitialVendorState();
+    await attachVendorBackend(page, state);
+    await page.route("**/api/marketplace/listings", (route) =>
+      route.request().method() === "POST"
+        ? route.fulfill({ status: 400, json: { message: "Listing price violates cap" } })
+        : route.fallback(),
+    );
+
+    await page.goto(PORTAL_URLS.vendor);
+    await page.getByRole("link", { name: "Products" }).click();
+    await page.getByRole("button", { name: "Add product" }).click();
+    await page.getByLabel("Title").fill("Blocked Sample");
+    await page.getByLabel("Category").fill("GROCERIES");
+    await page.getByLabel("Price", { exact: true }).fill("999");
+    await page.getByRole("button", { name: "Save product" }).click();
+    await expect(page.getByRole("alert")).toContainText("Listing price violates cap");
+
+    await page.unrouteAll();
+    await attachPortalApiMock(
+      page,
+      {
+        userId: 9004,
+        email: "resident@portal.test",
+        fullName: "Resident User",
+        role: "MEMBER",
+        roles: ["MEMBER"],
+        communityId: 1,
+        permissions: ["View Marketplace"],
+        enabledModules: ["MARKETPLACE"],
+      },
+      () => undefined,
+    );
+    await page.goto(PORTAL_URLS.vendor);
+    await expect(page.getByRole("heading", { name: "Vendor workspace unavailable" })).toBeVisible();
   });
 });

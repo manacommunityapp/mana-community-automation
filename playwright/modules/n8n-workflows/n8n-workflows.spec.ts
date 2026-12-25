@@ -107,4 +107,34 @@ test.describe("n8n AI Workflows & Client SDK Integrity", () => {
       globalThis.fetch = originalFetch;
     }
   });
+
+  test("negative: HTTP 500 webhook errors and invalid GSTIN fall back safely without throwing", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async () =>
+      new Response(JSON.stringify({ error: "Upstream n8n error" }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    try {
+      expect(await automationService.isAvailable()).toBe(false);
+
+      const lease = await automationService.calculateLeaseRentEscalation({
+        currentMonthlyRent: 50000,
+        escalationPercentage: 10,
+      });
+      expect(lease.status).toBe("fallback");
+      expect(lease.escalatedMonthlyRent).toBe(55000);
+
+      const kyc = await automationService.screenCommercialTenantKyc({
+        tenantName: "Invalid GSTIN Entity",
+        gstin: "NOT-A-VALID-GSTIN",
+        tradeCategory: "RETAIL",
+      });
+      expect(kyc.status).toBe("fallback");
+      expect(kyc.tenantName).toBe("Invalid GSTIN Entity");
+      expect(kyc.gstin).toBe("NOT-A-VALID-GSTIN");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });
