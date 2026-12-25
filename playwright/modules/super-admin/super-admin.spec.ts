@@ -24,5 +24,22 @@ test.describe("Super Admin Platform Control E2E", () => {
     await page.getByLabel("Recurring amount").fill("9999");
     await page.getByRole("button", { name: "Save subscription" }).click();
     await expect(page.getByText("Mana Pro Plus")).toBeVisible();
+
+    await page.getByRole("link", { name: "Permissions" }).click();
+    await expect(page.getByRole("heading", { name: "Permissions" })).toBeVisible();
+    await expect(page.getByText("Procurement Hub")).toBeVisible();
+
+    await page.getByRole("link", { name: "Audit logs" }).click();
+    await expect(page.getByRole("heading", { name: "Audit logs" })).toBeVisible();
+    await expect(page.getByText("CREATE_RFQ")).toBeVisible();
+
+    await page.getByRole("link", { name: "CPN Network" }).click();
+    await expect(page.getByRole("heading", { name: "CPN Cross-Platform Network" })).toBeVisible();
+    await expect(page.getByText("Deccan Green Solutions")).toBeVisible();
+    await page.getByPlaceholder("Headline (optional)").fill("EV Inter-Community Tariff");
+    await page.getByPlaceholder("Share announcement across CPN network...").fill("Uniform fast-charging rate live across 8 partner societies.");
+    await page.getByRole("button", { name: "Publish CPN post" }).click();
+    await expect(page.getByText("CPN broadcast published.")).toBeVisible();
+    await expect(page.getByText("EV Inter-Community Tariff")).toBeVisible();
   });
 });

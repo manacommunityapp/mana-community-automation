@@ -42,6 +42,11 @@ export async function attachEducationBackend(page: Page, state: EducationMockSta
       return route.fulfill({ status: 201, json: created });
     }
     if (path.includes("/students") && method === "GET") return route.fulfill({ status: 200, json: state.students });
+    if (path.includes("/students") && method === "POST") {
+      const created = { id: ++state.nextId, ...body, fullName: [body.givenName, body.familyName].filter(Boolean).join(" ") };
+      state.students.unshift(created);
+      return route.fulfill({ status: 201, json: created });
+    }
     if (path.includes("/branches") && method === "GET") return route.fulfill({ status: 200, json: state.branches });
     if (path.includes("/courses") && method === "GET") return route.fulfill({ status: 200, json: state.courses });
     return undefined;

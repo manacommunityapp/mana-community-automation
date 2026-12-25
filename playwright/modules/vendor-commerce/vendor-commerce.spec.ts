@@ -26,5 +26,12 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await expect(page.getByText("Order ORD-201")).toBeVisible();
     await page.getByRole("button", { name: "Mark confirmed" }).click();
     await expect(page.getByText("CONFIRMED", { exact: true })).toBeVisible();
+
+    await page.getByRole("link", { name: "Verticals & AdTech" }).click();
+    await expect(page.getByRole("heading", { name: "Merchant Verticals & AdTech" })).toBeVisible();
+    await expect(page.getByText("Ghar Ka Dabba Weekly")).toBeVisible();
+    await expect(page.getByText("Diwali Gourmet Showcase")).toBeVisible();
+    await expect(page.getByText(/HONEY15/)).toBeVisible();
+    await expect(page.getByText("Ravi Fine Gems")).toBeVisible();
   });
 });

@@ -44,5 +44,27 @@ test.describe("Community Admin Hub E2E", () => {
     await nav.getByRole("link", { name: "Facilities" }).click();
     await expect(page.getByRole("heading", { name: "Facilities" })).toBeVisible();
     await expect(page.getByText("Clubhouse Banquet Hall")).toBeVisible();
+
+    // 4. CPOS Properties & Leases
+    await nav.getByRole("link", { name: "CPOS Properties & Leases" }).click();
+    await expect(page.getByRole("heading", { name: "CPOS Properties & Leases" })).toBeVisible();
+    await expect(page.getByText("Meera Nair")).toBeVisible();
+    await page.getByPlaceholder("Property code (e.g. TW-A-402)").fill("TW-B-501");
+    await page.getByPlaceholder("Unit title").fill("Penthouse East");
+    await page.getByRole("button", { name: "Add property" }).click();
+    await expect(page.getByText("CPOS property unit registered.")).toBeVisible();
+    await expect(page.getByText("TW-B-501")).toBeVisible();
+
+    // 5. IoT, AdTech & Statutory Accounting
+    await nav.getByRole("link", { name: "IoT, AdTech & Accounting" }).click();
+    await expect(page.getByRole("heading", { name: "IoT, AdTech & Statutory Compliance" })).toBeVisible();
+    await page.getByPlaceholder("Meter ID (e.g. MTR-B2-104)").fill("MTR-C1-208");
+    await page.getByRole("button", { name: "Register meter" }).click();
+    await expect(page.getByText("Smart meter registered.")).toBeVisible();
+    await expect(page.getByText("MTR-C1-208")).toBeVisible();
+    await page.getByPlaceholder("Tax rule name (e.g. Maintenance GST 18%)").fill("Maintenance GST 18%");
+    await page.getByRole("button", { name: "Add tax rule" }).click();
+    await expect(page.getByText("Statutory tax rule added.")).toBeVisible();
+    await expect(page.getByText("Maintenance GST 18%")).toBeVisible();
   });
 });

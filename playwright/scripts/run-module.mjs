@@ -43,6 +43,8 @@ const moduleConfigMap = {
   education: "playwright/modules/education/playwright.config.ts",
   "service-provider": "playwright/modules/service-provider/playwright.config.ts",
   workforce: "playwright/modules/workforce/playwright.config.ts",
+  contracts: "playwright/modules/contracts/playwright.config.ts",
+  performance: "playwright/modules/performance/playwright.config.ts",
 };
 
 const configPath = moduleConfigMap[moduleArg];

@@ -63,6 +63,21 @@ export async function attachOperationsBackend(page: Page, state: OperationsMockS
       state.parcels = state.parcels.filter((p) => p.id !== id);
       return route.fulfill({ status: 200, json: { ...(parcel || {}), status: "COLLECTED" } });
     }
+    if (path === "/v1/access/turnstiles/verifier-status" && method === "GET") {
+      return route.fulfill({ status: 200, json: { status: "ONLINE", activeTerminals: 4 } });
+    }
+    if (path === "/parking/anpr/summary" && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalEventsToday: 184, pendingAlerts: 1, recognizedPlates: 183 } });
+    }
+    if (path === "/child-security/exit/dashboard" && method === "GET") {
+      return route.fulfill({ status: 200, json: { pendingCount: 2, activeExitRequests: [] } });
+    }
+    if (path === "/emergency/sos/trigger" && method === "POST") {
+      return route.fulfill({
+        status: 201,
+        json: { id: ++state.nextId, emergencyType: body.emergencyType, location: body.location, status: "DISPATCHED" },
+      });
+    }
     return undefined;
   });
 }

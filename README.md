@@ -7,8 +7,9 @@ Module-wise Playwright E2E automation suite for the **Mana Community** platform 
 ```text
 mana-community-automation/
 ├── package.json
+├── n8n/                                   # 176 n8n workflows (33 domains), 16 runner scripts & docker-compose
 └── playwright/
-    ├── playwright.config.ts               # Unified config running all 12 module projects
+    ├── playwright.config.ts               # Unified config running all 14 module projects
     ├── scripts/
     │   └── run-module.mjs                 # Module runner (run one module or "all")
     ├── shared/
@@ -17,16 +18,18 @@ mana-community-automation/
     └── modules/
         ├── procurement/                   # Admin + Vendor + Resident Procurement Hub (4 tests)
         ├── cpos-crm/                      # CPOS Sales, Rental & Real Estate CRM (7 tests)
-        ├── community-admin/               # Notices, Governance & Voting, Complaints, Facilities
-        ├── resident-hub/                  # Overview, Events, Facilities & Notice Acknowledgements
-        ├── vendor-commerce/               # Marketplace Products & Seller Order Confirmation
-        ├── operations-gate/               # Walk-in Visitors, Gate Checkout, Parcel Desk OTP
-        ├── super-admin/                   # Platform Communities & SaaS Subscriptions
+        ├── community-admin/               # Notices, Governance, Complaints, Facilities, CPOS Properties, IoT/AdTech/GST
+        ├── resident-hub/                  # Overview, Notices, Fresh, Helpdesk, Social, Verticals, Kitty, Wallet, Wellness
+        ├── vendor-commerce/               # Marketplace Products, Seller Orders & Merchant Verticals/AdTech
+        ├── operations-gate/               # Walk-in Visitors, Gate Checkout, Parcel Desk OTP, Turnstiles/ANPR/SOS
+        ├── super-admin/                   # Platform Communities, SaaS Subscriptions, Permissions, Audit Logs, CPN Network
         ├── sports/                        # Sports Portal Overview & Tournaments
         ├── healthcare/                    # Diagnostics SLA Queue & Report Delivery
-        ├── education/                     # Schools & Colleges Registration & Selection
+        ├── education/                     # Schools & Colleges, Students & Academics
         ├── service-provider/              # Verified Provider Catalog & Offerings
-        └── workforce/                     # Community Job Board & Hiring Listings
+        ├── workforce/                     # Community Job Board & Hiring Listings
+        ├── contracts/                     # Optional Live API Contract Checks (LIVE_API_URL)
+        └── performance/                   # Web Vitals & JS Heap Budget Smoke Checks
 ```
 
 ## Setup
@@ -61,6 +64,8 @@ pnpm run test:healthcare
 pnpm run test:education
 pnpm run test:service-provider
 pnpm run test:workforce
+pnpm run test:contracts
+pnpm run test:performance
 ```
 
 ### Live Backend Mode

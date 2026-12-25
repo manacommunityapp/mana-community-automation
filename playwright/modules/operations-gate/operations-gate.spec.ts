@@ -35,5 +35,13 @@ test.describe("Operations & Gate Management E2E", () => {
     await page.getByPlaceholder("Resident OTP").fill("4321");
     await page.getByRole("button", { name: "Confirm pickup" }).click();
     await expect(page.getByText(/Parcel for A-101 was marked as collected\./)).toBeVisible();
+
+    // Turnstiles, ANPR & SOS
+    await page.getByRole("link", { name: "Turnstiles, ANPR & SOS" }).click();
+    await expect(page.getByRole("heading", { name: "Turnstiles, ANPR & Safety Dispatch" })).toBeVisible();
+    await expect(page.getByText("ONLINE")).toBeVisible();
+    await page.getByPlaceholder("Incident location").fill("Tower B Lobby");
+    await page.getByRole("button", { name: "Trigger SOS" }).click();
+    await expect(page.getByText("Emergency SOS (MEDICAL) dispatched to response desk.")).toBeVisible();
   });
 });

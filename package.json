@@ -17,7 +17,9 @@
     "test:healthcare": "node playwright/scripts/run-module.mjs healthcare",
     "test:education": "node playwright/scripts/run-module.mjs education",
     "test:service-provider": "node playwright/scripts/run-module.mjs service-provider",
-    "test:workforce": "node playwright/scripts/run-module.mjs workforce"
+    "test:workforce": "node playwright/scripts/run-module.mjs workforce",
+    "test:contracts": "node playwright/scripts/run-module.mjs contracts",
+    "test:performance": "node playwright/scripts/run-module.mjs performance"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",

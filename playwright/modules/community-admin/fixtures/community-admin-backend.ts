@@ -27,6 +27,11 @@ export interface CommunityAdminMockState {
   notices: any[];
   proposals: any[];
   complaints: any[];
+  cposProperties: any[];
+  cposLeases: any[];
+  smartMeters: any[];
+  adCampaigns: any[];
+  taxRules: any[];
 }
 
 export function createInitialCommunityAdminState(): CommunityAdminMockState {
@@ -40,6 +45,21 @@ export function createInitialCommunityAdminState(): CommunityAdminMockState {
     ],
     complaints: [
       { id: 101, ticketNumber: "HD-101", subject: "Lift B intercom intermittent", category: "ELECTRICAL", priority: "HIGH", status: "OPEN", residentName: "Kiran Verma", createdAt: "2026-12-22T11:00:00Z" },
+    ],
+    cposProperties: [
+      { id: 1, propertyCode: "TW-A-101", title: "3BHK Corner Residence", occupancyStatus: "OCCUPIED", price: 8500000 },
+    ],
+    cposLeases: [
+      { id: 1, tenantName: "Meera Nair", unitNumber: "TW-A-101", status: "ACTIVE", monthlyRent: 38000 },
+    ],
+    smartMeters: [
+      { id: 1, meterNumber: "MTR-A1-001", utilityType: "ELECTRICITY", unit: "kWh", lastReading: 1420 },
+    ],
+    adCampaigns: [
+      { id: 1, title: "Solar Rooftop Vendor Expo", status: "ACTIVE" },
+    ],
+    taxRules: [
+      { id: 1, ruleName: "Corpus Fund Exempt", taxType: "GST", ratePercent: 0 },
     ],
   };
 }
@@ -98,6 +118,46 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
         status: 200,
         json: [{ id: 1, name: "Clubhouse Banquet Hall", categoryName: "Clubhouse", status: "ACTIVE", capacity: 120 }],
       });
+    }
+    if (path === "/v1/cpos/properties/community/1" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.cposProperties });
+    }
+    if (path === "/v1/cpos/properties" && method === "POST") {
+      const p = { id: ++state.nextId, ...body, occupancyStatus: "AVAILABLE" };
+      state.cposProperties.unshift(p);
+      return route.fulfill({ status: 201, json: p });
+    }
+    if (path === "/v1/cpos/occupancy/community/1/summary" && method === "GET") {
+      const total = state.cposProperties.length;
+      return route.fulfill({ status: 200, json: { totalUnits: total, occupiedUnits: 1, vacantUnits: Math.max(0, total - 1) } });
+    }
+    if (path === "/cpos/leases" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.cposLeases });
+    }
+    if (path === "/v1/iot/meters" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.smartMeters });
+    }
+    if (path === "/v1/iot/meters" && method === "POST") {
+      const m = { id: ++state.nextId, ...body, lastReading: 0 };
+      state.smartMeters.unshift(m);
+      return route.fulfill({ status: 201, json: m });
+    }
+    if (path === "/adtech/campaigns" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.adCampaigns });
+    }
+    if (path === "/accounting/tax-rules" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.taxRules });
+    }
+    if (path === "/accounting/tax-rules" && method === "POST") {
+      const r = { id: ++state.nextId, ...body };
+      state.taxRules.unshift(r);
+      return route.fulfill({ status: 201, json: r });
+    }
+    if (path === "/move-requests" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, flatNumber: "B-302", moveType: "MOVE_IN", status: "APPROVED" }] });
+    }
+    if (path === "/asset-audit/assets/dashboard" && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalAssets: 28, pendingInspections: 3, overdueMaintenance: 1 } });
     }
     return undefined;
   });

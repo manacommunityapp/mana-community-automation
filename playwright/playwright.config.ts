@@ -29,6 +29,8 @@ export default defineConfig({
     { name: "education", testMatch: "**/education/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "service-provider", testMatch: "**/service-provider/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "workforce", testMatch: "**/workforce/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "contracts", testMatch: "**/contracts/**/*.spec.ts" },
+    { name: "performance", testMatch: "**/performance/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: [
     viteWebServer("community-admin"),

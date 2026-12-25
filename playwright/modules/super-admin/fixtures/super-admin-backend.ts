@@ -16,6 +16,8 @@ export interface SuperAdminMockState {
   nextId: number;
   communities: any[];
   subscriptions: any[];
+  cpnFeed: any[];
+  cpnDirectory: any[];
 }
 
 export function createInitialSuperAdminState(): SuperAdminMockState {
@@ -27,6 +29,12 @@ export function createInitialSuperAdminState(): SuperAdminMockState {
     ],
     subscriptions: [
       { id: 1, communityId: 1, externalReference: "SUB-001", planCode: "ENTERPRISE", planName: "Enterprise Hub", recurringAmount: 24999, billingPeriodMonths: 12, status: "ACTIVE", currentPeriodStart: "2026-01-01", currentPeriodEnd: "2026-12-31" },
+    ],
+    cpnFeed: [
+      { id: 1, title: "Q4 Inter-Community Solar BulkTender", content: "12 member societies joined the rooftop solar buying pool.", authorName: "CPN Desk" },
+    ],
+    cpnDirectory: [
+      { id: 1, name: "Deccan Green Solutions", headline: "Solar & EV Charging", communityName: "Oakridge Residency" },
     ],
   };
 }
@@ -60,6 +68,42 @@ export async function attachSuperAdminBackend(page: Page, state: SuperAdminMockS
     }
     if (path.startsWith("/users/platform-summary")) {
       return route.fulfill({ status: 200, json: { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 } });
+    }
+    if (path === "/menu-permissions") {
+      return route.fulfill({
+        status: 200,
+        json: [
+          { id: 1, roleName: "COMMUNITY_ADMIN", menuKey: "PROCUREMENT", menuLabel: "Procurement Hub", canView: true, canAdd: true, canUpdate: true, canDelete: false },
+        ],
+      });
+    }
+    if (path.startsWith("/admin/audit-logs/stats")) {
+      return route.fulfill({ status: 200, json: { eventsToday: 120, usersCreatedToday: 4, auctionEventsToday: 2, permissionChangesToday: 1, bidsToday: 5 } });
+    }
+    if (path.startsWith("/admin/audit-logs")) {
+      return route.fulfill({
+        status: 200,
+        json: {
+          content: [
+            { id: 901, module: "PROCUREMENT", action: "CREATE_RFQ", userId: 1002, entityName: "ProcurementRFQ", entityId: "1", createdAt: new Date().toISOString() },
+          ],
+          page: 0,
+          size: 50,
+          totalElements: 1,
+          totalPages: 1,
+        },
+      });
+    }
+    if (path === "/cpn/feed" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.cpnFeed });
+    }
+    if (path === "/cpn/feed" && method === "POST") {
+      const post = { id: ++state.nextId, ...body, authorName: "Platform Root Admin", createdAt: new Date().toISOString() };
+      state.cpnFeed.unshift(post);
+      return route.fulfill({ status: 201, json: post });
+    }
+    if (path === "/cpn/directory" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.cpnDirectory });
     }
     return undefined;
   });

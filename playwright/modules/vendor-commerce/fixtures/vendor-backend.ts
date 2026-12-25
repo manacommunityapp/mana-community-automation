@@ -66,6 +66,18 @@ export async function attachVendorBackend(page: Page, state: VendorMockState): P
       if (ord) ord.status = url.searchParams.get("status") ?? body.status;
       return route.fulfill({ status: 200, json: ord });
     }
+    if (path === "/food/meal-plans" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, title: "Ghar Ka Dabba Weekly", price: 1800 }] });
+    }
+    if (path === "/adtech/campaigns" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, title: "Diwali Gourmet Showcase", status: "ACTIVE" }] });
+    }
+    if (path === "/vouchers" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, code: "HONEY15", title: "15% Off Organic Store", discountValue: 150 }] });
+    }
+    if (path === "/jewellery/vendors/nearby" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, businessName: "Ravi Fine Gems" }] });
+    }
     return undefined;
   });
 }

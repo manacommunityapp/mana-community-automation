@@ -3,7 +3,7 @@ import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import { attachResidentBackend, createInitialResidentState } from "./fixtures/resident-backend.ts";
 
 test.describe("Resident Hub E2E", () => {
-  test("displays upcoming events & facilities on overview and acknowledges mandatory community notice", async ({ page }) => {
+  test("explores overview, acknowledges notice, orders Mana Fresh, raises helpdesk ticket & posts socially", async ({ page }) => {
     const state = createInitialResidentState();
     await attachResidentBackend(page, state);
 
@@ -12,10 +12,79 @@ test.describe("Resident Hub E2E", () => {
     await expect(page.getByText("Winter Community Carnival")).toBeVisible();
     await expect(page.getByText("Badminton Court 1")).toBeVisible();
 
+    // Announcements
     await page.getByRole("link", { name: "Announcements" }).click();
     await expect(page.getByRole("heading", { name: "Community Announcements" })).toBeVisible();
     await expect(page.getByText("Monsoon Basement Inspection")).toBeVisible();
     await page.getByRole("button", { name: "Acknowledge notice" }).click();
     await expect(page.getByText("Notice acknowledged.")).toBeVisible();
+
+    // Mana Fresh
+    await page.getByRole("link", { name: "Mana Fresh" }).click();
+    await expect(page.getByRole("heading", { name: "Mana Fresh" })).toBeVisible();
+    await expect(page.getByText("Farm Fresh Idli Batter")).toBeVisible();
+    await page.getByRole("button", { name: "Add", exact: true }).first().click();
+    await page.getByRole("button", { name: "Place Fresh order" }).click();
+    await expect(page.getByText("Mana Fresh order placed successfully.")).toBeVisible();
+
+    // Helpdesk
+    await page.getByRole("link", { name: "Helpdesk" }).click();
+    await expect(page.getByRole("heading", { name: "Helpdesk" })).toBeVisible();
+    await page.getByLabel("Subject").fill("Basement water seepage near B2");
+    await page.getByLabel("Description").fill("Slow leak spotted near pillar B2-04.");
+    await page.getByRole("button", { name: "Submit request" }).click();
+    await expect(page.getByText("Your request was submitted.")).toBeVisible();
+    await expect(page.getByText("Basement water seepage near B2")).toBeVisible();
+
+    // Social
+    await page.getByRole("link", { name: "Social & Chat" }).click();
+    await expect(page.getByRole("heading", { name: "Community Social & Chat" })).toBeVisible();
+    await page.getByPlaceholder("Optional headline").fill("Table Tennis Meetup");
+    await page.getByPlaceholder(/Share an update/).fill("Join us in Clubhouse Court 2 at 7 PM.");
+    await page.getByRole("button", { name: "Publish post" }).click();
+    await expect(page.getByText("Table Tennis Meetup")).toBeVisible();
+
+    // Lifestyle & Verticals (Jewellery, Interiors, Food, Pets & Vehicle Care)
+    await page.getByRole("link", { name: "Lifestyle & Verticals" }).click();
+    await expect(page.getByRole("heading", { name: "Lifestyle, Dining & Verticals" })).toBeVisible();
+    await expect(page.getByText("Deccan Hallmarks Jewellers")).toBeVisible();
+    await page.getByRole("button", { name: /Interiors \(/ }).click();
+    await expect(page.getByText("Studio Vastu Interiors")).toBeVisible();
+    await page.getByRole("button", { name: "Save designer" }).click();
+    await expect(page.getByText("Interior designer saved to your shortlist.")).toBeVisible();
+    await page.getByRole("button", { name: /Food & Dining \(/ }).click();
+    await expect(page.getByText("Home-Style South Tiffin")).toBeVisible();
+    await page.getByRole("button", { name: "Pets & Vehicles" }).click();
+    await expect(page.getByText("Bruno")).toBeVisible();
+    await page.getByPlaceholder("Registration (e.g. TS09AB1234)").fill("TS09XY9876");
+    await page.getByRole("button", { name: "Add vehicle" }).click();
+    await expect(page.getByText("Vehicle added to Vehicle Care.")).toBeVisible();
+    await expect(page.getByText("TS09XY9876")).toBeVisible();
+
+    // Kitty & Circles
+    await page.getByRole("link", { name: "Kitty & Circles" }).click();
+    await expect(page.getByRole("heading", { name: "Kitty Party & Social Circles" })).toBeVisible();
+    await page.getByPlaceholder("Circle name").fill("Tower B Sunday Club");
+    await page.getByRole("button", { name: "Create circle" }).click();
+    await expect(page.getByText("Kitty circle created.")).toBeVisible();
+    await expect(page.getByText("Tower B Sunday Club")).toBeVisible();
+
+    // Wallet & Mobility
+    await page.getByRole("link", { name: "Wallet & Mobility" }).click();
+    await expect(page.getByRole("heading", { name: "Mana Pay, Utilities & Mobility" })).toBeVisible();
+    await page.getByPlaceholder("Amount ₹").fill("750");
+    await page.getByRole("button", { name: "Add money" }).click();
+    await expect(page.getByText("Wallet topped up by ₹750.")).toBeVisible();
+    await expect(page.getByText("BUS-04")).toBeVisible();
+    await page.getByRole("button", { name: "Claim" }).click();
+    await expect(page.getByText("Claimed voucher FRESH50.")).toBeVisible();
+
+    // Wellness & Basket
+    await page.getByRole("link", { name: "Wellness & Basket" }).click();
+    await expect(page.getByRole("heading", { name: "Wellness & Basket" })).toBeVisible();
+    await page.getByPlaceholder("Daily calories").fill("2200");
+    await page.getByRole("button", { name: "Save goals" }).click();
+    await expect(page.getByText("Wellness goals updated.")).toBeVisible();
+    await expect(page.getByText("Organic Greens & Sprouts Box")).toBeVisible();
   });
 });
