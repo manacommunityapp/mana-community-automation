@@ -42,6 +42,11 @@ export interface ResidentMockState {
   buses: any[];
   wellnessProfile: { dailyCalorieGoal: number; dailyStepGoal: number };
   wellnessPlans: any[];
+  properties: any[];
+  nocs: any[];
+  documents: any[];
+  towers: any[];
+  aiInsights: any[];
 }
 
 export function createInitialResidentState(): ResidentMockState {
@@ -97,6 +102,43 @@ export function createInitialResidentState(): ResidentMockState {
     wellnessProfile: { dailyCalorieGoal: 2100, dailyStepGoal: 9000 },
     wellnessPlans: [
       { id: 1, name: "Organic Greens & Sprouts Box", price: 699, intervalDays: 7 },
+    ],
+    properties: [
+      {
+        id: "flat-101",
+        unitNumber: "A-1204",
+        tower: "Tower A",
+        floor: 12,
+        carpetAreaSqFt: 1650,
+        configuration: "3BHK",
+        ownershipType: "OWNER_OCCUPIED",
+      },
+    ],
+    nocs: [
+      {
+        id: "noc-1",
+        unitNumber: "A-1204",
+        residentName: "Aarav Sharma",
+        type: "MOVE_IN",
+        scheduledDate: "2026-12-20",
+        status: "APPROVED",
+      },
+    ],
+    documents: [
+      { id: "doc-1", title: "Sale Deed — A-1204", category: "SALE_DEED", lastUpdated: "2026-11-10" },
+    ],
+    towers: [
+      { tower: "Tower A", totalFloors: 14, totalUnits: 56, occupiedCount: 42, rentedCount: 10, vacantCount: 4 },
+    ],
+    aiInsights: [
+      {
+        id: "ai-1",
+        type: "YIELD",
+        title: "Strong Rental Demand in Tower A",
+        insight: "3BHK rental yield stands at 4.2% this quarter.",
+        recommendation: "Consider 11-month corporate lease renewal.",
+        confidenceScore: 91,
+      },
     ],
   };
 }
@@ -175,6 +217,31 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
       return route.fulfill({ status: 200, json: state.wellnessProfile });
     }
     if (path === "/v1/wellness-basket/plans" && method === "GET") return route.fulfill({ status: 200, json: state.wellnessPlans });
+    if (path === "/cpos/properties/mine" && method === "GET") return route.fulfill({ status: 200, json: state.properties });
+    if (path === "/cpos/nocs" && method === "GET") {
+      return route.fulfill({ status: 200, json: { content: state.nocs, totalElements: state.nocs.length, totalPages: 1 } });
+    }
+    if (path === "/cpos/nocs" && method === "POST") {
+      const noc = {
+        id: `noc-${++state.nextId}`,
+        unitNumber: body.unitNumber || "A-1204",
+        residentName: "Aarav Sharma",
+        type: body.type || "MOVE_IN",
+        scheduledDate: body.scheduledDate || "2026-12-30",
+        status: "PENDING_APPROVAL",
+      };
+      state.nocs.unshift(noc);
+      return route.fulfill({ status: 200, json: noc });
+    }
+    if (path === "/cpos/documents" && method === "GET") {
+      return route.fulfill({ status: 200, json: { content: state.documents, totalElements: state.documents.length, totalPages: 1 } });
+    }
+    if (path === "/cpos/towers/summary" && method === "GET") {
+      return route.fulfill({ status: 200, json: { towers: state.towers, totalTowers: state.towers.length } });
+    }
+    if (path === "/cpos/ai-insights" && method === "GET") {
+      return route.fulfill({ status: 200, json: { communityId: 1, insights: state.aiInsights } });
+    }
     return undefined;
   });
 }

@@ -3,6 +3,7 @@ import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import {
   attachCrmBackend,
   createInitialCrmState,
+  ensureLiveCrmSessionAndSeed,
   type CrmMockState,
 } from "./fixtures/crm-backend.ts";
 
@@ -11,8 +12,9 @@ const CRM_ADMIN_URL = PORTAL_URLS["community-admin"];
 test.describe.serial("CPOS Property CRM End-to-End Suite", () => {
   let state: CrmMockState;
 
-  test.beforeEach(() => {
+  test.beforeEach(async ({ page }) => {
     if (!state) state = createInitialCrmState();
+    await ensureLiveCrmSessionAndSeed(page, CRM_ADMIN_URL);
   });
 
   test("1. Pipeline Kanban: duplicate check, create lead, enforce approval gate & mark lost", async ({ page }) => {

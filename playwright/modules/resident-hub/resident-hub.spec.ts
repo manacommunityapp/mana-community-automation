@@ -86,5 +86,15 @@ test.describe("Resident Hub E2E", () => {
     await page.getByRole("button", { name: "Save goals" }).click();
     await expect(page.getByText("Wellness goals updated.")).toBeVisible();
     await expect(page.getByText("Organic Greens & Sprouts Box")).toBeVisible();
+
+    // My Property & NOCs (CPOS)
+    await page.getByRole("link", { name: "My Property & NOCs" }).click();
+    await expect(page.getByRole("heading", { name: "My Property & NOCs" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Unit A-1204" })).toBeVisible();
+    await expect(page.getByText("Sale Deed — A-1204")).toBeVisible();
+    await page.getByLabel("Scheduled Date").fill("2026-12-30");
+    await page.getByRole("button", { name: "Submit NOC Request" }).click();
+    await expect(page.getByText("Move-in/out NOC request submitted.")).toBeVisible();
+    await expect(page.getByText("PENDING_APPROVAL")).toBeVisible();
   });
 });

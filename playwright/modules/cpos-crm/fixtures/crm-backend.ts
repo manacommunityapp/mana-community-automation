@@ -201,6 +201,71 @@ const ADMIN_USER = {
   status: "ACTIVE",
 };
 
+export async function ensureLiveCrmSessionAndSeed(page: Page, baseUrl: string): Promise<void> {
+  if (process.env.E2E_USE_LIVE !== "1") return;
+
+  await page.goto(baseUrl);
+  const signInHeading = page.getByRole("heading", { name: "Sign in to Mana" });
+  if (await signInHeading.isVisible({ timeout: 4000 }).catch(() => false)) {
+    const identifier = process.env.E2E_ADMIN_EMAIL || process.env.E2E_ADMIN_IDENTIFIER || "";
+    const password = process.env.E2E_ADMIN_PASSWORD || "";
+    if (!identifier || !password) {
+      throw new Error(
+        "E2E_USE_LIVE=1 requires E2E_ADMIN_EMAIL (or E2E_ADMIN_IDENTIFIER) and E2E_ADMIN_PASSWORD environment variables.",
+      );
+    }
+    await page.getByLabel("Email or mobile number").fill(identifier);
+    await page.getByLabel("Password").fill(password);
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByLabel("Community Admin navigation").waitFor({ state: "visible", timeout: 20000 });
+  }
+
+  // Ensure baseline fixture records exist in live DB for deterministic assertions
+  await page.evaluate(async () => {
+    const getJson = async (url: string) => {
+      const r = await fetch(url, { credentials: "include" });
+      return r.ok ? r.json() : null;
+    };
+    const postJson = async (url: string, body: unknown) =>
+      fetch(url, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+    const leadsPage = await getJson("/api/v1/cpos/crm/leads?size=50");
+    const leads = Array.isArray(leadsPage) ? leadsPage : leadsPage?.content || [];
+    if (!leads.some((l: any) => l.leadName === "Meera Kapoor")) {
+      await postJson("/api/v1/cpos/crm/leads", {
+        leadName: "Meera Kapoor",
+        phone: "+91 9876543210",
+        email: "meera@example.com",
+        source: "PORTAL",
+        leadType: "APARTMENT",
+        budgetLakhs: 145,
+      });
+    }
+    const brokers = await getJson("/api/v1/cpos/crm/brokers");
+    if (Array.isArray(brokers) && brokers.length === 0) {
+      await postJson("/api/v1/cpos/crm/brokers", {
+        brokerName: "Seed Channel Partner",
+        firmName: "Mana Realty Desk",
+        phone: "+91 9898989898",
+        commissionRate: 2.0,
+      });
+    }
+    const tpls = await getJson("/api/v1/cpos/crm/email-templates");
+    if (Array.isArray(tpls) && tpls.length === 0) {
+      await postJson("/api/v1/cpos/crm/email-templates", {
+        name: "Project Brochure Intro",
+        subject: "Welcome to Green Meadows",
+        body: "Hi {{leadName}}, attached is your brochure.",
+      });
+    }
+  });
+}
+
 export async function attachCrmBackend(page: Page, state: CrmMockState): Promise<void> {
   if (process.env.E2E_USE_LIVE === "1") return;
 
