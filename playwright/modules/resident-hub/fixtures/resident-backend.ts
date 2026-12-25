@@ -65,7 +65,7 @@ export function createInitialResidentState(): ResidentMockState {
       { id: 5, name: "Badminton Court 1", categoryName: "Sports", status: "ACTIVE", location: "Clubhouse Level 2" },
     ],
     freshProducts: [
-      { id: 1, name: "Farm Fresh Idli Batter", freshCategory: "FRESH_BATTERS", packSize: "1 kg", price: 85, inStock: true },
+      { id: 1, name: "Farm Fresh Idli Batter", freshCategory: "FRESH_BATTERS", unit: "1 kg", price: 85, stock: 20 },
     ],
     freshOrders: [],
     tickets: [
@@ -90,10 +90,10 @@ export function createInitialResidentState(): ResidentMockState {
       { id: 1, name: "Bruno", species: "Dog", breed: "Golden Retriever", vaccinated: true },
     ],
     vehicles: [
-      { id: 1, registrationNumber: "TS09CD4567", makeModel: "Hyundai Creta", vehicleType: "CAR" },
+      { id: 1, plateNumber: "TS09CD4567", make: "Hyundai", model: "Creta", vehicleType: "CAR" },
     ],
     kittyCircles: [
-      { id: 1, name: "Block A Festive Kitty", monthlyContribution: 2500, memberCount: 12, status: "ACTIVE" },
+      { id: 1, circleName: "Block A Festive Kitty", currentMembersCount: 12, status: "ACTIVE" },
     ],
     walletBalance: 1200,
     vouchers: [
@@ -167,8 +167,8 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
       if (n) n.acknowledged = true;
       return route.fulfill({ status: 200, json: n ?? { ok: true } });
     }
-    if (path === "/v1/fresh/catalog/products" && method === "GET") return route.fulfill({ status: 200, json: state.freshProducts });
-    if (path === "/v1/fresh/orders/my" && method === "GET") return route.fulfill({ status: 200, json: state.freshOrders });
+    if (path === "/v1/fresh/products" && method === "GET") return route.fulfill({ status: 200, json: state.freshProducts });
+    if (path === "/v1/fresh/orders" && method === "GET") return route.fulfill({ status: 200, json: state.freshOrders });
     if (path === "/v1/fresh/orders" && method === "POST") {
       const ord = { id: ++state.nextId, orderNumber: `FR-${state.nextId}`, status: "PLACED", totalAmount: 85, deliverySlot: body.deliverySlot || "MORNING_6_8AM" };
       state.freshOrders.unshift(ord);
@@ -206,17 +206,20 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
       state.vehicles.unshift(v);
       return route.fulfill({ status: 201, json: v });
     }
-    if (path === "/v1/kitty-circles/my" && method === "GET") return route.fulfill({ status: 200, json: state.kittyCircles });
-    if (path === "/v1/kitty-circles/discover" && method === "GET") return route.fulfill({ status: 200, json: [] });
+    if (path === "/v1/kitty-circles/my" && method === "GET") {
+      return route.fulfill({ status: 200, json: { content: state.kittyCircles, totalElements: state.kittyCircles.length, totalPages: 1, number: 0, size: 20 } });
+    }
+    if (path === "/v1/kitty-circles/discover" && method === "GET") {
+      return route.fulfill({ status: 200, json: { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 } });
+    }
     if (path === "/v1/kitty-circles" && method === "POST") {
-      const c = { id: ++state.nextId, ...body, memberCount: 1, status: "ACTIVE" };
+      const c = { id: ++state.nextId, ...body, currentMembersCount: 1, status: "ACTIVE" };
       state.kittyCircles.unshift(c);
       return route.fulfill({ status: 201, json: c });
     }
     if (path === "/v1/mana-pay/wallet" && method === "GET") return route.fulfill({ status: 200, json: { balance: state.walletBalance, currency: "INR", status: "ACTIVE" } });
     if (path === "/v1/mana-pay/topups" && method === "POST") {
-      state.walletBalance += Number(body.amount || 0);
-      return route.fulfill({ status: 200, json: { balance: state.walletBalance, currency: "INR", status: "ACTIVE" } });
+      return route.fulfill({ status: 201, json: { id: ++state.nextId, amount: Number(body.amount || 0), status: "PENDING" } });
     }
     if (path === "/v1/bbps/billers" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, billerName: "TSSPDCL Electricity", category: "ELECTRICITY" }] });
     if (path === "/vouchers" && method === "GET") return route.fulfill({ status: 200, json: state.vouchers });

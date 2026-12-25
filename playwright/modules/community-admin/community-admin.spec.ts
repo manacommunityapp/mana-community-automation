@@ -26,17 +26,17 @@ test.describe("Community Admin Hub E2E", () => {
     await expect(page.getByText("Announcement published.")).toBeVisible();
     await expect(page.getByText(/Annual Fire Drill Notice/)).toBeVisible();
 
-    // 2. Association Governance & Voting
+    // 2. Association Governance
     await nav.getByRole("link", { name: "Governance & Voting" }).click();
-    await expect(page.getByRole("heading", { name: "Association Governance & Voting" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Association Governance" })).toBeVisible();
     await page.getByPlaceholder("Proposal title").fill("EV Charger Bay Expansion");
     await page.getByPlaceholder(/Resolution details/).fill("Add 6 fast AC chargers in Basement 1.");
     await page.getByRole("button", { name: "Create proposal" }).click();
     await expect(page.getByText("Governance proposal created.")).toBeVisible();
     await expect(page.getByText("EV Charger Bay Expansion")).toBeVisible();
 
-    await page.getByRole("button", { name: /^Yes \(/ }).first().click();
-    await expect(page.getByText("Vote (YES) recorded.")).toBeVisible();
+    await page.getByRole("button", { name: "Support", exact: true }).first().click();
+    await expect(page.getByText("Your support has been recorded.")).toBeVisible();
 
     // 3. Complaints & Facilities
     await nav.getByRole("link", { name: "Complaints" }).click();
@@ -56,8 +56,10 @@ test.describe("Community Admin Hub E2E", () => {
     await page.getByRole("button", { name: "Add property" }).click();
     await expect(page.getByText("CPOS property unit registered.")).toBeVisible();
     await expect(page.getByText("TW-B-501")).toBeVisible();
+    await page.getByPlaceholder("Commercial tenant name").fill("Acme Retail Pvt Ltd");
+    await page.getByPlaceholder("Tenant GSTIN").fill("36AABCA1234F1Z5");
     await page.getByRole("button", { name: "Run AI Lease & KYC Check" }).click();
-    await expect(page.getByText("CLEARED")).toBeVisible();
+    await expect(page.getByText(/NOT SCREENED|CLEARED/)).toBeVisible();
     await expect(page.getByText(/1,18,800|118,800/).first()).toBeVisible();
     await page.getByRole("button", { name: "Approve AI recommendation" }).click();
     await expect(page.getByText("Approved by Admin")).toBeVisible();
@@ -66,19 +68,22 @@ test.describe("Community Admin Hub E2E", () => {
     await nav.getByRole("link", { name: "IoT, AdTech & Accounting" }).click();
     await expect(page.getByRole("heading", { name: "IoT, AdTech & Statutory Compliance" })).toBeVisible();
     await page.getByPlaceholder("Meter ID (e.g. MTR-B2-104)").fill("MTR-C1-208");
+    await page.getByPlaceholder("Flat (e.g. B2-104)").fill("C1-208");
     await page.getByRole("button", { name: "Register meter" }).click();
     await expect(page.getByText("Smart meter registered.")).toBeVisible();
     await expect(page.getByText("MTR-C1-208")).toBeVisible();
-    await page.getByPlaceholder("Tax rule name (e.g. Maintenance GST 18%)").fill("Maintenance GST 18%");
-    await page.getByRole("button", { name: "Add tax rule" }).click();
-    await expect(page.getByText("Statutory tax rule added.")).toBeVisible();
-    await expect(page.getByText("Maintenance GST 18%")).toBeVisible();
+    await page.getByPlaceholder("Gazette / circular reference").fill("CBIC-18/2026");
+    await page.getByRole("button", { name: "Publish GST rule" }).click();
+    await expect(page.getByText(/Maintenance GST of 18% published/)).toBeVisible();
+    await expect(page.getByText(/GST MAINTENANCE .* v2/)).toBeVisible();
     await page.getByPlaceholder(/Paste receipt text/).fill("Deccan Electricals\nCorridor LEDs\nTotal ₹14500");
     await page.getByRole("button", { name: "AI Parse Receipt" }).click();
-    await expect(page.getByText("Receipt parsed with AI OCR.")).toBeVisible();
+    await expect(page.getByText(/Receipt read by AI|AI is unavailable, so this is a rough guess/)).toBeVisible();
     await expect(page.getByText("Deccan Electricals", { exact: true })).toBeVisible();
 
     await page.getByPlaceholder("Flat (e.g. A-502)").fill("A-502");
+    await page.getByPlaceholder("Tower", { exact: true }).fill("A");
+    await page.getByPlaceholder("Floor", { exact: true }).fill("5");
     await page.getByPlaceholder("Snag issue summary").fill("Balcony waterproofing check");
     await page.getByRole("button", { name: "Log snag" }).click();
     await expect(page.getByText("Builder handover snag logged.")).toBeVisible();

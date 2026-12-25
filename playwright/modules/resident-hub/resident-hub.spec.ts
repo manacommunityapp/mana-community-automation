@@ -59,6 +59,8 @@ test.describe("Resident Hub E2E", () => {
     await page.getByRole("button", { name: "Pets & Vehicles" }).click();
     await expect(page.getByText("Bruno")).toBeVisible();
     await page.getByPlaceholder("Registration (e.g. TS09AB1234)").fill("TS09XY9876");
+    await page.getByPlaceholder("Make (e.g. Tata)").fill("Tata");
+    await page.getByPlaceholder("Model (e.g. Nexon)").fill("Nexon");
     await page.getByRole("button", { name: "Add vehicle" }).click();
     await expect(page.getByText("Vehicle added to Vehicle Care.")).toBeVisible();
     await expect(page.getByText("TS09XY9876")).toBeVisible();
@@ -75,8 +77,8 @@ test.describe("Resident Hub E2E", () => {
     await page.getByRole("link", { name: "Wallet & Mobility" }).click();
     await expect(page.getByRole("heading", { name: "Mana Pay, Utilities & Mobility" })).toBeVisible();
     await page.getByPlaceholder("Amount ₹").fill("750");
-    await page.getByRole("button", { name: "Add money" }).click();
-    await expect(page.getByText("Wallet topped up by ₹750.")).toBeVisible();
+    await page.getByRole("button", { name: "Request top-up" }).click();
+    await expect(page.getByText(/Top-up request #\d+ for ₹750 created\. It is not paid yet, so your balance has not changed\./)).toBeVisible();
     await expect(page.getByText("BUS-04")).toBeVisible();
     await page.getByRole("button", { name: "Claim" }).click();
     await expect(page.getByText("Claimed voucher FRESH50.")).toBeVisible();

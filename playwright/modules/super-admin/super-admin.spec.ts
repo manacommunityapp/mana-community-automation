@@ -46,7 +46,7 @@ test.describe("Super Admin Platform Control E2E", () => {
 
     await page.getByRole("link", { name: "FinOps & Recovery" }).click();
     await expect(page.getByRole("heading", { name: "FinOps, Forensics & Recovery" })).toBeVisible();
-    await expect(page.getByText("INTACT")).toBeVisible();
-    await expect(page.getByText("INC-GST-2026")).toBeVisible();
+    await expect(page.getByText("Verified").first()).toBeVisible();
+    await expect(page.getByText(/INC-GST-2026/)).toBeVisible();
   });
 });

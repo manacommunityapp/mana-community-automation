@@ -41,7 +41,7 @@ export function createInitialCommunityAdminState(): CommunityAdminMockState {
       { id: 1, title: "Water Tank Cleaning", content: "Block A tank cleaning on Sunday 7 AM.", priority: "HIGH", pinned: true, createdAt: "2026-12-20T09:00:00Z" },
     ],
     proposals: [
-      { id: 1, title: "Install Solar Walkway Lighting", description: "Upgrade perimeter lamps to solar LEDs.", status: "OPEN", yesVotes: 18, noVotes: 2, abstainVotes: 1 },
+      { id: 1, title: "Install Solar Walkway Lighting", description: "Upgrade perimeter lamps to solar LEDs.", status: "OPEN", supportCount: 18, supportThreshold: 25, hasUserSupported: false },
     ],
     complaints: [
       { id: 101, ticketNumber: "HD-101", subject: "Lift B intercom intermittent", category: "ELECTRICAL", priority: "HIGH", status: "OPEN", residentName: "Kiran Verma", createdAt: "2026-12-22T11:00:00Z" },
@@ -53,13 +53,13 @@ export function createInitialCommunityAdminState(): CommunityAdminMockState {
       { id: 1, tenantName: "Meera Nair", unitNumber: "TW-A-101", status: "ACTIVE", monthlyRent: 38000 },
     ],
     smartMeters: [
-      { id: 1, meterNumber: "MTR-A1-001", utilityType: "ELECTRICITY", unit: "kWh", lastReading: 1420 },
+      { id: 1, meterSerial: "MTR-A1-001", meterType: "ELECTRICITY", lastReading: 1420, active: true },
     ],
     adCampaigns: [
       { id: 1, title: "Solar Rooftop Vendor Expo", status: "ACTIVE" },
     ],
     taxRules: [
-      { id: 1, ruleName: "Corpus Fund Exempt", taxType: "GST", ratePercent: 0 },
+      { ruleVersionId: "tr-1", ruleFamily: "GST_MAINTENANCE", fyCode: "2026-27", versionNo: 1, effectiveFrom: "2026-04-01", gazetteRef: "CBIC-01/2026", ruleSpec: { gstRateBps: 0 } },
     ],
   };
 }
@@ -78,19 +78,18 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
       return route.fulfill({ status: 200, json: state.proposals });
     }
     if (path === "/governance/proposals" && method === "POST") {
-      const created = { id: ++state.nextId, ...body, status: "OPEN", yesVotes: 0, noVotes: 0, abstainVotes: 0 };
+      const created = { id: ++state.nextId, ...body, status: "OPEN", supportCount: 0, supportThreshold: 25, hasUserSupported: false };
       state.proposals.unshift(created);
       return route.fulfill({ status: 201, json: created });
     }
-    const voteMatch = path.match(/^\/governance\/proposals\/(\d+)\/vote$/);
-    if (voteMatch && method === "POST") {
-      const p = state.proposals.find((x) => x.id === Number(voteMatch[1]));
+    const supportMatch = path.match(/^\/governance\/proposals\/(\d+)\/support$/);
+    if (supportMatch && method === "POST") {
+      const p = state.proposals.find((x) => x.id === Number(supportMatch[1]));
       if (p) {
-        if (body.choice === "YES") p.yesVotes += 1;
-        else if (body.choice === "NO") p.noVotes += 1;
-        else p.abstainVotes += 1;
+        p.supportCount += 1;
+        p.hasUserSupported = true;
       }
-      return route.fulfill({ status: 200, json: p ?? { ok: true } });
+      return route.fulfill({ status: 200, json: { supportCount: p?.supportCount ?? 1, hasUserSupported: true } });
     }
     if (path === "/governance/meetings") {
       return route.fulfill({ status: 200, json: [] });
@@ -138,7 +137,7 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
       return route.fulfill({ status: 200, json: state.smartMeters });
     }
     if (path === "/v1/iot/meters" && method === "POST") {
-      const m = { id: ++state.nextId, ...body, lastReading: 0 };
+      const m = { id: ++state.nextId, ...body, lastReading: 0, active: true };
       state.smartMeters.unshift(m);
       return route.fulfill({ status: 201, json: m });
     }
@@ -149,7 +148,7 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
       return route.fulfill({ status: 200, json: state.taxRules });
     }
     if (path === "/accounting/tax-rules" && method === "POST") {
-      const r = { id: ++state.nextId, ...body };
+      const r = { ruleVersionId: `tr-${++state.nextId}`, versionNo: state.taxRules.length + 1, ...body };
       state.taxRules.unshift(r);
       return route.fulfill({ status: 201, json: r });
     }
