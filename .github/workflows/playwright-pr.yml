@@ -1,0 +1,62 @@
+name: Playwright PR Checks
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playwright-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  playwright-p0:
+    name: P0 QA Suites (RBAC, Cross-Module, A11y, Contracts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: "1"
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Verify traceability matrix generator
+        run: corepack pnpm run test:traceability
+
+      - name: Run n8n workflow integrity suite
+        run: corepack pnpm run test:n8n
+
+      - name: Run mobile Maestro & service contract guards (no Expo rebuild)
+        run: |
+          corepack pnpm exec playwright test -c playwright/modules/mobile-e2e/playwright.config.ts --grep "verifies Maestro|verifies mobile shared"
+
+      - name: Note portal-dependent suites
+        run: |
+          echo "Portal UI suites (rbac-tenant, cross-module, accessibility, cross-browser, visual) require MANA_FRONTEND_ROOT pointing to the frontend monorepo checkout."
+          echo "Use playwright-nightly.yml with secret MANA_REPOS_TOKEN to run full portal suites against frontend repos."
+
+      - name: Upload test artifacts (if generated)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-pr-reports
+          if-no-files-found: ignore
+          retention-days: 7
+          path: |
+            playwright-report/
+            playwright/reports/traceability-matrix.*

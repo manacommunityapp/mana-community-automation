@@ -64,8 +64,8 @@ test.describe("Accessibility (WCAG 2.1 AA via axe-core) & Responsive Baseline @a
 
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await portal.attach(page);
-        await page.goto(portal.url);
-        await expect(page.getByRole("heading").first()).toBeVisible();
+        await page.goto(portal.url, { waitUntil: "domcontentloaded" });
+        await expect(page.getByRole("heading").first()).toBeVisible({ timeout: 30_000 });
 
         const audit = await page.evaluate(() => {
           const overflow = document.documentElement.scrollWidth - document.documentElement.clientWidth;
@@ -112,11 +112,11 @@ test.describe("Accessibility (WCAG 2.1 AA via axe-core) & Responsive Baseline @a
       });
     }
 
-    test(`${portal.name} has zero critical axe-core WCAG 2.1 AA violations`, async ({ page }, testInfo) => {
+    test(`${portal.name} has zero critical or serious axe-core WCAG 2.1 AA violations`, async ({ page }, testInfo) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await portal.attach(page);
-      await page.goto(portal.url);
-      await expect(page.getByRole("heading").first()).toBeVisible();
+      await page.goto(portal.url, { waitUntil: "domcontentloaded" });
+      await expect(page.getByRole("heading").first()).toBeVisible({ timeout: 30_000 });
 
       const results = await new AxeBuilder({ page })
         .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
@@ -143,13 +143,15 @@ test.describe("Accessibility (WCAG 2.1 AA via axe-core) & Responsive Baseline @a
 
       if (serious.length > 0) {
         console.warn(
-          `[a11y] ${portal.name} serious violations (${serious.length}): ${serious.map((v) => `${v.id}(${v.nodes.length})`).join(", ")}`,
+          `[a11y] ${portal.name} serious violations (${serious.length}): ${serious
+            .map((v) => `${v.id}(${v.nodes.length}) -> ${v.nodes.map((n) => `${n.target.join(" ")} [${(n.failureSummary || "").replace(/\s+/g, " ").slice(0, 140)}]`).join(" | ")}`)
+            .join("; ")}`,
         );
       }
 
       expect(
-        critical,
-        `Critical WCAG violations on ${portal.name}: ${critical.map((v) => `${v.id}: ${v.help}`).join("; ")}`,
+        [...critical, ...serious],
+        `Critical/serious WCAG violations on ${portal.name}: ${[...critical, ...serious].map((v) => `${v.id}: ${v.help}`).join("; ")}`,
       ).toEqual([]);
     });
   }

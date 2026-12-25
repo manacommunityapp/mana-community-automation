@@ -1,0 +1,71 @@
+name: Playwright Nightly Regression
+
+on:
+  schedule:
+    - cron: "30 21 * * *" # 03:00 IST daily
+  workflow_dispatch:
+    inputs:
+      live_api_url:
+        description: "Optional isolated test backend URL (dev/staging only)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  nightly-contracts-and-workflows:
+    name: Contracts, Workflows & Live API Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "1"
+      LIVE_API_URL: ${{ inputs.live_api_url || vars.E2E_LIVE_API_URL }}
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Install Chromium browser
+        run: corepack pnpm exec playwright install --with-deps chromium
+
+      - name: Run n8n workflow integrity suite
+        run: corepack pnpm run test:n8n
+
+      - name: Run live API contract smoke (when LIVE_API_URL is set)
+        if: env.LIVE_API_URL != ''
+        run: corepack pnpm run test:contracts
+
+      - name: Run live API RBAC & 2-community isolation (when configured)
+        if: env.LIVE_API_URL != ''
+        env:
+          E2E_TOKEN_A: ${{ secrets.E2E_TOKEN_A }}
+          E2E_TOKEN_B: ${{ secrets.E2E_TOKEN_B }}
+          E2E_RESIDENT_TOKEN: ${{ secrets.E2E_RESIDENT_TOKEN }}
+          E2E_COMMUNITY_A_ID: ${{ vars.E2E_COMMUNITY_A_ID }}
+          E2E_COMMUNITY_B_ID: ${{ vars.E2E_COMMUNITY_B_ID }}
+        run: corepack pnpm run test:live-api-rbac
+
+      - name: Generate traceability matrix
+        run: corepack pnpm run test:traceability
+
+      - name: Upload redacted HTML & traceability reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-nightly-reports
+          if-no-files-found: ignore
+          retention-days: 14
+          path: |
+            playwright-report/
+            playwright/reports/traceability-matrix.*
