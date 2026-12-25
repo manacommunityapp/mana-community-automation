@@ -29,4 +29,22 @@ test.describe("Live Backend API Contract Smoke (Unmocked)", () => {
     const res = await request.get(`${LIVE_API_URL}/api/procurement-hub/supplier/me`);
     expect(res.status()).toBe(401);
   });
+
+  test("Protected ported ecosystem endpoints enforce authentication (no 404/5xx)", async ({ request }) => {
+    const endpoints = [
+      "/api/jewellery/vendors/nearby",
+      "/api/food/meal-plans",
+      "/api/v1/kitty-circles/my",
+      "/api/v1/mana-pay/wallet",
+      "/api/v1/cpos/properties/community/1",
+      "/api/v1/iot/meters",
+      "/api/accounting/tax-rules",
+      "/api/parking/anpr/summary",
+      "/api/cpn/feed",
+    ];
+    for (const ep of endpoints) {
+      const res = await request.get(`${LIVE_API_URL}${ep}`);
+      expect([401, 403], `Unexpected status ${res.status()} for ${ep}`).toContain(res.status());
+    }
+  });
 });
