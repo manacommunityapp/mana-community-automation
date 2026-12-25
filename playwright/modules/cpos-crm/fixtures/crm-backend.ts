@@ -13,12 +13,19 @@ export interface CrmMockState {
   salesTargets: any[];
   brokers: any[];
   commissions: any[];
+  pipelines: any[];
+  units: any[];
+  siteVisits: any[];
+  prelaunch: any[];
+  workflows: any[];
   inboundConfig: {
     id: number;
     apiKey: string;
     agentPool: string[];
     rrIndex: number;
     totalInboundLeads: number;
+    autoWhatsappEnabled: boolean;
+    autoWhatsappTemplate: string;
   };
 }
 
@@ -154,12 +161,19 @@ export function createInitialCrmState(): CrmMockState {
       },
     ],
     commissions: [],
+    pipelines: [],
+    units: [],
+    siteVisits: [],
+    prelaunch: [],
+    workflows: [],
     inboundConfig: {
       id: 1,
       apiKey: "mana-portal-key-2026",
       agentPool: ["Asha Rao", "Ravi Sharma"],
       rrIndex: 0,
       totalInboundLeads: 0,
+      autoWhatsappEnabled: false,
+      autoWhatsappTemplate: "crm_lead_welcome",
     },
   };
 }
@@ -811,6 +825,278 @@ export async function attachCrmBackend(page: Page, state: CrmMockState): Promise
     if (path === "/v1/cpos/crm/integrations/agents" && method === "PUT") {
       state.inboundConfig.agentPool = body.agents || [];
       return route.fulfill({ status: 200, json: state.inboundConfig });
+    }
+    if (path === "/v1/cpos/crm/integrations/whatsapp" && method === "PUT") {
+      state.inboundConfig.autoWhatsappEnabled = Boolean(body.enabled);
+      if (body.template) state.inboundConfig.autoWhatsappTemplate = body.template;
+      return route.fulfill({ status: 200, json: state.inboundConfig });
+    }
+    if (path === "/v1/cpos/crm/leads/inbound/parse-email" && method === "POST") {
+      const text = String(body.rawEmailText || "");
+      const nameMatch = text.match(/name\s*[:\-]\s*(.+)/i);
+      const phoneMatch = text.match(/(\+?91[\s\-]?[6-9]\d{9}|[6-9]\d{9})/);
+      const budgetMatch = text.match(/(\d{2,4})\s*(?:L|Lakhs?|Lac)/i);
+      const id = next();
+      const lead = {
+        id,
+        leadName: nameMatch ? nameMatch[1].trim() : "Portal Prospect",
+        phone: phoneMatch ? phoneMatch[1].trim() : null,
+        email: null,
+        source: "PORTAL",
+        stage: "NEW",
+        leadType: "APARTMENT",
+        budgetLakhs: budgetMatch ? Number(budgetMatch[1]) : 0,
+        assignedTo: state.inboundConfig.agentPool[0] || ADMIN_USER.fullName,
+        daysInStage: 0,
+        daysTotal: 0,
+        aiScore: 65,
+        createdAt: now(),
+        updatedAt: now(),
+        tags: [],
+      };
+      state.leads.unshift(lead);
+      state.activities[id] = [];
+      return route.fulfill({ status: 200, json: lead });
+    }
+
+    if (path === "/v1/cpos/crm/pipelines" && method === "GET") return route.fulfill({ status: 200, json: state.pipelines });
+    if (path === "/v1/cpos/crm/pipelines" && method === "POST") {
+      const p = { id: next(), ...body };
+      state.pipelines.push(p);
+      return route.fulfill({ status: 201, json: p });
+    }
+    const delPipe = path.match(/^\/v1\/cpos\/crm\/pipelines\/(\d+)$/);
+    if (delPipe && method === "DELETE") {
+      state.pipelines = state.pipelines.filter((p) => p.id !== Number(delPipe[1]));
+      return route.fulfill({ status: 204, body: "" });
+    }
+
+    if (path === "/v1/cpos/crm/units" && method === "GET") return route.fulfill({ status: 200, json: state.units });
+    if (path === "/v1/cpos/crm/units" && method === "POST") {
+      const u = { id: next(), ...body, status: "AVAILABLE", heldByLeadId: null };
+      state.units.push(u);
+      return route.fulfill({ status: 201, json: u });
+    }
+    const linkUnit = path.match(/^\/v1\/cpos\/crm\/leads\/(\d+)\/link-unit\/(\d+)$/);
+    if (linkUnit && method === "POST") {
+      const lead = state.leads.find((l) => l.id === Number(linkUnit[1]));
+      const unit = state.units.find((u) => u.id === Number(linkUnit[2]));
+      if (!lead || !unit) return route.fulfill({ status: 404, json: { message: "Not found" } });
+      unit.status = "SOFT_HOLD";
+      unit.heldByLeadId = lead.id;
+      lead.unitId = unit.id;
+      lead.unitNumber = unit.unitNumber;
+      lead.projectName = lead.projectName || unit.projectName;
+      return route.fulfill({ status: 200, json: lead });
+    }
+    const relUnit = path.match(/^\/v1\/cpos\/crm\/units\/(\d+)\/release$/);
+    if (relUnit && method === "POST") {
+      const unit = state.units.find((u) => u.id === Number(relUnit[1]));
+      if (unit) { unit.status = "AVAILABLE"; unit.heldByLeadId = null; }
+      return route.fulfill({ status: 200, json: unit });
+    }
+
+    if (path === "/v1/cpos/crm/site-visits" && method === "GET") return route.fulfill({ status: 200, json: state.siteVisits });
+    const schedVisit = path.match(/^\/v1\/cpos\/crm\/leads\/(\d+)\/site-visits$/);
+    if (schedVisit && method === "POST") {
+      const lead = state.leads.find((l) => l.id === Number(schedVisit[1]));
+      const conflict = state.siteVisits.find(
+        (v) => v.status === "SCHEDULED" && v.agentName === body.agentName && v.scheduledAt === body.scheduledAt,
+      );
+      if (conflict) {
+        return route.fulfill({
+          status: 409,
+          json: { message: `Agent ${body.agentName} already has a site visit scheduled at ${body.scheduledAt}` },
+        });
+      }
+      const v = { id: next(), leadId: lead.id, leadName: lead.leadName, ...body, status: "SCHEDULED" };
+      state.siteVisits.push(v);
+      return route.fulfill({ status: 201, json: v });
+    }
+    const visitStatus = path.match(/^\/v1\/cpos\/crm\/site-visits\/(\d+)\/status$/);
+    if (visitStatus && method === "PUT") {
+      const v = state.siteVisits.find((x) => x.id === Number(visitStatus[1]));
+      if (v) v.status = body.status;
+      return route.fulfill({ status: 200, json: v });
+    }
+
+    const costMatch = path.match(/^\/v1\/cpos\/crm\/leads\/(\d+)\/cost-sheet$/);
+    if (costMatch && method === "POST") {
+      const lead = state.leads.find((l) => l.id === Number(costMatch[1]));
+      const base = Number(body.basePriceLakhs || lead.budgetLakhs || 100);
+      const floorRise = Number(body.floorRiseLakhs ?? 3.5);
+      const amenities = 5;
+      const taxable = base + floorRise + amenities;
+      const gst = Number((taxable * 0.05).toFixed(2));
+      const stamp = Number((taxable * 0.06).toFixed(2));
+      const reg = 1;
+      const total = Number((taxable + gst + stamp + reg).toFixed(2));
+      return route.fulfill({
+        status: 200,
+        json: {
+          leadId: lead.id,
+          leadName: lead.leadName,
+          unitNumber: lead.unitNumber || null,
+          projectName: lead.projectName || null,
+          basePriceLakhs: base,
+          floorRiseLakhs: floorRise,
+          amenitiesAndParkingLakhs: amenities,
+          taxableValueLakhs: taxable,
+          gstPct: 5,
+          gstLakhs: gst,
+          stampDutyPct: 6,
+          stampDutyLakhs: stamp,
+          registrationLakhs: reg,
+          totalAllInclusiveLakhs: total,
+          paymentPlan: [
+            { milestone: "Booking Token (10%)", percentage: 10, amountLakhs: Number((total * 0.1).toFixed(2)) },
+            { milestone: "Agreement Execution (15%)", percentage: 15, amountLakhs: Number((total * 0.15).toFixed(2)) },
+            { milestone: "Plinth & Structural Slabs (45%)", percentage: 45, amountLakhs: Number((total * 0.45).toFixed(2)) },
+            { milestone: "Brickwork & Finishing (20%)", percentage: 20, amountLakhs: Number((total * 0.2).toFixed(2)) },
+            { milestone: "Possession & Registration (10%)", percentage: 10, amountLakhs: Number((total * 0.1).toFixed(2)) },
+          ],
+        },
+      });
+    }
+
+    if (path === "/v1/cpos/crm/prelaunch" && method === "GET") return route.fulfill({ status: 200, json: state.prelaunch });
+    if (path === "/v1/cpos/crm/prelaunch" && method === "POST") {
+      const r = { id: next(), ...body, status: "REGISTERED", createdAt: now() };
+      state.prelaunch.unshift(r);
+      return route.fulfill({ status: 201, json: r });
+    }
+    const convPre = path.match(/^\/v1\/cpos\/crm\/prelaunch\/(\d+)\/convert$/);
+    if (convPre && method === "POST") {
+      const reg = state.prelaunch.find((r) => r.id === Number(convPre[1]));
+      const id = next();
+      const lead = {
+        id,
+        leadName: reg.fullName,
+        phone: reg.phone,
+        email: reg.email || null,
+        source: "PRE_LAUNCH",
+        stage: "NEW",
+        leadType: reg.preferredConfig || "APARTMENT",
+        budgetLakhs: reg.budgetLakhs || 0,
+        projectName: reg.projectName,
+        assignedTo: ADMIN_USER.fullName,
+        daysInStage: 0,
+        daysTotal: 0,
+        aiScore: 68,
+        createdAt: now(),
+        updatedAt: now(),
+        tags: [],
+      };
+      reg.status = "CONVERTED";
+      reg.convertedLeadId = id;
+      state.leads.unshift(lead);
+      state.activities[id] = [];
+      return route.fulfill({ status: 200, json: lead });
+    }
+
+    if (path === "/v1/cpos/crm/workflows" && method === "GET") return route.fulfill({ status: 200, json: state.workflows });
+    if (path === "/v1/cpos/crm/workflows" && method === "POST") {
+      const w = { id: next(), ...body, executionCount: 0 };
+      state.workflows.unshift(w);
+      return route.fulfill({ status: 201, json: w });
+    }
+    const togWf = path.match(/^\/v1\/cpos\/crm\/workflows\/(\d+)\/toggle$/);
+    if (togWf && method === "PUT") {
+      const w = state.workflows.find((x) => x.id === Number(togWf[1]));
+      if (w) w.active = Boolean(body.active);
+      return route.fulfill({ status: 200, json: w });
+    }
+    const delWf = path.match(/^\/v1\/cpos\/crm\/workflows\/(\d+)$/);
+    if (delWf && method === "DELETE") {
+      state.workflows = state.workflows.filter((x) => x.id !== Number(delWf[1]));
+      return route.fulfill({ status: 204, body: "" });
+    }
+
+    if (path === "/v1/cpos/crm/reports/query" && method === "POST") {
+      const matched = state.leads.filter((l) => {
+        if (body.stages?.length && !body.stages.includes(l.stage)) return false;
+        if (body.sources?.length && !body.sources.includes(l.source)) return false;
+        if (body.minBudgetLakhs && l.budgetLakhs < body.minBudgetLakhs) return false;
+        if (body.minScore && l.aiScore < body.minScore) return false;
+        return true;
+      });
+      const totalBudgetLakhs = matched.reduce((s, l) => s + (l.budgetLakhs || 0), 0);
+      const avgScore = matched.length ? matched.reduce((s, l) => s + l.aiScore, 0) / matched.length : 0;
+      return route.fulfill({
+        status: 200,
+        json: { totalMatched: matched.length, totalBudgetLakhs, avgScore, rows: matched },
+      });
+    }
+
+    const payComm = path.match(/^\/v1\/cpos\/crm\/commissions\/(\d+)\/payout$/);
+    if (payComm && method === "POST") {
+      const c = state.commissions.find((x) => x.id === Number(payComm[1]));
+      if (c) {
+        c.status = "PAID";
+        c.paidAt = now();
+        c.paymentReference = body.paymentReference || "UTR123";
+        c.paymentMethod = body.paymentMethod || "NEFT";
+        c.glVoucherNumber = `GL-CRM-${c.id}`;
+      }
+      return route.fulfill({ status: 200, json: c });
+    }
+
+    if (path === "/v1/cpos/crm/broker-portal/summary" && method === "GET") {
+      const bid = Number(url.searchParams.get("brokerId") || state.brokers[0]?.id || 1);
+      const broker = state.brokers.find((b) => b.id === bid) || state.brokers[0];
+      const comms = state.commissions.filter((c) => c.brokerId === broker.id);
+      const sumStatus = (st: string) => comms.filter((c) => c.status === st).reduce((s, c) => s + c.commissionLakhs, 0);
+      return route.fulfill({
+        status: 200,
+        json: {
+          broker,
+          activeReferrals: comms.length,
+          closedReferrals: 0,
+          pendingCommissionLakhs: sumStatus("PENDING"),
+          approvedCommissionLakhs: sumStatus("APPROVED"),
+          paidCommissionLakhs: sumStatus("PAID"),
+          leads: [],
+          commissions: comms,
+        },
+      });
+    }
+    const brokerSub = path.match(/^\/v1\/cpos\/crm\/broker-portal\/(\d+)\/submit-lead$/);
+    if (brokerSub && method === "POST") {
+      const broker = state.brokers.find((b) => b.id === Number(brokerSub[1]));
+      const lid = next();
+      const lead = {
+        id: lid,
+        leadName: body.leadName,
+        phone: body.phone || null,
+        source: "BROKER",
+        stage: "NEW",
+        leadType: "APARTMENT",
+        budgetLakhs: Number(body.budgetLakhs) || 0,
+        assignedTo: ADMIN_USER.fullName,
+        daysInStage: 0,
+        daysTotal: 0,
+        aiScore: 60,
+        createdAt: now(),
+        updatedAt: now(),
+        tags: [],
+      };
+      state.leads.unshift(lead);
+      state.activities[lid] = [];
+      const comm = {
+        id: next(),
+        brokerId: broker.id,
+        brokerName: broker.brokerName,
+        leadId: lid,
+        leadName: lead.leadName,
+        budgetLakhs: lead.budgetLakhs,
+        leadStage: "NEW",
+        commissionRate: broker.commissionRate,
+        commissionLakhs: Number(((broker.commissionRate * lead.budgetLakhs) / 100).toFixed(2)),
+        status: "PENDING",
+        createdAt: now(),
+      };
+      state.commissions.push(comm);
+      return route.fulfill({ status: 201, json: comm });
     }
 
     return route.fulfill({ status: 404, json: { message: `Unhandled mock route: ${method} ${path}` } });
