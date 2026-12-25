@@ -12,12 +12,20 @@ services:
       - NODE_ENV=production
       - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
       - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Asia/Kolkata}
+      - N8N_DEFAULT_BINARY_DATA_MODE=filesystem
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_METRICS=true
       # Enable Community nodes & AI integrations
       - N8N_AI_ENABLED=true
     volumes:
       - n8n_data:/home/node/.n8n
       - ./workflows:/home/node/workflows:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://localhost:5678/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
     networks:
       - mana-network
 

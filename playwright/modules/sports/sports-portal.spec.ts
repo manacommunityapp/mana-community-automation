@@ -17,6 +17,8 @@ test.describe("Sports Portal E2E", () => {
     await page.getByRole("button", { name: "View events" }).click();
     await expect(page.getByText("Men Singles")).toBeVisible();
     await expect(page.getByText(/Indoor Court 1/)).toBeVisible();
+    await page.getByRole("button", { name: "AI Auto-Schedule Fixtures" }).click();
+    await expect(page.getByText(/AI Fixture Plan/)).toBeVisible();
 
     await page.getByRole("link", { name: "Academy batches" }).first().click();
     await expect(page.getByText("Morning Junior Shuttle")).toBeVisible();

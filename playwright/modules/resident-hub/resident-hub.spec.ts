@@ -32,6 +32,8 @@ test.describe("Resident Hub E2E", () => {
     await expect(page.getByRole("heading", { name: "Helpdesk" })).toBeVisible();
     await page.getByLabel("Subject").fill("Basement water seepage near B2");
     await page.getByLabel("Description").fill("Slow leak spotted near pillar B2-04.");
+    await page.getByRole("button", { name: "AI Triage Assist" }).click();
+    await expect(page.getByText("AI Triage Suggestion")).toBeVisible();
     await page.getByRole("button", { name: "Submit request" }).click();
     await expect(page.getByText("Your request was submitted.")).toBeVisible();
     await expect(page.getByText("Basement water seepage near B2")).toBeVisible();

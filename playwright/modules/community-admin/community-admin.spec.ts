@@ -20,9 +20,11 @@ test.describe("Community Admin Hub E2E", () => {
 
     await page.getByPlaceholder("Announcement title").fill("Annual Fire Drill Notice");
     await page.getByPlaceholder("Details for residents...").fill("Mandatory evacuation drill on Saturday 10 AM.");
+    await page.getByRole("button", { name: "AI Statutory Formatter" }).click();
+    await expect(page.getByText("Human-in-the-Loop Trust Check")).toBeVisible();
     await page.getByRole("button", { name: "Publish announcement" }).click();
     await expect(page.getByText("Announcement published.")).toBeVisible();
-    await expect(page.getByText("Annual Fire Drill Notice")).toBeVisible();
+    await expect(page.getByText(/Annual Fire Drill Notice/)).toBeVisible();
 
     // 2. Association Governance & Voting
     await nav.getByRole("link", { name: "Governance & Voting" }).click();
@@ -54,6 +56,11 @@ test.describe("Community Admin Hub E2E", () => {
     await page.getByRole("button", { name: "Add property" }).click();
     await expect(page.getByText("CPOS property unit registered.")).toBeVisible();
     await expect(page.getByText("TW-B-501")).toBeVisible();
+    await page.getByRole("button", { name: "Run AI Lease & KYC Check" }).click();
+    await expect(page.getByText("CLEARED")).toBeVisible();
+    await expect(page.getByText(/1,18,800|118,800/).first()).toBeVisible();
+    await page.getByRole("button", { name: "Approve AI recommendation" }).click();
+    await expect(page.getByText("Approved by Admin")).toBeVisible();
 
     // 5. IoT, AdTech & Statutory Accounting
     await nav.getByRole("link", { name: "IoT, AdTech & Accounting" }).click();
@@ -66,6 +73,10 @@ test.describe("Community Admin Hub E2E", () => {
     await page.getByRole("button", { name: "Add tax rule" }).click();
     await expect(page.getByText("Statutory tax rule added.")).toBeVisible();
     await expect(page.getByText("Maintenance GST 18%")).toBeVisible();
+    await page.getByPlaceholder(/Paste receipt text/).fill("Deccan Electricals\nCorridor LEDs\nTotal ₹14500");
+    await page.getByRole("button", { name: "AI Parse Receipt" }).click();
+    await expect(page.getByText("Receipt parsed with AI OCR.")).toBeVisible();
+    await expect(page.getByText("Deccan Electricals", { exact: true })).toBeVisible();
 
     await page.getByPlaceholder("Flat (e.g. A-502)").fill("A-502");
     await page.getByPlaceholder("Snag issue summary").fill("Balcony waterproofing check");
