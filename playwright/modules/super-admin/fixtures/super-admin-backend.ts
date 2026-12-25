@@ -105,6 +105,18 @@ export async function attachSuperAdminBackend(page: Page, state: SuperAdminMockS
     if (path === "/cpn/directory" && method === "GET") {
       return route.fulfill({ status: 200, json: state.cpnDirectory });
     }
+    if (path.startsWith("/finops/delivery/summary") && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalDispatched: 420 } });
+    }
+    if (path.startsWith("/finops/storage/summary") && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalMb: 1280 } });
+    }
+    if (path.startsWith("/forensics/audit/verify") && method === "GET") {
+      return route.fulfill({ status: 200, json: { valid: true, checkedEvents: 96 } });
+    }
+    if (path === "/recovery/backfill/jobs" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: "job-1", incidentRef: "INC-GST-2026", status: "COMPLETED" }] });
+    }
     return undefined;
   });
 }

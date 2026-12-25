@@ -17,6 +17,8 @@ export interface OperationsMockState {
   nextId: number;
   passes: any[];
   parcels: any[];
+  watchlist: any[];
+  cards: any[];
 }
 
 export function createInitialOperationsState(): OperationsMockState {
@@ -27,6 +29,8 @@ export function createInitialOperationsState(): OperationsMockState {
       { id: 1, visitorName: "Plumber Ganesh", flatNumber: "B-202", passCode: "VP-104", passType: "GUEST", status: "CHECKED_IN", checkedInAt: now, createdAt: now },
     ],
     parcels: [],
+    watchlist: [{ id: 1, name: "Unverified Solicitor", reason: "Unauthorized leafleting", status: "ACTIVE" }],
+    cards: [{ id: 1, cardNumber: "RFID-101", flatNo: "A-101", status: "ACTIVE" }],
   };
 }
 
@@ -77,6 +81,18 @@ export async function attachOperationsBackend(page: Page, state: OperationsMockS
         status: 201,
         json: { id: ++state.nextId, emergencyType: body.emergencyType, location: body.location, status: "DISPATCHED" },
       });
+    }
+    if (path === "/security/watchlist" && method === "GET") return route.fulfill({ status: 200, json: state.watchlist });
+    if (path === "/security/watchlist" && method === "POST") {
+      const entry = { id: ++state.nextId, ...body, status: "ACTIVE" };
+      state.watchlist.unshift(entry);
+      return route.fulfill({ status: 201, json: entry });
+    }
+    if (path === "/access/cards" && method === "GET") return route.fulfill({ status: 200, json: state.cards });
+    if (path === "/access/cards" && method === "POST") {
+      const card = { id: ++state.nextId, ...body, status: "ACTIVE" };
+      state.cards.unshift(card);
+      return route.fulfill({ status: 201, json: card });
     }
     return undefined;
   });

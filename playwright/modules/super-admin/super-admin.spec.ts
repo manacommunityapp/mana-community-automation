@@ -41,5 +41,10 @@ test.describe("Super Admin Platform Control E2E", () => {
     await page.getByRole("button", { name: "Publish CPN post" }).click();
     await expect(page.getByText("CPN broadcast published.")).toBeVisible();
     await expect(page.getByText("EV Inter-Community Tariff")).toBeVisible();
+
+    await page.getByRole("link", { name: "FinOps & Recovery" }).click();
+    await expect(page.getByRole("heading", { name: "FinOps, Forensics & Recovery" })).toBeVisible();
+    await expect(page.getByText("INTACT")).toBeVisible();
+    await expect(page.getByText("INC-GST-2026")).toBeVisible();
   });
 });

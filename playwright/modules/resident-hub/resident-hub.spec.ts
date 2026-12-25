@@ -96,5 +96,18 @@ test.describe("Resident Hub E2E", () => {
     await page.getByRole("button", { name: "Submit NOC Request" }).click();
     await expect(page.getByText("Move-in/out NOC request submitted.")).toBeVisible();
     await expect(page.getByText("PENDING_APPROVAL")).toBeVisible();
+
+    // Split Bills, EV & AI
+    await page.getByRole("link", { name: "Split Bills, EV & AI" }).click();
+    await expect(page.getByRole("heading", { name: "Split Bills, EV & Assistant" })).toBeVisible();
+    await expect(page.getByText("Basement B1 Charger 1")).toBeVisible();
+    await page.getByPlaceholder("Expense title (e.g. Badminton Lights)").fill("Court Light Fee");
+    await page.getByPlaceholder("Total ₹").fill("600");
+    await page.getByRole("button", { name: "Create split" }).click();
+    await expect(page.getByText("Split bill created.")).toBeVisible();
+    await expect(page.getByText("Court Light Fee")).toBeVisible();
+    await page.getByPlaceholder("Ask about dues, bookings, or society rules...").fill("When are dues billed?");
+    await page.getByRole("button", { name: "Ask AI" }).click();
+    await expect(page.getByText(/generated on the 1st of every month/)).toBeVisible();
   });
 });

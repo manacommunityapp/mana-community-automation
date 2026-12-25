@@ -43,5 +43,16 @@ test.describe("Operations & Gate Management E2E", () => {
     await page.getByPlaceholder("Incident location").fill("Tower B Lobby");
     await page.getByRole("button", { name: "Trigger SOS" }).click();
     await expect(page.getByText("Emergency SOS (MEDICAL) dispatched to response desk.")).toBeVisible();
+
+    await page.getByPlaceholder("Subject name").fill("Tailgate Suspect");
+    await page.getByRole("button", { name: "Flag subject" }).click();
+    await expect(page.getByText("Watchlist entry added.")).toBeVisible();
+    await expect(page.getByText("Tailgate Suspect")).toBeVisible();
+
+    await page.getByPlaceholder("Card # (e.g. RFID-901)").fill("RFID-905");
+    await page.getByPlaceholder("Flat (e.g. A-204)").fill("C-302");
+    await page.getByRole("button", { name: "Issue card" }).click();
+    await expect(page.getByText("RFID access card issued.")).toBeVisible();
+    await expect(page.getByText("RFID-905")).toBeVisible();
   });
 });

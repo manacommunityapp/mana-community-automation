@@ -159,6 +159,18 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
     if (path === "/asset-audit/assets/dashboard" && method === "GET") {
       return route.fulfill({ status: 200, json: { totalAssets: 28, pendingInspections: 3, overdueMaintenance: 1 } });
     }
+    if (path === "/builder-handover/snags/dashboard" && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalSnags: 4, openSnags: 2, resolvedSnags: 2 } });
+    }
+    if (path === "/builder-handover/snags/log" && method === "POST") {
+      return route.fulfill({ status: 200, json: { id: ++state.nextId, ...body, status: "OPEN" } });
+    }
+    if (path.startsWith("/clubhouse/pos/orders") && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, flatNumber: "A-102", itemName: "Clubhouse Espresso", amount: 180, status: "BILLED" }] });
+    }
+    if (path.startsWith("/finance/tally-export/") && method === "POST") {
+      return route.fulfill({ status: 200, contentType: "application/xml", body: "<ENVELOPE><HEADER/></ENVELOPE>" });
+    }
     return undefined;
   });
 }

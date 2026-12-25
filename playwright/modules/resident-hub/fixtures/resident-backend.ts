@@ -47,6 +47,9 @@ export interface ResidentMockState {
   documents: any[];
   towers: any[];
   aiInsights: any[];
+  splits: any[];
+  evChargers: any[];
+  policies: any[];
 }
 
 export function createInitialResidentState(): ResidentMockState {
@@ -139,6 +142,15 @@ export function createInitialResidentState(): ResidentMockState {
         recommendation: "Consider 11-month corporate lease renewal.",
         confidenceScore: 91,
       },
+    ],
+    splits: [
+      { id: "sp-1", title: "Clubhouse Dinner", total_amount: 1600, pending_amount: 800, status: "PENDING" },
+    ],
+    evChargers: [
+      { id: 1, name: "Basement B1 Charger 1", status: "AVAILABLE", powerKw: 22 },
+    ],
+    policies: [
+      { id: 1, policyNumber: "POL-9901", providerName: "HDFC Ergo Home", status: "ACTIVE" },
     ],
   };
 }
@@ -241,6 +253,17 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
     }
     if (path === "/cpos/ai-insights" && method === "GET") {
       return route.fulfill({ status: 200, json: { communityId: 1, insights: state.aiInsights } });
+    }
+    if (path === "/v1/split/my-splits" && method === "GET") return route.fulfill({ status: 200, json: state.splits });
+    if (path === "/v1/split/create" && method === "POST") {
+      const sp = { id: `sp-${++state.nextId}`, title: body.title, total_amount: body.total_amount, pending_amount: body.total_amount, status: "PENDING" };
+      state.splits.unshift(sp);
+      return route.fulfill({ status: 201, json: sp });
+    }
+    if (path === "/parking/ev/chargers" && method === "GET") return route.fulfill({ status: 200, json: state.evChargers });
+    if (path === "/insurance/policies" && method === "GET") return route.fulfill({ status: 200, json: state.policies });
+    if (path === "/ai/chat" && method === "POST") {
+      return route.fulfill({ status: 200, json: { reply: "Society maintenance bills are generated on the 1st of every month." } });
     }
     return undefined;
   });

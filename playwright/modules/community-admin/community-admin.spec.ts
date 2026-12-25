@@ -66,5 +66,11 @@ test.describe("Community Admin Hub E2E", () => {
     await page.getByRole("button", { name: "Add tax rule" }).click();
     await expect(page.getByText("Statutory tax rule added.")).toBeVisible();
     await expect(page.getByText("Maintenance GST 18%")).toBeVisible();
+
+    await page.getByPlaceholder("Flat (e.g. A-502)").fill("A-502");
+    await page.getByPlaceholder("Snag issue summary").fill("Balcony waterproofing check");
+    await page.getByRole("button", { name: "Log snag" }).click();
+    await expect(page.getByText("Builder handover snag logged.")).toBeVisible();
+    await expect(page.getByText(/Clubhouse Espresso/)).toBeVisible();
   });
 });
