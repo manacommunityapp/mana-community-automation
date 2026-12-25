@@ -7,9 +7,9 @@ Module-wise Playwright E2E automation suite for the **Mana Community** platform 
 ```text
 mana-community-automation/
 ├── package.json
-├── n8n/                                   # 176 n8n workflows (33 domains), 16 runner scripts & docker-compose
+├── n8n/                                   # 176 n8n workflows (33 domains), 16 runner scripts, client SDK & docker-compose
 └── playwright/
-    ├── playwright.config.ts               # Unified config running all 14 module projects
+    ├── playwright.config.ts               # Unified config running all 15 module projects
     ├── scripts/
     │   └── run-module.mjs                 # Module runner (run one module or "all")
     ├── shared/
@@ -29,7 +29,8 @@ mana-community-automation/
         ├── service-provider/              # Verified Provider Catalog & Offerings
         ├── workforce/                     # Community Job Board & Hiring Listings
         ├── contracts/                     # Optional Live API Contract Checks (LIVE_API_URL)
-        └── performance/                   # Web Vitals & JS Heap Budget Smoke Checks
+        ├── performance/                   # Web Vitals & JS Heap Budget Smoke Checks
+        └── n8n-workflows/                 # 176 n8n Workflow JSON Schema, Secret Scan & Client SDK Fallback Tests
 ```
 
 ## Setup
@@ -66,6 +67,16 @@ pnpm run test:service-provider
 pnpm run test:workforce
 pnpm run test:contracts
 pnpm run test:performance
+pnpm run test:n8n
+```
+
+Run n8n AI workflow domain audits (direct runner scripts):
+
+```bash
+pnpm run n8n:all
+pnpm run n8n:health
+pnpm run n8n:commerce
+pnpm run n8n:safety
 ```
 
 ### Live Backend Mode

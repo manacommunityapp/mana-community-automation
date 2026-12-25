@@ -19,7 +19,22 @@
     "test:service-provider": "node playwright/scripts/run-module.mjs service-provider",
     "test:workforce": "node playwright/scripts/run-module.mjs workforce",
     "test:contracts": "node playwright/scripts/run-module.mjs contracts",
-    "test:performance": "node playwright/scripts/run-module.mjs performance"
+    "test:performance": "node playwright/scripts/run-module.mjs performance",
+    "test:n8n": "node playwright/scripts/run-module.mjs n8n-workflows",
+    "n8n:all": "node n8n/scripts/run-all-workflows.cjs",
+    "n8n:health": "node n8n/scripts/run-health-wellness-workflows.cjs",
+    "n8n:home": "node n8n/scripts/run-home-services-workflows.cjs",
+    "n8n:food": "node n8n/scripts/run-food-kitchen-workflows.cjs",
+    "n8n:sports": "node n8n/scripts/run-sports-workflows.cjs",
+    "n8n:governance": "node n8n/scripts/run-governance-workflows.cjs",
+    "n8n:commerce": "node n8n/scripts/run-commerce-cpos-workflows.cjs",
+    "n8n:infra": "node n8n/scripts/run-infra-finance-workflows.cjs",
+    "n8n:mobility": "node n8n/scripts/run-mobility-privacy-workflows.cjs",
+    "n8n:safety": "node n8n/scripts/run-safety-workflows.cjs",
+    "n8n:admin": "node n8n/scripts/run-admin-ops-workflows.cjs",
+    "n8n:services": "node n8n/scripts/run-community-services-workflows.cjs",
+    "n8n:extended": "node n8n/scripts/run-extended-workflows.cjs",
+    "n8n:start": "npx n8n"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",

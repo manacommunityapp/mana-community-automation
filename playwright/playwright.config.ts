@@ -31,6 +31,7 @@ export default defineConfig({
     { name: "workforce", testMatch: "**/workforce/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "contracts", testMatch: "**/contracts/**/*.spec.ts" },
     { name: "performance", testMatch: "**/performance/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "n8n-workflows", testMatch: "**/n8n-workflows/**/*.spec.ts" },
   ],
   webServer: [
     viteWebServer("community-admin"),

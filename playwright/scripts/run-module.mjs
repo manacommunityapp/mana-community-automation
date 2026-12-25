@@ -45,6 +45,7 @@ const moduleConfigMap = {
   workforce: "playwright/modules/workforce/playwright.config.ts",
   contracts: "playwright/modules/contracts/playwright.config.ts",
   performance: "playwright/modules/performance/playwright.config.ts",
+  "n8n-workflows": "playwright/modules/n8n-workflows/playwright.config.ts",
 };
 
 const configPath = moduleConfigMap[moduleArg];
