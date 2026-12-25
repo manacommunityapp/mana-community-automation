@@ -33,6 +33,9 @@ export default defineConfig({
     { name: "performance", testMatch: "**/performance/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "n8n-workflows", testMatch: "**/n8n-workflows/**/*.spec.ts" },
     { name: "mobile-e2e", testMatch: "**/mobile-e2e/**/*.spec.ts", use: { ...devices["Pixel 7"] } },
+    { name: "rbac-tenant", testMatch: "**/rbac-tenant/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "cross-module", testMatch: "**/cross-module/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "accessibility", testMatch: "**/accessibility/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: [
     viteWebServer("community-admin"),

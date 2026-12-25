@@ -1,0 +1,101 @@
+# Mana Community Automation — Test Traceability Matrix
+
+- **Modules:** 19
+- **Spec files:** 19
+- **Total test definitions (including template/parameterized loops):** 67
+
+## Module Summary
+
+| Module | Priority | Environment | Tests |
+| --- | --- | --- | ---: |
+| accessibility | P3 | MOCKED_UI | 1 |
+| community-admin | P0 | MOCKED_UI | 3 |
+| contracts | P0 | LIVE_API | 4 |
+| cpos-crm | P1 | MOCKED_UI | 8 |
+| cross-module | P0 | MULTI_CONTEXT_STATEFUL_MOCK | 8 |
+| education | P1 | MOCKED_UI | 2 |
+| healthcare | P1 | MOCKED_UI | 2 |
+| mobile-e2e | P2 | MOCKED_UI | 11 |
+| n8n-workflows | P2 | CONTRACT_VALIDATION | 3 |
+| operations-gate | P0 | MOCKED_UI | 2 |
+| performance | P2 | MOCKED_UI | 1 |
+| procurement | P1 | MOCKED_UI | 5 |
+| rbac-tenant | P0 | MOCKED_UI + LIVE_API | 5 |
+| resident-hub | P0 | MOCKED_UI | 2 |
+| service-provider | P1 | MOCKED_UI | 2 |
+| sports | P1 | MOCKED_UI | 2 |
+| super-admin | P1 | MOCKED_UI | 2 |
+| vendor-commerce | P1 | MOCKED_UI | 2 |
+| workforce | P1 | MOCKED_UI | 2 |
+
+## Detailed Test Cases
+
+| ID | Module | Priority | Tags | Scenario | File |
+| --- | --- | --- | --- | --- | --- |
+| `TC-ACCESSIBILITY-001` | accessibility | P3 | @accessibility @responsive | ${portal.name} renders cleanly at ${vp.name} with accessible controls and no overflow | `playwright/modules/accessibility/accessibility-responsive.spec.ts` |
+| `TC-COMMUNITY_ADMIN-001` | community-admin | P0 | - | publishes announcements, creates & votes on governance proposals, and inspects helpdesk & facilities | `playwright/modules/community-admin/community-admin.spec.ts` |
+| `TC-COMMUNITY_ADMIN-002` | community-admin | P0 | - | reviews pending KYC queue (approve & reject) | `playwright/modules/community-admin/community-admin.spec.ts` |
+| `TC-COMMUNITY_ADMIN-003` | community-admin | P0 | - | negative: shows validation/API error banners and blocks unauthorized resident access | `playwright/modules/community-admin/community-admin.spec.ts` |
+| `TC-CONTRACTS-001` | contracts | P0 | - | GET /actuator/health returns UP | `playwright/modules/contracts/live-api-smoke.spec.ts` |
+| `TC-CONTRACTS-002` | contracts | P0 | - | GET /api/auth/public-key returns RSA-OAEP-256 publicKey contract | `playwright/modules/contracts/live-api-smoke.spec.ts` |
+| `TC-CONTRACTS-003` | contracts | P0 | - | Protected procurement endpoint enforces 401 when unauthenticated | `playwright/modules/contracts/live-api-smoke.spec.ts` |
+| `TC-CONTRACTS-004` | contracts | P0 | - | Protected ported ecosystem endpoints enforce authentication (no 404/5xx) | `playwright/modules/contracts/live-api-smoke.spec.ts` |
+| `TC-CPOS_CRM-001` | cpos-crm | P1 | - | 1. Pipeline Kanban: duplicate check, create lead, enforce approval gate & mark lost | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-002` | cpos-crm | P1 | - | 2. Leads Directory: tags management, CSV bulk import with dedup, agent assign & CSV export | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-003` | cpos-crm | P1 | - | 3. Lead 360° Detail & Approvals Queue: tags, call log, SMS, email, follow-up, docs & approval | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-004` | cpos-crm | P1 | - | 4. Analytics, Heatmap, Weighted Forecast, Leaderboard & Targets, Brokers & Commissions | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-005` | cpos-crm | P1 | - | 5. Drip Sequences, Bulk Campaigns, Custom Report Builder & Portal Integrations | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-006` | cpos-crm | P1 | - | 6. Real Estate OS: unit soft-hold, site visit conflict check, pre-launch convert, custom pipeline & cost sheet | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-007` | cpos-crm | P1 | - | 7. Workflows, Auto-WhatsApp, 99acres Email Parser, Server Report Query, Commission Payout & Broker Portal | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CPOS_CRM-008` | cpos-crm | P1 | - | 8. Negative: CSV import failure and unit double-hold conflict display server error cleanly | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CROSS_MODULE-001` | cross-module | P0 | @integration @critical @regression | Journey: Admin publishes statutory notice -> Resident views and acknowledges in separate context | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-002` | cross-module | P0 | @integration @critical @regression | Journey: Resident submits helpdesk ticket -> Admin sees ticket in Complaints queue | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-003` | cross-module | P0 | @integration @critical @regression | Journey: Guard emergency SOS escalation preserves safety warning on gateway failure | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-004` | cross-module | P0 | @integration @critical @regression | Home Services provider deck uses worker API, requires camera photo & PIN, zero stock photos | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-005` | cross-module | P0 | @integration @critical @regression | Fresh delivery run uses getMyDeliveries and avoids vendorId \|\| 1 fallback | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-006` | cross-module | P0 | @integration @critical @regression | Push token registration includes app identity in both profileService and pending screen | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-007` | cross-module | P0 | @integration @critical @regression | Offline queue identity binds appId, workspaceId, and roleVersion | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-CROSS_MODULE-008` | cross-module | P0 | @integration @critical @regression | Healthcare provider workspace implements full appointment lifecycle transitions | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
+| `TC-EDUCATION-001` | education | P1 | - | creates a school institution, enrolls a student, and inspects academics & courses | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-002` | education | P1 | - | negative: shows duplicate institution error banner and denies unauthorized resident | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-HEALTHCARE-001` | healthcare | P1 | - | reviews diagnostic SLA queue and marks report delivered | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
+| `TC-HEALTHCARE-002` | healthcare | P1 | - | negative: shows error alert on SLA update failure and denies non-admin resident | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
+| `TC-MOBILE_E2E-001` | mobile-e2e | P2 | - | verifies Maestro E2E flows cover all 9 Expo apps with exact bundle identifiers | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-002` | mobile-e2e | P2 | - | verifies mobile shared n8nWorkflowService exposes domain workflows & Trust Check | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-003` | mobile-e2e | P2 | - | 1. Mana Community: onboarding + account validation + sign-in to Resident Feed & negative 401/429 | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-004` | mobile-e2e | P2 | - | 2. Mana Gate: Guard login -> dashboard + SOS/visitors, plus 401/WrongApp negative checks | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-005` | mobile-e2e | P2 | - | 3. Mana Partner: Hub tiles & Vendor Dashboard routing + 500 error resilience | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-006` | mobile-e2e | P2 | - | 4. Mana Field: workforce capability access + negative MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-007` | mobile-e2e | P2 | - | 5. Mana Sports: player Hub view vs role-gated Organiser tile & pending onboarding gate | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-008` | mobile-e2e | P2 | - | 6. Mana Education: family Hub tiles + self-registration disabled validation | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-009` | mobile-e2e | P2 | - | 7. Mana Health Pro: Doctor hub + negative MEMBER role restriction | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-010` | mobile-e2e | P2 | - | 8. Mana Manage: Community Admin Hub (Property & CRM, Governance, Procurement) + MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-011` | mobile-e2e | P2 | - | 9. Mana Workforce: HR Admin tiles vs STAFF role gating & MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-N8N_WORKFLOWS-001` | n8n-workflows | P2 | - | validates all 176 n8n workflow definitions across 33 domains and checks zero hardcoded secrets | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
+| `TC-N8N_WORKFLOWS-002` | n8n-workflows | P2 | - | verifies automationService client SDK offline fallback contracts | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
+| `TC-N8N_WORKFLOWS-003` | n8n-workflows | P2 | - | negative: HTTP 500 webhook errors and invalid GSTIN fall back safely without throwing | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
+| `TC-OPERATIONS_GATE-001` | operations-gate | P0 | - | records walk-in visitor, checks out guest, registers parcel and verifies pickup OTP | `playwright/modules/operations-gate/operations-gate.spec.ts` |
+| `TC-OPERATIONS_GATE-002` | operations-gate | P0 | - | negative: wrong parcel OTP, SOS 500 safety alert, degraded hardware status, and resident role denial | `playwright/modules/operations-gate/operations-gate.spec.ts` |
+| `TC-PERFORMANCE-001` | performance | P2 | - | ${label} meets load timing, CLS, and zero-pageerror budget | `playwright/modules/performance/web-vitals-budget.spec.ts` |
+| `TC-PROCUREMENT-001` | procurement | P1 | - | 1. Admin uses Mana Buddy & RFQ -> Vendor submits quote -> Admin awards PO -> Vendor acknowledges -> Admin records GRN & pays invoice | `playwright/modules/procurement/procurement-hub.spec.ts` |
+| `TC-PROCUREMENT-002` | procurement | P1 | - | 2. Reverse Auction: Admin starts auction -> Vendor places & lowers bid -> Admin awards winning bid | `playwright/modules/procurement/procurement-hub.spec.ts` |
+| `TC-PROCUREMENT-003` | procurement | P1 | - | 3. Cross-Community BulkBuy: Admin launches pool -> Resident joins pool & searches verified suppliers | `playwright/modules/procurement/procurement-hub.spec.ts` |
+| `TC-PROCUREMENT-004` | procurement | P1 | - | 4. Calendar, Smart Reorder, Savings, Supplier Catalogue & Reliability Feedback + MSME Finance Connect | `playwright/modules/procurement/procurement-hub.spec.ts` |
+| `TC-PROCUREMENT-005` | procurement | P1 | - | 5. Negative: rejected RFQ creation & invalid reverse auction bid display server error cleanly | `playwright/modules/procurement/procurement-hub.spec.ts` |
+| `TC-RBAC_TENANT-001` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | rejects forged/malformed Bearer JWT across sensitive endpoints without leaking stack traces | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
+| `TC-RBAC_TENANT-002` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | rejects cross-tenant header spoofing without authentication | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
+| `TC-RBAC_TENANT-003` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | resident with limited permissions is denied access to privileged portals | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
+| `TC-RBAC_TENANT-004` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | Community A resident never sees Community B records and spoofed header/ID gets 403 | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
+| `TC-RBAC_TENANT-005` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | Community A admin receives 403 when attempting to approve Community B KYC request | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
+| `TC-RESIDENT_HUB-001` | resident-hub | P0 | - | explores overview, acknowledges notice, orders Mana Fresh, raises helpdesk ticket & posts socially | `playwright/modules/resident-hub/resident-hub.spec.ts` |
+| `TC-RESIDENT_HUB-002` | resident-hub | P0 | - | resident Aadhaar KYC verification with negative validation & invalid OTP + wallet/session negative cases | `playwright/modules/resident-hub/resident-hub.spec.ts` |
+| `TC-SERVICE_PROVIDER-001` | service-provider | P1 | - | publishes a new service offering in the verified provider catalog | `playwright/modules/service-provider/service-provider-portal.spec.ts` |
+| `TC-SERVICE_PROVIDER-002` | service-provider | P1 | - | negative: shows server validation error on offering failure and denies resident with catalog view only | `playwright/modules/service-provider/service-provider-portal.spec.ts` |
+| `TC-SPORTS-001` | sports | P1 | - | displays sports workspace overview and expands tournament events | `playwright/modules/sports/sports-portal.spec.ts` |
+| `TC-SPORTS-002` | sports | P1 | - | negative: shows alert when tournaments API fails and denies unauthorized resident | `playwright/modules/sports/sports-portal.spec.ts` |
+| `TC-SUPER_ADMIN-001` | super-admin | P1 | - | filters platform communities and creates a new SaaS subscription plan | `playwright/modules/super-admin/super-admin.spec.ts` |
+| `TC-SUPER_ADMIN-002` | super-admin | P1 | - | negative: forensic hash tamper shows Mismatch (never Verified), 500 shows Unavailable, non-super-admin denied | `playwright/modules/super-admin/super-admin.spec.ts` |
+| `TC-VENDOR_COMMERCE-001` | vendor-commerce | P1 | - | creates & pauses marketplace products and confirms customer sales order | `playwright/modules/vendor-commerce/vendor-commerce.spec.ts` |
+| `TC-VENDOR_COMMERCE-002` | vendor-commerce | P1 | - | negative: shows error alert on failed listing save and denies resident without vendor role | `playwright/modules/vendor-commerce/vendor-commerce.spec.ts` |
+| `TC-WORKFORCE-001` | workforce | P1 | - | opens Community Job Board and posts a new job listing | `playwright/modules/workforce/workforce-portal.spec.ts` |
+| `TC-WORKFORCE-002` | workforce | P1 | - | negative: shows job creation API error banner and blocks suspended account access | `playwright/modules/workforce/workforce-portal.spec.ts` |

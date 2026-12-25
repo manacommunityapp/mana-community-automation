@@ -47,6 +47,9 @@ const moduleConfigMap = {
   performance: "playwright/modules/performance/playwright.config.ts",
   "n8n-workflows": "playwright/modules/n8n-workflows/playwright.config.ts",
   "mobile-e2e": "playwright/modules/mobile-e2e/playwright.config.ts",
+  "rbac-tenant": "playwright/modules/rbac-tenant/playwright.config.ts",
+  "cross-module": "playwright/modules/cross-module/playwright.config.ts",
+  accessibility: "playwright/modules/accessibility/playwright.config.ts",
 };
 
 const configPath = moduleConfigMap[moduleArg];

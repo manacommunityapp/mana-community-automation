@@ -1,0 +1,831 @@
+{
+  "generatedAt": "2026-12-25T16:15:11.668Z",
+  "totalModules": 19,
+  "totalSpecFiles": 19,
+  "totalTestCases": 67,
+  "summaryByModule": {
+    "accessibility": 1,
+    "community-admin": 3,
+    "contracts": 4,
+    "cpos-crm": 8,
+    "cross-module": 8,
+    "education": 2,
+    "healthcare": 2,
+    "mobile-e2e": 11,
+    "n8n-workflows": 3,
+    "operations-gate": 2,
+    "performance": 1,
+    "procurement": 5,
+    "rbac-tenant": 5,
+    "resident-hub": 2,
+    "service-provider": 2,
+    "sports": 2,
+    "super-admin": 2,
+    "vendor-commerce": 2,
+    "workforce": 2
+  },
+  "matrix": [
+    {
+      "testCaseId": "TC-ACCESSIBILITY-001",
+      "module": "accessibility",
+      "priority": "P3",
+      "scenario": "${portal.name} renders cleanly at ${vp.name} with accessible controls and no overflow",
+      "tags": [
+        "@accessibility",
+        "@responsive"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/accessibility/accessibility-responsive.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-COMMUNITY_ADMIN-001",
+      "module": "community-admin",
+      "priority": "P0",
+      "scenario": "publishes announcements, creates & votes on governance proposals, and inspects helpdesk & facilities",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/community-admin/community-admin.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-COMMUNITY_ADMIN-002",
+      "module": "community-admin",
+      "priority": "P0",
+      "scenario": "reviews pending KYC queue (approve & reject)",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/community-admin/community-admin.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-COMMUNITY_ADMIN-003",
+      "module": "community-admin",
+      "priority": "P0",
+      "scenario": "negative: shows validation/API error banners and blocks unauthorized resident access",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/community-admin/community-admin.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CONTRACTS-001",
+      "module": "contracts",
+      "priority": "P0",
+      "scenario": "GET /actuator/health returns UP",
+      "tags": [],
+      "environment": "LIVE_API",
+      "automationFile": "playwright/modules/contracts/live-api-smoke.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CONTRACTS-002",
+      "module": "contracts",
+      "priority": "P0",
+      "scenario": "GET /api/auth/public-key returns RSA-OAEP-256 publicKey contract",
+      "tags": [],
+      "environment": "LIVE_API",
+      "automationFile": "playwright/modules/contracts/live-api-smoke.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CONTRACTS-003",
+      "module": "contracts",
+      "priority": "P0",
+      "scenario": "Protected procurement endpoint enforces 401 when unauthenticated",
+      "tags": [],
+      "environment": "LIVE_API",
+      "automationFile": "playwright/modules/contracts/live-api-smoke.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CONTRACTS-004",
+      "module": "contracts",
+      "priority": "P0",
+      "scenario": "Protected ported ecosystem endpoints enforce authentication (no 404/5xx)",
+      "tags": [],
+      "environment": "LIVE_API",
+      "automationFile": "playwright/modules/contracts/live-api-smoke.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-001",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "1. Pipeline Kanban: duplicate check, create lead, enforce approval gate & mark lost",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-002",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "2. Leads Directory: tags management, CSV bulk import with dedup, agent assign & CSV export",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-003",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "3. Lead 360° Detail & Approvals Queue: tags, call log, SMS, email, follow-up, docs & approval",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-004",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "4. Analytics, Heatmap, Weighted Forecast, Leaderboard & Targets, Brokers & Commissions",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-005",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "5. Drip Sequences, Bulk Campaigns, Custom Report Builder & Portal Integrations",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-006",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "6. Real Estate OS: unit soft-hold, site visit conflict check, pre-launch convert, custom pipeline & cost sheet",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-007",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "7. Workflows, Auto-WhatsApp, 99acres Email Parser, Server Report Query, Commission Payout & Broker Portal",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CPOS_CRM-008",
+      "module": "cpos-crm",
+      "priority": "P1",
+      "scenario": "8. Negative: CSV import failure and unit double-hold conflict display server error cleanly",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-001",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Journey: Admin publishes statutory notice -> Resident views and acknowledges in separate context",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-002",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Journey: Resident submits helpdesk ticket -> Admin sees ticket in Complaints queue",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-003",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Journey: Guard emergency SOS escalation preserves safety warning on gateway failure",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-004",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Home Services provider deck uses worker API, requires camera photo & PIN, zero stock photos",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-005",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Fresh delivery run uses getMyDeliveries and avoids vendorId || 1 fallback",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-006",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Push token registration includes app identity in both profileService and pending screen",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-007",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Offline queue identity binds appId, workspaceId, and roleVersion",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CROSS_MODULE-008",
+      "module": "cross-module",
+      "priority": "P0",
+      "scenario": "Healthcare provider workspace implements full appointment lifecycle transitions",
+      "tags": [
+        "@integration",
+        "@critical",
+        "@regression"
+      ],
+      "environment": "MULTI_CONTEXT_STATEFUL_MOCK",
+      "automationFile": "playwright/modules/cross-module/cross-module-journeys.spec.ts",
+      "describeBlocks": 2,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-EDUCATION-001",
+      "module": "education",
+      "priority": "P1",
+      "scenario": "creates a school institution, enrolls a student, and inspects academics & courses",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/education/education-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-EDUCATION-002",
+      "module": "education",
+      "priority": "P1",
+      "scenario": "negative: shows duplicate institution error banner and denies unauthorized resident",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/education/education-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-HEALTHCARE-001",
+      "module": "healthcare",
+      "priority": "P1",
+      "scenario": "reviews diagnostic SLA queue and marks report delivered",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/healthcare/healthcare-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-HEALTHCARE-002",
+      "module": "healthcare",
+      "priority": "P1",
+      "scenario": "negative: shows error alert on SLA update failure and denies non-admin resident",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/healthcare/healthcare-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-001",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "verifies Maestro E2E flows cover all 9 Expo apps with exact bundle identifiers",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-002",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "verifies mobile shared n8nWorkflowService exposes domain workflows & Trust Check",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-003",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "1. Mana Community: onboarding + account validation + sign-in to Resident Feed & negative 401/429",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-004",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "2. Mana Gate: Guard login -> dashboard + SOS/visitors, plus 401/WrongApp negative checks",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-005",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "3. Mana Partner: Hub tiles & Vendor Dashboard routing + 500 error resilience",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-006",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "4. Mana Field: workforce capability access + negative MEMBER denial",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-007",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "5. Mana Sports: player Hub view vs role-gated Organiser tile & pending onboarding gate",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-008",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "6. Mana Education: family Hub tiles + self-registration disabled validation",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-009",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "7. Mana Health Pro: Doctor hub + negative MEMBER role restriction",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-010",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "8. Mana Manage: Community Admin Hub (Property & CRM, Governance, Procurement) + MEMBER denial",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-MOBILE_E2E-011",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "9. Mana Workforce: HR Admin tiles vs STAFF role gating & MEMBER denial",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-N8N_WORKFLOWS-001",
+      "module": "n8n-workflows",
+      "priority": "P2",
+      "scenario": "validates all 176 n8n workflow definitions across 33 domains and checks zero hardcoded secrets",
+      "tags": [],
+      "environment": "CONTRACT_VALIDATION",
+      "automationFile": "playwright/modules/n8n-workflows/n8n-workflows.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-N8N_WORKFLOWS-002",
+      "module": "n8n-workflows",
+      "priority": "P2",
+      "scenario": "verifies automationService client SDK offline fallback contracts",
+      "tags": [],
+      "environment": "CONTRACT_VALIDATION",
+      "automationFile": "playwright/modules/n8n-workflows/n8n-workflows.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-N8N_WORKFLOWS-003",
+      "module": "n8n-workflows",
+      "priority": "P2",
+      "scenario": "negative: HTTP 500 webhook errors and invalid GSTIN fall back safely without throwing",
+      "tags": [],
+      "environment": "CONTRACT_VALIDATION",
+      "automationFile": "playwright/modules/n8n-workflows/n8n-workflows.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-OPERATIONS_GATE-001",
+      "module": "operations-gate",
+      "priority": "P0",
+      "scenario": "records walk-in visitor, checks out guest, registers parcel and verifies pickup OTP",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/operations-gate/operations-gate.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-OPERATIONS_GATE-002",
+      "module": "operations-gate",
+      "priority": "P0",
+      "scenario": "negative: wrong parcel OTP, SOS 500 safety alert, degraded hardware status, and resident role denial",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/operations-gate/operations-gate.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-PERFORMANCE-001",
+      "module": "performance",
+      "priority": "P2",
+      "scenario": "${label} meets load timing, CLS, and zero-pageerror budget",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/performance/web-vitals-budget.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-PROCUREMENT-001",
+      "module": "procurement",
+      "priority": "P1",
+      "scenario": "1. Admin uses Mana Buddy & RFQ -> Vendor submits quote -> Admin awards PO -> Vendor acknowledges -> Admin records GRN & pays invoice",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/procurement/procurement-hub.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-PROCUREMENT-002",
+      "module": "procurement",
+      "priority": "P1",
+      "scenario": "2. Reverse Auction: Admin starts auction -> Vendor places & lowers bid -> Admin awards winning bid",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/procurement/procurement-hub.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-PROCUREMENT-003",
+      "module": "procurement",
+      "priority": "P1",
+      "scenario": "3. Cross-Community BulkBuy: Admin launches pool -> Resident joins pool & searches verified suppliers",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/procurement/procurement-hub.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-PROCUREMENT-004",
+      "module": "procurement",
+      "priority": "P1",
+      "scenario": "4. Calendar, Smart Reorder, Savings, Supplier Catalogue & Reliability Feedback + MSME Finance Connect",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/procurement/procurement-hub.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-PROCUREMENT-005",
+      "module": "procurement",
+      "priority": "P1",
+      "scenario": "5. Negative: rejected RFQ creation & invalid reverse auction bid display server error cleanly",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/procurement/procurement-hub.spec.ts",
+      "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-001",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "rejects forged/malformed Bearer JWT across sensitive endpoints without leaking stack traces",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/rbac-tenant.spec.ts",
+      "describeBlocks": 3,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-002",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "rejects cross-tenant header spoofing without authentication",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/rbac-tenant.spec.ts",
+      "describeBlocks": 3,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-003",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "resident with limited permissions is denied access to privileged portals",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/rbac-tenant.spec.ts",
+      "describeBlocks": 3,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-004",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "Community A resident never sees Community B records and spoofed header/ID gets 403",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/rbac-tenant.spec.ts",
+      "describeBlocks": 3,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-005",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "Community A admin receives 403 when attempting to approve Community B KYC request",
+      "tags": [
+        "@api",
+        "@rbac",
+        "@tenant",
+        "@live",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/rbac-tenant.spec.ts",
+      "describeBlocks": 3,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RESIDENT_HUB-001",
+      "module": "resident-hub",
+      "priority": "P0",
+      "scenario": "explores overview, acknowledges notice, orders Mana Fresh, raises helpdesk ticket & posts socially",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/resident-hub/resident-hub.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RESIDENT_HUB-002",
+      "module": "resident-hub",
+      "priority": "P0",
+      "scenario": "resident Aadhaar KYC verification with negative validation & invalid OTP + wallet/session negative cases",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/resident-hub/resident-hub.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-SERVICE_PROVIDER-001",
+      "module": "service-provider",
+      "priority": "P1",
+      "scenario": "publishes a new service offering in the verified provider catalog",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/service-provider/service-provider-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-SERVICE_PROVIDER-002",
+      "module": "service-provider",
+      "priority": "P1",
+      "scenario": "negative: shows server validation error on offering failure and denies resident with catalog view only",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/service-provider/service-provider-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-SPORTS-001",
+      "module": "sports",
+      "priority": "P1",
+      "scenario": "displays sports workspace overview and expands tournament events",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/sports/sports-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-SPORTS-002",
+      "module": "sports",
+      "priority": "P1",
+      "scenario": "negative: shows alert when tournaments API fails and denies unauthorized resident",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/sports/sports-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-SUPER_ADMIN-001",
+      "module": "super-admin",
+      "priority": "P1",
+      "scenario": "filters platform communities and creates a new SaaS subscription plan",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/super-admin/super-admin.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-SUPER_ADMIN-002",
+      "module": "super-admin",
+      "priority": "P1",
+      "scenario": "negative: forensic hash tamper shows Mismatch (never Verified), 500 shows Unavailable, non-super-admin denied",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/super-admin/super-admin.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-VENDOR_COMMERCE-001",
+      "module": "vendor-commerce",
+      "priority": "P1",
+      "scenario": "creates & pauses marketplace products and confirms customer sales order",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/vendor-commerce/vendor-commerce.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-VENDOR_COMMERCE-002",
+      "module": "vendor-commerce",
+      "priority": "P1",
+      "scenario": "negative: shows error alert on failed listing save and denies resident without vendor role",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/vendor-commerce/vendor-commerce.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-WORKFORCE-001",
+      "module": "workforce",
+      "priority": "P1",
+      "scenario": "opens Community Job Board and posts a new job listing",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/workforce/workforce-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-WORKFORCE-002",
+      "module": "workforce",
+      "priority": "P1",
+      "scenario": "negative: shows job creation API error banner and blocks suspended account access",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/workforce/workforce-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    }
+  ]
+}
