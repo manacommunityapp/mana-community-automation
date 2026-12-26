@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mana Community — Quality Control Center</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; }
+    header { background: #064e3b; color: #fff; padding: 20px 28px; }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header p { margin: 4px 0 0; opacity: 0.85; font-size: 0.9rem; }
+    main { max-width: 1200px; margin: 24px auto; padding: 0 20px 40px; display: grid; gap: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; }
+    .card .label { font-size: 0.78rem; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card .value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+    section { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px 18px; overflow-x: auto; }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e2e8f0; white-space: nowrap; }
+    th { color: #475569; font-weight: 600; background: #f1f5f9; }
+    a { color: #047857; text-decoration: none; font-weight: 500; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge.ok { background: #dcfce7; color: #166534; }
+    .badge.fail { background: #fee2e2; color: #991b1b; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.muted { background: #e2e8f0; color: #334155; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Mana Community — Quality Control Center</h1>
+    <p>Generated 2026-12-26T18:50:12.535Z · Mode: offline · Org: manacommunityapp</p>
+  </header>
+  <main>
+    <div class="cards">
+      <div class="card"><div class="label">Tracked Repos</div><div class="value">23</div></div>
+      <div class="card"><div class="label">CI Passing</div><div class="value">0</div></div>
+      <div class="card"><div class="label">CI Failing</div><div class="value">0</div></div>
+      <div class="card"><div class="label">CI Unknown / Offline</div><div class="value">23</div></div>
+      <div class="card"><div class="label">QA Modules</div><div class="value">22</div></div>
+      <div class="card"><div class="label">Automated Cases</div><div class="value">88</div></div>
+    </div>
+
+    <section>
+      <h2>Repository CI Health</h2>
+      <table>
+        <thead>
+          <tr><th>Repository</th><th>Area</th><th>Type</th><th>Latest Status</th><th>Branch</th><th>Workflow</th><th>Updated (UTC)</th></tr>
+        </thead>
+        <tbody><tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-automation/actions" target="_blank" rel="noreferrer">mana-community-automation</a></td>
+        <td>QA Automation</td>
+        <td>automation</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-app/actions" target="_blank" rel="noreferrer">mana-community-app</a></td>
+        <td>Main Web App</td>
+        <td>web</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-service/actions" target="_blank" rel="noreferrer">mana-community-service</a></td>
+        <td>Core Backend</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-apps/actions" target="_blank" rel="noreferrer">mana-community-apps</a></td>
+        <td>9-App Mobile Monorepo</td>
+        <td>mobile</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-mobile/actions" target="_blank" rel="noreferrer">mana-community-mobile</a></td>
+        <td>Legacy Mobile App</td>
+        <td>mobile</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-resident-app/actions" target="_blank" rel="noreferrer">mana-resident-app</a></td>
+        <td>Resident Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-admin/actions" target="_blank" rel="noreferrer">mana-community-admin</a></td>
+        <td>Community Admin Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-super-admin/actions" target="_blank" rel="noreferrer">mana-super-admin</a></td>
+        <td>Super Admin Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-vendor-portal/actions" target="_blank" rel="noreferrer">mana-vendor-portal</a></td>
+        <td>Vendor Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-service-provider-portal/actions" target="_blank" rel="noreferrer">mana-service-provider-portal</a></td>
+        <td>Service Provider Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-operations-app/actions" target="_blank" rel="noreferrer">mana-operations-app</a></td>
+        <td>Operations / Gate Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-sports-portal/actions" target="_blank" rel="noreferrer">mana-sports-portal</a></td>
+        <td>Sports Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-healthcare-portal/actions" target="_blank" rel="noreferrer">mana-healthcare-portal</a></td>
+        <td>Healthcare Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-education-portal/actions" target="_blank" rel="noreferrer">mana-education-portal</a></td>
+        <td>Education Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-workforce-portal/actions" target="_blank" rel="noreferrer">mana-workforce-portal</a></td>
+        <td>Workforce Portal</td>
+        <td>portal</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-auth/actions" target="_blank" rel="noreferrer">mana-community-auth</a></td>
+        <td>Auth Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-apigateway/actions" target="_blank" rel="noreferrer">mana-community-apigateway</a></td>
+        <td>API Gateway</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-payment/actions" target="_blank" rel="noreferrer">mana-community-payment</a></td>
+        <td>Payment Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-finance/actions" target="_blank" rel="noreferrer">mana-community-finance</a></td>
+        <td>Finance Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-wallet/actions" target="_blank" rel="noreferrer">mana-community-wallet</a></td>
+        <td>Wallet Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-health/actions" target="_blank" rel="noreferrer">mana-community-health</a></td>
+        <td>Health Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-community-emergency/actions" target="_blank" rel="noreferrer">mana-community-emergency</a></td>
+        <td>Emergency Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr>
+<tr>
+        <td><a href="https://github.com/manacommunityapp/mana-identity-service/actions" target="_blank" rel="noreferrer">mana-identity-service</a></td>
+        <td>Identity Service</td>
+        <td>backend</td>
+        <td><span class="badge muted">OFFLINE</span></td>
+        <td>—</td>
+        <td>—</td>
+        <td>—</td>
+      </tr></tbody>
+      </table>
+    </section>
+
+    <div class="grid-2">
+      <section>
+        <h2>Traceability by Priority</h2>
+        <table>
+          <thead><tr><th>Priority</th><th>Cases</th></tr></thead>
+          <tbody><tr><td>P3</td><td>4</td></tr>
+<tr><td>P0</td><td>31</td></tr>
+<tr><td>P1</td><td>37</td></tr>
+<tr><td>P2</td><td>16</td></tr></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Traceability by Module</h2>
+        <table>
+          <thead><tr><th>Module</th><th>Cases</th></tr></thead>
+          <tbody><tr><td>accessibility</td><td>2</td></tr>
+<tr><td>community-admin</td><td>4</td></tr>
+<tr><td>contracts</td><td>4</td></tr>
+<tr><td>cpos-crm</td><td>8</td></tr>
+<tr><td>cross-browser</td><td>1</td></tr>
+<tr><td>cross-module</td><td>8</td></tr>
+<tr><td>education</td><td>6</td></tr>
+<tr><td>healthcare</td><td>3</td></tr>
+<tr><td>live-api-rbac</td><td>4</td></tr>
+<tr><td>mobile-e2e</td><td>11</td></tr>
+<tr><td>n8n-workflows</td><td>3</td></tr>
+<tr><td>operations-gate</td><td>3</td></tr>
+<tr><td>performance</td><td>1</td></tr>
+<tr><td>procurement</td><td>5</td></tr>
+<tr><td>rbac-tenant</td><td>5</td></tr>
+<tr><td>resident-hub</td><td>3</td></tr>
+<tr><td>service-provider</td><td>3</td></tr>
+<tr><td>sports</td><td>3</td></tr>
+<tr><td>super-admin</td><td>3</td></tr>
+<tr><td>vendor-commerce</td><td>3</td></tr>
+<tr><td>visual</td><td>2</td></tr>
+<tr><td>workforce</td><td>3</td></tr></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

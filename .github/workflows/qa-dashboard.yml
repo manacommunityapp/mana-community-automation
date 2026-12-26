@@ -1,0 +1,44 @@
+name: QA Control Center Dashboard
+
+on:
+  schedule:
+    - cron: "0 23 * * *" # 04:30 IST daily (after nightly runs)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  generate-dashboard:
+    name: Aggregate Ecosystem CI & Traceability
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Refresh traceability matrix
+        run: node playwright/scripts/generate-traceability.mjs
+
+      - name: Generate QA Control Center dashboard
+        env:
+          MANA_REPOS_TOKEN: ${{ secrets.MANA_REPOS_TOKEN || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node playwright/scripts/generate-qa-dashboard.mjs --live
+
+      - name: Upload QA Control Center report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-control-center-report
+          if-no-files-found: ignore
+          retention-days: 30
+          path: |
+            playwright/reports/qa-control-center.json
+            playwright/reports/qa-control-center.html
+            playwright/reports/traceability-matrix.*

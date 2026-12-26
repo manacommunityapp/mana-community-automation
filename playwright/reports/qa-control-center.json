@@ -1,0 +1,348 @@
+{
+  "generatedAt": "2026-12-26T18:50:12.535Z",
+  "org": "manacommunityapp",
+  "mode": "offline",
+  "ciSummary": {
+    "total": 23,
+    "passing": 0,
+    "failing": 0,
+    "inProgress": 0,
+    "unknown": 23
+  },
+  "traceability": {
+    "totalModules": 22,
+    "totalSpecFiles": 22,
+    "totalTestCases": 88,
+    "byPriority": {
+      "P3": 4,
+      "P0": 31,
+      "P1": 37,
+      "P2": 16
+    },
+    "summaryByModule": {
+      "accessibility": 2,
+      "community-admin": 4,
+      "contracts": 4,
+      "cpos-crm": 8,
+      "cross-browser": 1,
+      "cross-module": 8,
+      "education": 6,
+      "healthcare": 3,
+      "live-api-rbac": 4,
+      "mobile-e2e": 11,
+      "n8n-workflows": 3,
+      "operations-gate": 3,
+      "performance": 1,
+      "procurement": 5,
+      "rbac-tenant": 5,
+      "resident-hub": 3,
+      "service-provider": 3,
+      "sports": 3,
+      "super-admin": 3,
+      "vendor-commerce": 3,
+      "visual": 2,
+      "workforce": 3
+    }
+  },
+  "repositories": [
+    {
+      "repo": "mana-community-automation",
+      "area": "QA Automation",
+      "kind": "automation",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-automation/actions"
+      }
+    },
+    {
+      "repo": "mana-community-app",
+      "area": "Main Web App",
+      "kind": "web",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-app/actions"
+      }
+    },
+    {
+      "repo": "mana-community-service",
+      "area": "Core Backend",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-service/actions"
+      }
+    },
+    {
+      "repo": "mana-community-apps",
+      "area": "9-App Mobile Monorepo",
+      "kind": "mobile",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-apps/actions"
+      }
+    },
+    {
+      "repo": "mana-community-mobile",
+      "area": "Legacy Mobile App",
+      "kind": "mobile",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-mobile/actions"
+      }
+    },
+    {
+      "repo": "mana-resident-app",
+      "area": "Resident Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-resident-app/actions"
+      }
+    },
+    {
+      "repo": "mana-community-admin",
+      "area": "Community Admin Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-admin/actions"
+      }
+    },
+    {
+      "repo": "mana-super-admin",
+      "area": "Super Admin Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-super-admin/actions"
+      }
+    },
+    {
+      "repo": "mana-vendor-portal",
+      "area": "Vendor Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-vendor-portal/actions"
+      }
+    },
+    {
+      "repo": "mana-service-provider-portal",
+      "area": "Service Provider Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-service-provider-portal/actions"
+      }
+    },
+    {
+      "repo": "mana-operations-app",
+      "area": "Operations / Gate Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-operations-app/actions"
+      }
+    },
+    {
+      "repo": "mana-sports-portal",
+      "area": "Sports Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-sports-portal/actions"
+      }
+    },
+    {
+      "repo": "mana-healthcare-portal",
+      "area": "Healthcare Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-healthcare-portal/actions"
+      }
+    },
+    {
+      "repo": "mana-education-portal",
+      "area": "Education Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-education-portal/actions"
+      }
+    },
+    {
+      "repo": "mana-workforce-portal",
+      "area": "Workforce Portal",
+      "kind": "portal",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-workforce-portal/actions"
+      }
+    },
+    {
+      "repo": "mana-community-auth",
+      "area": "Auth Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-auth/actions"
+      }
+    },
+    {
+      "repo": "mana-community-apigateway",
+      "area": "API Gateway",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-apigateway/actions"
+      }
+    },
+    {
+      "repo": "mana-community-payment",
+      "area": "Payment Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-payment/actions"
+      }
+    },
+    {
+      "repo": "mana-community-finance",
+      "area": "Finance Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-finance/actions"
+      }
+    },
+    {
+      "repo": "mana-community-wallet",
+      "area": "Wallet Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-wallet/actions"
+      }
+    },
+    {
+      "repo": "mana-community-health",
+      "area": "Health Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-health/actions"
+      }
+    },
+    {
+      "repo": "mana-community-emergency",
+      "area": "Emergency Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-community-emergency/actions"
+      }
+    },
+    {
+      "repo": "mana-identity-service",
+      "area": "Identity Service",
+      "kind": "backend",
+      "latestRun": {
+        "status": "offline",
+        "conclusion": "offline",
+        "branch": null,
+        "workflowName": null,
+        "updatedAt": null,
+        "url": "https://github.com/manacommunityapp/mana-identity-service/actions"
+      }
+    }
+  ]
+}

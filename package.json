@@ -29,6 +29,7 @@
     "test:visual": "node playwright/scripts/run-module.mjs visual",
     "test:live-api-rbac": "node playwright/scripts/run-module.mjs live-api-rbac",
     "test:traceability": "node playwright/scripts/generate-traceability.mjs",
+    "qa:dashboard": "node playwright/scripts/generate-qa-dashboard.mjs",
     "maestro:all": "maestro test mobile/maestro/flows",
     "n8n:all": "node n8n/scripts/run-all-workflows.cjs",
     "n8n:health": "node n8n/scripts/run-health-wellness-workflows.cjs",
