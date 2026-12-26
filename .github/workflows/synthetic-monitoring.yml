@@ -1,0 +1,54 @@
+name: Post-Deployment Synthetic Monitoring
+
+on:
+  schedule:
+    - cron: "0 */6 * * *" # every 6 hours
+  workflow_dispatch:
+    inputs:
+      api_url:
+        description: "Optional backend base URL override (e.g. https://staging-api.example.com)"
+        required: false
+        type: string
+      web_url:
+        description: "Optional web portal URL override (e.g. https://staging.example.com)"
+        required: false
+        type: string
+      require_targets:
+        description: "Fail if no target URLs are configured"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-smoke:
+    name: Critical Endpoint & Auth Guard Probes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SYNTHETIC_API_URL: ${{ inputs.api_url || vars.SYNTHETIC_API_URL }}
+      SYNTHETIC_WEB_URL: ${{ inputs.web_url || vars.SYNTHETIC_WEB_URL }}
+      SYNTHETIC_EXTRA_URLS: ${{ vars.SYNTHETIC_EXTRA_URLS }}
+      SYNTHETIC_REQUIRE_TARGETS: ${{ inputs.require_targets || false }}
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run synthetic monitoring probes
+        run: node playwright/scripts/synthetic-check.mjs
+
+      - name: Upload synthetic monitoring report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-monitoring-report
+          if-no-files-found: ignore
+          retention-days: 14
+          path: playwright/reports/synthetic-check.json
