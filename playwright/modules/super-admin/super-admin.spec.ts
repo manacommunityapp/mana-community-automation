@@ -102,4 +102,35 @@ test.describe("Super Admin Platform Control E2E", () => {
     await page.goto(PORTAL_URLS["super-admin"]);
     await expect(page.getByRole("heading", { name: "Platform workspace unavailable" })).toBeVisible();
   });
+
+  test("operates Tenant Provisioning, Email/SMS Comms, DPDP Rights, Partner Keys & Fresh Hub", async ({ page }) => {
+    const state = createInitialSuperAdminState();
+    await attachSuperAdminBackend(page, state);
+
+    await page.goto(PORTAL_URLS["super-admin"]);
+    await page.getByRole("link", { name: "Provisioning, Comms & DPDP" }).click();
+    await expect(page.getByRole("heading", { name: /Platform Provisioning, Comms, Automation, DPDP & Partner APIs/ })).toBeVisible();
+
+    await page.getByPlaceholder("Community display name").fill("Serene Hills Villas");
+    await page.getByPlaceholder("Slug / tenant code").fill("serene-hills");
+    await page.getByRole("button", { name: "Provision Community" }).click();
+    await expect(page.getByText("Community tenant provisioned.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Email Templates & SMS Gateway" }).click();
+    await page.getByPlaceholder("Template key").fill("VISITOR_CHECKIN");
+    await page.getByPlaceholder("Email subject").fill("Visitor Arrived");
+    await page.getByRole("button", { name: "Create Template" }).click();
+    await expect(page.getByText("Template saved.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Automation & DPDP Rights" }).click();
+    await page.getByRole("button", { name: "Process" }).first().click();
+    await expect(page.getByText("Data rights request processed.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Partner Keys & Central Finance" }).click();
+    await page.getByRole("button", { name: "Rotate Keys" }).click();
+    await expect(page.getByText("Partner key rotation initiated.")).toBeVisible();
+
+    await page.getByRole("link", { name: "Mana Fresh Hub" }).click();
+    await expect(page.getByRole("heading", { name: "Mana Fresh Platform Control" })).toBeVisible();
+  });
 });

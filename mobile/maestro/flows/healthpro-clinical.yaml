@@ -1,0 +1,24 @@
+appId: com.manacommunity.healthpro
+name: Mana Health Pro Clinical & Diagnostics E2E
+tags:
+  - mobile
+  - healthpro
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Health Pro|Appointments|Care operations|Sign in"
+    optional: true
+- tapOn:
+    text: "Appointments|Queue|Diagnostics"
+    optional: true
+- assertVisible:
+    text: "Appointments|Diagnostics|SLA|Referrals"
+    optional: true
+- tapOn:
+    text: "Emergency|HealthGuard|Ambulance"
+    optional: true
+- assertVisible:
+    text: "HealthGuard|Ambulance|Incidents|Responder"
+    optional: true

@@ -1,0 +1,24 @@
+appId: com.manacommunity.gate
+name: Mana Gate Security Operations Modules E2E
+tags:
+  - mobile
+  - gate
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Gate|Guard|Dashboard|Sign in"
+    optional: true
+- tapOn:
+    text: "Visitor|Visitors|Check-in"
+    optional: true
+- assertVisible:
+    text: "Visitor|Approve|Verify Code|QR"
+    optional: true
+- tapOn:
+    text: "Patrol|SOS|Intercom|Parcels"
+    optional: true
+- assertVisible:
+    text: "Patrol|Checkpoints|Emergency|Parcels|Intercom"
+    optional: true

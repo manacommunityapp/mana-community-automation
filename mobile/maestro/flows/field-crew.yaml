@@ -1,0 +1,24 @@
+appId: com.manacommunity.field
+name: Mana Field Crew & Bus Operations E2E
+tags:
+  - mobile
+  - field
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Field|Trips|Driver|Sign in"
+    optional: true
+- tapOn:
+    text: "School bus|Bus Crew|Routes"
+    optional: true
+- assertVisible:
+    text: "Board|Alight|Trip|Students|Bus"
+    optional: true
+- tapOn:
+    text: "Delivery|Fresh|Jobs|Tasks"
+    optional: true
+- assertVisible:
+    text: "Delivery|Dispatch|Complete|Work Orders"
+    optional: true

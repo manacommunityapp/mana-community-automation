@@ -28,6 +28,11 @@ export interface VendorMockState {
   nextId: number;
   listings: any[];
   orders: any[];
+  gstProfile: any;
+  gstInvoices: any[];
+  khataParties: any[];
+  bookings: any[];
+  groupDeals: any[];
 }
 
 export function createInitialVendorState(): VendorMockState {
@@ -39,6 +44,19 @@ export function createInitialVendorState(): VendorMockState {
     ],
     orders: [
       { id: 201, orderNumber: "ORD-201", buyer: { fullName: "Aarav Sharma" }, totalAmount: 640, status: "PENDING", paymentMode: "CASH_ON_HANDOVER", paymentStatus: "PENDING", items: [{ id: 1, listingTitle: "Organic Honey 500g", quantity: 2, unitPrice: 320 }], createdAt: now },
+    ],
+    gstProfile: { gstin: "36AAACR1234F1Z5", legalName: "Ravi Foods Pvt Ltd" },
+    gstInvoices: [
+      { id: 401, invoiceNumber: "GST-2026-001", customerName: "Oakridge RWA", totalAmount: 14500, status: "ISSUED" },
+    ],
+    khataParties: [
+      { id: 501, name: "Lakshmi Kirana Store", balance: 4200 },
+    ],
+    bookings: [
+      { id: 601, customerName: "Priya Menon", serviceName: "Catering Tiffin Pack", status: "CONFIRMED" },
+    ],
+    groupDeals: [
+      { id: 701, title: "25kg Sona Masoori Bulk Sack", minParticipants: 10, joinedCount: 7, status: "ACTIVE" },
     ],
   };
 }
@@ -78,6 +96,39 @@ export async function attachVendorBackend(page: Page, state: VendorMockState): P
     if (path === "/jewellery/vendors/nearby" && method === "GET") {
       return route.fulfill({ status: 200, json: [{ id: 1, businessName: "Ravi Fine Gems" }] });
     }
+    if (path === "/vendor/gst/profile" && method === "GET") return route.fulfill({ status: 200, json: state.gstProfile });
+    if (path === "/vendor/gst/profile" && method === "PUT") {
+      state.gstProfile = { ...state.gstProfile, ...body };
+      return route.fulfill({ status: 200, json: state.gstProfile });
+    }
+    if (path === "/vendor/gst/summary" && method === "GET") {
+      const total = state.gstInvoices.reduce((acc, inv) => acc + Number(inv.totalAmount || 0), 0);
+      return route.fulfill({ status: 200, json: { totalTaxableAmount: total, totalSales: total } });
+    }
+    if (path === "/vendor/gst/invoices" && method === "GET") return route.fulfill({ status: 200, json: state.gstInvoices });
+    if (path === "/vendor/gst/invoices" && method === "POST") {
+      const inv = { id: ++state.nextId, invoiceNumber: `GST-2026-${state.nextId}`, status: "ISSUED", ...body };
+      state.gstInvoices.unshift(inv);
+      return route.fulfill({ status: 201, json: inv });
+    }
+    const gstPaidMatch = path.match(/^\/vendor\/gst\/invoices\/(\d+)\/paid$/);
+    if (gstPaidMatch && method === "POST") {
+      const inv = state.gstInvoices.find((i) => i.id === Number(gstPaidMatch[1]));
+      if (inv) inv.status = "PAID";
+      return route.fulfill({ status: 200, json: inv ?? { ok: true } });
+    }
+    if (path === "/khata/vendor/parties" && method === "GET") return route.fulfill({ status: 200, json: state.khataParties });
+    if (path === "/khata/vendor/parties" && method === "POST") {
+      const party = { id: ++state.nextId, balance: 0, ...body };
+      state.khataParties.unshift(party);
+      return route.fulfill({ status: 201, json: party });
+    }
+    if (path === "/khata/vendor/stats" && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalReceivable: 4200, partyCount: state.khataParties.length } });
+    }
+    if (path === "/vendor/bookings/mine" && method === "GET") return route.fulfill({ status: 200, json: state.bookings });
+    if (path === "/group-buying/vendor/deals" && method === "GET") return route.fulfill({ status: 200, json: state.groupDeals });
+    if (path === "/group-buying/vendor/settlements" && method === "GET") return route.fulfill({ status: 200, json: [] });
     return undefined;
   });
 }

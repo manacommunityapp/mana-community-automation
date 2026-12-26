@@ -51,4 +51,22 @@ test.describe("Healthcare Portal E2E", () => {
     await page.goto(PORTAL_URLS.healthcare);
     await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
+
+  test("operates Clinical Queue, Doctor Verification and Referrals", async ({ page }) => {
+    const state = createInitialHealthcareState();
+    await attachHealthcareBackend(page, state);
+
+    await page.goto(PORTAL_URLS.healthcare);
+    await page.getByRole("link", { name: "Queue, Referrals & Dispatch" }).first().click();
+    await expect(page.getByRole("heading", { name: /Clinical Queue, Doctor Verification, Referrals & HealthGuard/ })).toBeVisible();
+    await expect(page.getByText("Ananya Iyer")).toBeVisible();
+
+    await page.getByRole("button", { name: "Complete" }).click();
+    await expect(page.getByText("Appointment marked completed.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Doctor Verification" }).click();
+    await expect(page.getByText("Dr. Karthik Rao")).toBeVisible();
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
+    await expect(page.getByText("Doctor verification updated.")).toBeVisible();
+  });
 });

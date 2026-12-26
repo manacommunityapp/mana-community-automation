@@ -23,6 +23,9 @@ export default defineConfig({
     viteWebServer("vendor"),
     viteWebServer("healthcare"),
     viteWebServer("service-provider"),
+    viteWebServer("sports"),
+    viteWebServer("workforce"),
+    viteWebServer("education"),
     viteWebServer("super-admin"),
   ],
 });

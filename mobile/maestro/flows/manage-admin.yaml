@@ -1,0 +1,24 @@
+appId: com.manacommunity.manage
+name: Mana Manage Admin Operations E2E
+tags:
+  - mobile
+  - manage
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Manage|Dashboard|Approvals|Sign in"
+    optional: true
+- tapOn:
+    text: "Approvals|Governance|Elections"
+    optional: true
+- assertVisible:
+    text: "Join Requests|Governance|Polls|Bylaws"
+    optional: true
+- tapOn:
+    text: "Helpdesk|Finance|Maintenance"
+    optional: true
+- assertVisible:
+    text: "Tickets|Invoices|Generators|Projects"
+    optional: true

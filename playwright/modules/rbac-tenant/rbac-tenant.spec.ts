@@ -95,7 +95,10 @@ test.describe("Portal RBAC Denial Matrix @rbac @critical", () => {
       PORTAL_URLS.vendor,
       PORTAL_URLS.healthcare,
       PORTAL_URLS["service-provider"],
+      PORTAL_URLS.sports,
+      PORTAL_URLS.workforce,
       PORTAL_URLS["super-admin"],
+      `${PORTAL_URLS.education}/academy/admin`,
     ];
 
     for (const url of privilegedPortals) {
@@ -103,7 +106,9 @@ test.describe("Portal RBAC Denial Matrix @rbac @critical", () => {
       await attachPortalApiMock(page, resident, () => undefined);
       await page.goto(url);
       await expect(
-        page.getByRole("heading", { name: /Workspace unavailable|Access Denied|Unauthorized|Sign in/i }),
+        page.getByRole("heading", {
+          name: /Workspace unavailable|Vendor workspace unavailable|Platform workspace unavailable|Workforce portal unavailable|Access unavailable|Access Denied|Unauthorized|Sign in/i,
+        }),
         `Expected denial screen for resident at ${url}`,
       ).toBeVisible();
     }

@@ -18,6 +18,11 @@ export interface SuperAdminMockState {
   subscriptions: any[];
   cpnFeed: any[];
   cpnDirectory: any[];
+  emailTemplates: any[];
+  smsMessages: any[];
+  automationRules: any[];
+  dataRights: any[];
+  partnerKeys: any[];
 }
 
 export function createInitialSuperAdminState(): SuperAdminMockState {
@@ -35,6 +40,21 @@ export function createInitialSuperAdminState(): SuperAdminMockState {
     ],
     cpnDirectory: [
       { id: 1, name: "Deccan Green Solutions", headline: "Solar & EV Charging", communityName: "Oakridge Residency" },
+    ],
+    emailTemplates: [
+      { id: 1, name: "MONTHLY_DUES_REMINDER", subject: "Monthly Maintenance Reminder" },
+    ],
+    smsMessages: [
+      { id: 1, phoneNumber: "+919849012345", status: "DELIVERED", template: "GATE_OTP" },
+    ],
+    automationRules: [
+      { id: 1, name: "AUTO_OVERDUE_LATE_FEE", enabled: true },
+    ],
+    dataRights: [
+      { id: 1, requestType: "EXPORT", userEmail: "resident@oakridge.in", status: "PENDING" },
+    ],
+    partnerKeys: [
+      { id: 1, partnerName: "Razorpay Webhook", keyPrefix: "pk_live_9821", status: "ACTIVE" },
     ],
   };
 }
@@ -127,6 +147,39 @@ export async function attachSuperAdminBackend(page: Page, state: SuperAdminMockS
     if (path === "/recovery/backfill/jobs" && method === "GET") {
       return route.fulfill({ status: 200, json: [{ jobId: "job-1", incidentRef: "INC-GST-2026", status: "COMPLETED", processedItems: 120 }] });
     }
+    if (path === "/admin/analytics/pilot-kpis" && method === "GET") {
+      return route.fulfill({ status: 200, json: { activeCommunities: state.communities.length, totalPilots: 3 } });
+    }
+    if (/^\/communities\/\d+\/isolation-status$/.test(path) && method === "GET") {
+      return route.fulfill({ status: 200, json: { isolated: true, mode: "ROW_TENANT_ISOLATED" } });
+    }
+    if (path === "/communities/provision" && method === "POST") {
+      const c = { id: ++state.nextId, ...body, active: true };
+      state.communities.unshift(c);
+      return route.fulfill({ status: 201, json: c });
+    }
+    if (path === "/email/templates" && method === "GET") return route.fulfill({ status: 200, json: state.emailTemplates });
+    if (path === "/email/templates" && method === "POST") {
+      const tpl = { id: ++state.nextId, ...body };
+      state.emailTemplates.unshift(tpl);
+      return route.fulfill({ status: 201, json: tpl });
+    }
+    if (path === "/v1/admin/sms/dashboard" && method === "GET") return route.fulfill({ status: 200, json: { deliveredCount: 142 } });
+    if (path === "/v1/admin/sms/messages" && method === "GET") return route.fulfill({ status: 200, json: state.smsMessages });
+    if (path === "/automation/rules" && method === "GET") return route.fulfill({ status: 200, json: state.automationRules });
+    if (path === "/privacy/admin/data-rights" && method === "GET") return route.fulfill({ status: 200, json: state.dataRights });
+    const dpdpMatch = path.match(/^\/privacy\/admin\/data-rights\/(\d+)\/process$/);
+    if (dpdpMatch && method === "POST") {
+      const dr = state.dataRights.find((d) => d.id === Number(dpdpMatch[1]));
+      if (dr) dr.status = "COMPLETED";
+      return route.fulfill({ status: 200, json: dr ?? { ok: true } });
+    }
+    if (path === "/finance/central/summary" && method === "GET") {
+      return route.fulfill({ status: 200, json: { totalSettled: 985000, activeRulesCount: 6 } });
+    }
+    if (path === "/v1/partners/keys" && method === "GET") return route.fulfill({ status: 200, json: state.partnerKeys });
+    if (path === "/v1/partners/keys/rotate" && method === "POST") return route.fulfill({ status: 200, json: { rotated: true } });
+    if (path === "/v1/partners/deprecation/laggards" && method === "GET") return route.fulfill({ status: 200, json: [] });
     return undefined;
   });
 }

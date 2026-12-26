@@ -24,8 +24,9 @@ test.describe("Resident Hub E2E", () => {
     await expect(page.getByRole("heading", { name: "Mana Fresh" })).toBeVisible();
     await expect(page.getByText("Farm Fresh Idli Batter")).toBeVisible();
     await page.getByRole("button", { name: "Add", exact: true }).first().click();
-    await page.getByRole("button", { name: "Place Fresh order" }).click();
-    await expect(page.getByText("Mana Fresh order placed successfully.")).toBeVisible();
+    await page.getByPlaceholder("Tower / Flat / Delivery Address").fill("A-1204 Oakridge");
+    await page.getByRole("button", { name: "Checkout Storefront Order" }).click();
+    await expect(page.getByText(/Mana Fresh order #.*placed\./)).toBeVisible();
 
     // Helpdesk
     await page.getByRole("link", { name: "Helpdesk" }).click();
@@ -89,8 +90,8 @@ test.describe("Resident Hub E2E", () => {
     await expect(page.getByRole("heading", { name: "Wellness & Basket" })).toBeVisible();
     await page.getByPlaceholder("Daily calories").fill("2200");
     await page.getByRole("button", { name: "Save goals" }).click();
-    await expect(page.getByText("Wellness goals updated.")).toBeVisible();
-    await expect(page.getByText("Organic Greens & Sprouts Box")).toBeVisible();
+    await expect(page.getByText("Daily wellness targets updated.")).toBeVisible();
+    await expect(page.getByText("Organic Greens & Sprouts Box").first()).toBeVisible();
 
     // My Property & NOCs (CPOS)
     await page.getByRole("link", { name: "My Property & NOCs" }).click();
@@ -164,5 +165,78 @@ test.describe("Resident Hub E2E", () => {
     });
     await page.goto(PORTAL_URLS.resident);
     await expect(page.getByRole("heading", { name: "Sign in to Mana" })).toBeVisible();
+  });
+
+  test("operates extended resident modules: Visitors, Group Buy, Personal Finance, Travel, Doctors, Forums, Insurance, UPI/AI/mKit & Household", async ({ page }) => {
+    const state = createInitialResidentState();
+    await attachResidentBackend(page, state);
+
+    await page.goto(PORTAL_URLS.resident);
+
+    // 1. Visitors & Gate Passes
+    await page.getByRole("link", { name: "Visitors & Gate Passes" }).click();
+    await expect(page.getByRole("heading", { name: /Visitors, Parcels, Gate Passes & Child Exit/ })).toBeVisible();
+    await page.getByPlaceholder("Visitor full name").fill("Guest Vikram");
+    await page.getByRole("button", { name: "Generate Gate Pass" }).click();
+    await expect(page.getByText(/Visitor pre-approval created/)).toBeVisible();
+
+    // 2. Group Buying & Marketplace Hub
+    await page.getByRole("link", { name: "Group Buy, Bazaar & Sell" }).click();
+    await expect(page.getByRole("heading", { name: /Marketplace Hub, Group Buying & Bazaar/ })).toBeVisible();
+    await expect(page.getByText("Organic Basmati 25kg")).toBeVisible();
+    await page.getByPlaceholder("What should neighbors buy together?").fill("Fresh Alphonso Boxes");
+    await page.getByRole("button", { name: "Request Group Deal" }).click();
+    await expect(page.getByText("Demand request posted.")).toBeVisible();
+
+    // 3. Personal Finance & Gold
+    await page.getByRole("link", { name: "Personal Finance & Gold" }).click();
+    await expect(page.getByRole("heading", { name: /Personal Finance, Wealth & Khata/ })).toBeVisible();
+    await expect(page.getByText("INR 485000")).toBeVisible();
+    await page.getByPlaceholder("Description").fill("Grocery Basket");
+    await page.getByPlaceholder("Amount INR").fill("850");
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await expect(page.getByText("Expense/transaction recorded.")).toBeVisible();
+
+    // 4. Travel, Carpool & Movies
+    await page.getByRole("link", { name: "Travel, Carpool & Movies" }).click();
+    await expect(page.getByRole("heading", { name: /Travel, Commute, Movies & Experiences/ })).toBeVisible();
+    await expect(page.getByText(/Oakridge Main Gate to Hitec City/)).toBeVisible();
+
+    // 5. Doctors, Health & SOS + Community Forums
+    await page.getByRole("link", { name: "Doctors, Health & SOS" }).click();
+    await expect(page.getByRole("heading", { name: /Health Care, HealthGuard & Emergency SOS/ })).toBeVisible();
+    await expect(page.getByText("Dr. Kavita Rao")).toBeVisible();
+
+    await page.getByRole("link", { name: "Forums, Polls & Services" }).click();
+    await expect(page.getByRole("heading", { name: /Community Forums, Home Services, Sports & Household/ })).toBeVisible();
+    await expect(page.getByText("Solar EV Feasibility")).toBeVisible();
+
+    // 6. Insurance Hub
+    await page.getByRole("link", { name: "Insurance Hub" }).click();
+    await expect(page.getByRole("heading", { name: /Insurance Hub, Claims Assistance & Group Cover/ })).toBeVisible();
+    await expect(page.getByText("Family Shield Floater")).toBeVisible();
+    await page.getByRole("button", { name: "Request Quote" }).click();
+    await expect(page.getByText("Quote request submitted.")).toBeVisible();
+
+    // 7. UPI Pay & History, AI Concierge & mKit Calculators
+    await page.getByRole("link", { name: "UPI Pay & History" }).click();
+    await expect(page.getByRole("heading", { name: /UPI Payments, AI Concierge & Resident mKit/ })).toBeVisible();
+    await expect(page.getByText("REC-801")).toBeVisible();
+
+    await page.getByRole("link", { name: "AI Concierge Chat" }).click();
+    await page.getByPlaceholder("Ask Mana AI...").fill("When does the shuttle run?");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText(/Main Gate shuttle runs every 20 minutes/)).toBeVisible();
+
+    await page.getByRole("link", { name: "mKit Calculators" }).click();
+    await expect(page.getByText("Loan / Home EMI Calculator")).toBeVisible();
+
+    // 8. Household & Daily Help
+    await page.getByRole("link", { name: "Household & Daily Help" }).click();
+    await expect(page.getByRole("heading", { name: /Household Vehicles & Daily Help Attendance/ })).toBeVisible();
+    await expect(page.getByText("A-1204")).toBeVisible();
+    await page.getByPlaceholder("Plate number (e.g. KA01MJ1234)").fill("TS09MK4321");
+    await page.getByRole("button", { name: "Add Vehicle" }).click();
+    await expect(page.getByText("Vehicle registered.")).toBeVisible();
   });
 });

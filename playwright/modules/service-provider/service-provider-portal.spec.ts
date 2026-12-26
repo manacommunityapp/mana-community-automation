@@ -58,4 +58,25 @@ test.describe("Service Provider Portal E2E", () => {
     await page.goto(PORTAL_URLS["service-provider"]);
     await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
+
+  test("operates Provider GST Invoices and AMC Plans", async ({ page }) => {
+    const state = createInitialServiceProviderState();
+    await attachServiceProviderBackend(page, state);
+
+    await page.goto(PORTAL_URLS["service-provider"]);
+    await page.getByRole("link", { name: "Invoices & AMC" }).click();
+    await expect(page.getByRole("heading", { name: /Provider Invoices, AMC Plans & Materials/ })).toBeVisible();
+
+    await page.getByPlaceholder("Client / Unit name").fill("Villa B-14");
+    await page.getByPlaceholder("Amount INR").fill("3600");
+    await page.getByRole("button", { name: "Issue Invoice" }).click();
+    await expect(page.getByText("GST invoice created.")).toBeVisible();
+
+    await page.getByRole("button", { name: "AMC Service Plans" }).click();
+    await page.getByPlaceholder("Plan name (e.g. Annual AC Service)").fill("Annual Split AC Care");
+    await page.getByPlaceholder("Annual Price INR").fill("5200");
+    await page.getByRole("button", { name: "Add AMC Plan" }).click();
+    await expect(page.getByText("AMC plan published.")).toBeVisible();
+    await expect(page.getByText("Annual Split AC Care")).toBeVisible();
+  });
 });

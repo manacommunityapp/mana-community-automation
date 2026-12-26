@@ -73,10 +73,8 @@ test.describe("Community Admin Hub E2E", () => {
     await page.getByRole("button", { name: "Register meter" }).click();
     await expect(page.getByText("Smart meter registered.")).toBeVisible();
     await expect(page.getByText("MTR-C1-208")).toBeVisible();
-    await page.getByPlaceholder("Gazette / circular reference").fill("CBIC-18/2026");
-    await page.getByRole("button", { name: "Publish GST rule" }).click();
-    await expect(page.getByText(/Maintenance GST of 18% published/)).toBeVisible();
-    await expect(page.getByText(/GST MAINTENANCE .* v2/)).toBeVisible();
+    await expect(page.getByText("GST rules apply to every community and are published by the platform team.")).toBeVisible();
+    await expect(page.getByText(/GST MAINTENANCE .* v1/)).toBeVisible();
     await page.getByPlaceholder(/Paste receipt text/).fill("Deccan Electricals\nCorridor LEDs\nTotal ₹14500");
     await page.getByRole("button", { name: "AI Parse Receipt" }).click();
     await expect(page.getByText(/Receipt read by AI|AI is unavailable, so this is a rough guess/)).toBeVisible();
@@ -166,5 +164,49 @@ test.describe("Community Admin Hub E2E", () => {
     );
     await page.goto(PORTAL_URLS["community-admin"]);
     await expect(page.getByRole("heading", { name: "Community admin workspace unavailable" })).toBeVisible();
+  });
+
+  test("operates extended admin modules: Approvals/Roles, Elections/Bylaws, Finance ERP/TDS, Maintenance & Event Admin", async ({ page }) => {
+    const state = createInitialCommunityAdminState();
+    await attachCommunityAdminBackend(page, state);
+
+    await page.goto(PORTAL_URLS["community-admin"]);
+    const nav = page.getByLabel("Community Admin navigation");
+
+    // 1. Join Approvals, Moderation, Roles & Bulk
+    await nav.getByRole("link", { name: "Approvals, Roles & Bulk" }).click();
+    await expect(page.getByRole("heading", { name: /Join Approvals, Moderation, Roles & Bulk Onboarding/ })).toBeVisible();
+    await expect(page.getByText("Priya Menon")).toBeVisible();
+    await page.getByRole("button", { name: "Approve" }).first().click();
+    await expect(page.getByText("Join request approved.")).toBeVisible();
+
+    // 2. Elections, Bylaws & Polls
+    await nav.getByRole("link", { name: "Elections, Bylaws & Polls" }).click();
+    await expect(page.getByRole("heading", { name: /Elections, Society Bylaws, Polls & Surveys/ })).toBeVisible();
+    await page.getByPlaceholder("Election title (e.g. RWA Executive 2026)").fill("Sports Sub-Committee 2027");
+    await page.getByRole("button", { name: "Launch Election" }).click();
+    await expect(page.getByText("Election created.")).toBeVisible();
+
+    // 3. Finance ERP & TDS
+    await nav.getByRole("link", { name: "Finance ERP & TDS" }).click();
+    await expect(page.getByRole("heading", { name: /Society Finance ERP/ })).toBeVisible();
+    await page.getByRole("button", { name: "Generate Current Month Billing Run" }).click();
+    await expect(page.getByText("Monthly maintenance billing run generated.")).toBeVisible();
+
+    // 4. Assets, DG, Water & AMC
+    await nav.getByRole("link", { name: "Assets, DG, Water & AMC" }).click();
+    await expect(page.getByRole("heading", { name: /Assets, Generators, Water Systems, Projects & AMC/ })).toBeVisible();
+    await page.getByRole("button", { name: "Capital Projects" }).click();
+    await page.getByPlaceholder("Project title (e.g. Solar Rooftop Phase 2)").fill("EV Charging Phase 3");
+    await page.getByRole("button", { name: "Create Project" }).click();
+    await expect(page.getByText("Project created.")).toBeVisible();
+
+    // 5. Event Venues & Tasks Console
+    await nav.getByRole("link", { name: "Event Venues & Tasks" }).click();
+    await expect(page.getByRole("heading", { name: /Event Venues, Tasks & Volunteers Console/ })).toBeVisible();
+    await expect(page.getByText("Clubhouse Auditorium")).toBeVisible();
+    await page.getByPlaceholder("Venue name (e.g. Amphitheatre Lawn)").fill("East Pergola Terrace");
+    await page.getByRole("button", { name: "Add Venue" }).click();
+    await expect(page.getByText("Event venue saved.")).toBeVisible();
   });
 });

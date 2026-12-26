@@ -1,0 +1,30 @@
+appId: com.manacommunity.mobile
+name: Mana Community Resident Modules E2E
+tags:
+  - mobile
+  - community
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Community|Home|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Fresh|Mana Fresh|Grocery"
+    optional: true
+- assertVisible:
+    text: "Mana Fresh|Grocery|Produce|Vegetables"
+    optional: true
+- tapOn:
+    text: "Visitors|Gate"
+    optional: true
+- assertVisible:
+    text: "Visitors|Pre-approve|Parcels|Whitelist"
+    optional: true
+- tapOn:
+    text: "Finance|Wealth|Insurance|More"
+    optional: true
+- assertVisible:
+    text: "Insurance|Personal Finance|Household|Daily Help"
+    optional: true

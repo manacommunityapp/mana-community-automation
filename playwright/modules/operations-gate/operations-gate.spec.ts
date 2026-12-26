@@ -120,4 +120,40 @@ test.describe("Operations & Gate Management E2E", () => {
     await page.goto(PORTAL_URLS.operations);
     await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
+
+  test("operates Mana Fresh Dispatch, CCTV/Patrol/Bus RFID & Active SOS, and Intercom/Displays/Bus Crew", async ({ page }) => {
+    const state = createInitialOperationsState();
+    await attachOperationsBackend(page, state);
+
+    await page.goto(PORTAL_URLS.operations);
+
+    // 1. Mana Fresh Dispatch
+    await page.getByRole("link", { name: "Mana Fresh Dispatch" }).click();
+    await expect(page.getByRole("heading", { name: /Mana Fresh/ })).toBeVisible();
+
+    // 2. CCTV, Guard Patrols, Bus RFID & Active SOS
+    await page.getByRole("link", { name: "CCTV, Patrol, Bus & SOS" }).click();
+    await expect(page.getByRole("heading", { name: /CCTV Wall, Guard Patrols/ })).toBeVisible();
+    await expect(page.getByText("Main Gate In-Cam")).toBeVisible();
+    await page.getByRole("button", { name: "Snapshot" }).click();
+    await expect(page.getByText("Camera snapshot captured.")).toBeVisible();
+    await page.getByRole("button", { name: "Guard Patrols" }).click();
+    await expect(page.getByText("Basement Pillar B12")).toBeVisible();
+
+    // 3. Intercom, Wakeup Matrix, Displays & Bus Crew
+    await page.getByRole("link", { name: "Intercom, Displays & Crew" }).click();
+    await expect(page.getByRole("heading", { name: /Intercom Console, Lobby Terminals & Bus Crew Mode/ })).toBeVisible();
+    await page.getByPlaceholder("Flat number (e.g. A-402)").fill("A-402");
+    await page.getByRole("button", { name: "Call Flat" }).click();
+    await expect(page.getByText("Intercom call initiated.")).toBeVisible();
+    await page.getByRole("button", { name: "Test OEM Wakeup Matrix" }).click();
+    await expect(page.getByText("OEM wakeup probe completed.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Bus Crew Trip Mode" }).click();
+    await expect(page.getByText("KA-01-BUS-12")).toBeVisible();
+    await page.getByRole("button", { name: "Roster" }).click();
+    await expect(page.getByText(/Ananya/)).toBeVisible();
+    await page.getByRole("button", { name: "Board" }).click();
+    await expect(page.getByText("Marked ON BOARD.")).toBeVisible();
+  });
 });

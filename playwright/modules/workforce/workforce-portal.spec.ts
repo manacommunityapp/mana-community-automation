@@ -57,4 +57,27 @@ test.describe("Workforce 360 & HRM E2E", () => {
     await page.goto(PORTAL_URLS.workforce);
     await expect(page.getByRole("heading", { name: "Workforce portal unavailable" })).toBeVisible();
   });
+
+  test("operates HR Payroll Runs, Leave Approvals and Contractor Agencies", async ({ page }) => {
+    const state = createInitialWorkforceState();
+    await attachWorkforceBackend(page, state);
+
+    await page.goto(PORTAL_URLS.workforce);
+    await page.getByRole("link", { name: "Payroll, Leaves & Compliance" }).click();
+    await expect(page.getByRole("heading", { name: /HR Payroll, Approvals, Compliance & Contractors/ })).toBeVisible();
+
+    await page.getByRole("button", { name: "New Run" }).click();
+    await expect(page.getByText("Payroll run created.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Leaves, Expenses & Timesheets" }).click();
+    await expect(page.getByText("Ramesh Guard")).toBeVisible();
+    await page.getByRole("button", { name: "Approve" }).first().click();
+    await expect(page.getByText("Leave approved.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Contractor Agencies" }).click();
+    await page.getByPlaceholder("Agency name").fill("Deccan Security Partners");
+    await page.getByRole("button", { name: "Register Agency" }).click();
+    await expect(page.getByText("Contractor agency added.")).toBeVisible();
+    await expect(page.getByText("Deccan Security Partners")).toBeVisible();
+  });
 });

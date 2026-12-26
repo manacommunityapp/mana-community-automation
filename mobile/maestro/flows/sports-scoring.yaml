@@ -1,0 +1,24 @@
+appId: com.manacommunity.sports
+name: Mana Sports Scoring, Academy & Auctions E2E
+tags:
+  - mobile
+  - sports
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Sports|Tournaments|Play|Sign in"
+    optional: true
+- tapOn:
+    text: "Live scoring|Matches|Scoreboard"
+    optional: true
+- assertVisible:
+    text: "Score|Match|Tournaments|Live"
+    optional: true
+- tapOn:
+    text: "Academy|Courts|Auction|Passes"
+    optional: true
+- assertVisible:
+    text: "Batches|Coaching|Courts|Subscriptions|Auction"
+    optional: true

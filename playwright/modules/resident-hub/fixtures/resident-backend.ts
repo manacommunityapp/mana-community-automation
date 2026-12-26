@@ -66,7 +66,7 @@ export function createInitialResidentState(): ResidentMockState {
       { id: 5, name: "Badminton Court 1", categoryName: "Sports", status: "ACTIVE", location: "Clubhouse Level 2" },
     ],
     freshProducts: [
-      { id: 1, name: "Farm Fresh Idli Batter", freshCategory: "FRESH_BATTERS", unit: "1 kg", price: 85, stock: 20 },
+      { id: 1, name: "Farm Fresh Idli Batter", freshCategory: "FRESH_BATTERS", unit: "1 kg", packSize: "1 kg", price: 85, stock: 20, availableStock: 20, inStock: true },
     ],
     freshOrders: [],
     tickets: [
@@ -105,7 +105,19 @@ export function createInitialResidentState(): ResidentMockState {
     ],
     wellnessProfile: { dailyCalorieGoal: 2100, dailyStepGoal: 9000 },
     wellnessPlans: [
-      { id: 1, name: "Organic Greens & Sprouts Box", price: 699, intervalDays: 7 },
+      {
+        id: 1,
+        planType: "ORGANIC_GREENS",
+        displayName: "Organic Greens & Sprouts Box",
+        name: "Organic Greens & Sprouts Box",
+        description: "Farm-fresh Mon-Sat morning greens box",
+        price: 699,
+        pricePerMonth: 699,
+        pricePerDelivery: 58,
+        deliveriesPerMonth: 12,
+        intervalDays: 7,
+        includedFeatures: ["Dietitian curated macros"],
+      },
     ],
     properties: [
       {
@@ -169,10 +181,15 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
       if (n) n.acknowledged = true;
       return route.fulfill({ status: 200, json: n ?? { ok: true } });
     }
-    if (path === "/v1/fresh/products" && method === "GET") return route.fulfill({ status: 200, json: state.freshProducts });
-    if (path === "/v1/fresh/orders" && method === "GET") return route.fulfill({ status: 200, json: state.freshOrders });
-    if (path === "/v1/fresh/orders" && method === "POST") {
-      const ord = { id: ++state.nextId, orderNumber: `FR-${state.nextId}`, status: "PLACED", totalAmount: 85, deliverySlot: body.deliverySlot || "MORNING_6_8AM" };
+    if (path === "/v1/fresh/serviceability" && method === "GET") {
+      return route.fulfill({ status: 200, json: { isServiceable: true, serviceable: true, cityName: "Hyderabad", zoneName: "West Zone", deliveryFee: 0, freeDeliveryAbove: 199 } });
+    }
+    if ((path === "/v1/fresh/products" || path === "/v1/fresh/storefront/catalog") && method === "GET") {
+      return route.fulfill({ status: 200, json: state.freshProducts.map((p: any) => ({ sku: p.sku || `FRESH-${p.id}`, variants: [], ...p })) });
+    }
+    if ((path === "/v1/fresh/orders" || path === "/v1/fresh/storefront/orders") && method === "GET") return route.fulfill({ status: 200, json: state.freshOrders });
+    if ((path === "/v1/fresh/orders" || path === "/v1/fresh/storefront/checkout") && method === "POST") {
+      const ord = { id: ++state.nextId, orderNumber: `FR-${state.nextId}`, handoverOtp: "4821", status: "PLACED", totalAmount: 85, deliverySlot: body.deliverySlot || "MORNING_6_8AM" };
       state.freshOrders.unshift(ord);
       return route.fulfill({ status: 201, json: ord });
     }
@@ -234,6 +251,9 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
       return route.fulfill({ status: 200, json: state.wellnessProfile });
     }
     if (path === "/v1/wellness-basket/plans" && method === "GET") return route.fulfill({ status: 200, json: state.wellnessPlans });
+    if (path === "/v1/wellness-basket/subscription" && method === "GET") return route.fulfill({ status: 404, json: { message: "No active subscription" } });
+    if (path.startsWith("/v1/wellness-basket/menu/week") && method === "GET") return route.fulfill({ status: 200, json: { cycleWeek: 1, days: [] } });
+    if (path === "/v1/wellness-basket/menu/swap-window" && method === "GET") return route.fulfill({ status: 200, json: { isOpen: false, message: "Swap window closed" } });
     if (path === "/cpos/properties/mine" && method === "GET") return route.fulfill({ status: 200, json: state.properties });
     if (path === "/cpos/nocs" && method === "GET") {
       return route.fulfill({ status: 200, json: { content: state.nocs, totalElements: state.nocs.length, totalPages: 1 } });
@@ -284,6 +304,25 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
       state.kycStatus = { id: 701, userId: 1001, idType: "AADHAAR", idNumberLast4: state.kycStatus?.idNumberLast4 || "9012", status: "VERIFIED" };
       return route.fulfill({ status: 200, json: state.kycStatus });
     }
+    if (path === "/visitors/mine" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Courier Ravi", passCode: "661209", status: "PRE_APPROVED" }] });
+    if (path === "/visitors/pre-approve" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, passCode: "992100", status: "PRE_APPROVED" } });
+    if (path === "/group-buying/deals" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, title: "Organic Basmati 25kg", dealPrice: 2150, targetQuantity: 20 }] });
+    if (path === "/group-buying/demand" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, upvotes: 1 } });
+    if (path === "/v1/personal-finance/dashboard" && method === "GET") return route.fulfill({ status: 200, json: { netWorth: 485000 } });
+    if (path === "/v1/gold/price" && method === "GET") return route.fulfill({ status: 200, json: { pricePerGram: 7850 } });
+    if (path === "/v1/personal-finance/transactions" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body } });
+    if (path === "/commute/rides" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, origin: "Oakridge Main Gate", destination: "Hitec City", availableSeats: 3, driverName: "Rohan" }] });
+    if (path === "/commute/rides" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body } });
+    if (path === "/health/doctors" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Dr. Kavita Rao", specialization: "General Physician", consultationFee: 500 }] });
+    if (path === "/health/appointments" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, uuid: `apt-${state.nextId}`, ...body, status: "CONFIRMED" } });
+    if (path === "/forum/posts" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, title: "Solar EV Feasibility", content: "Discuss basement load.", likesCount: 7 }] });
+    if (path === "/forum/posts" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, likesCount: 0 } });
+    if (path === "/insurance/catalogue" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Family Shield Floater", category: "HEALTH", providerName: "Mana Care Insurance" }] });
+    if (path === "/insurance/quote-requests" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "REQUESTED" } });
+    if (path === "/payments/my-transactions" && method === "GET") return route.fulfill({ status: 200, json: [{ intentId: "TXN-801", domain: "MAINTENANCE_BILL", amount: 4200, status: "CAPTURED", receiptNumber: "REC-801" }] });
+    if (path === "/v1/ai/chat" && method === "POST") return route.fulfill({ status: 200, json: { reply: "Main Gate shuttle runs every 20 minutes from 7 AM to 10 AM." } });
+    if (path === "/households/my" && method === "GET") return route.fulfill({ status: 200, json: { flatNumber: "A-1204", ownershipType: "OWNER" } });
+    if (path === "/households/my/vehicles" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body } });
     return undefined;
   });
 }

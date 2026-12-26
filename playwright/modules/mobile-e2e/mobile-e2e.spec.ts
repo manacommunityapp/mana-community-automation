@@ -56,6 +56,25 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
       expect(yaml).toContain(`appId: ${apps[key].identifier}`);
       expect(yaml).toContain("launchApp:");
     }
+
+    const moduleFlows: Record<string, string> = {
+      community: "community-modules.yaml",
+      gate: "gate-ops.yaml",
+      partner: "partner-fresh.yaml",
+      field: "field-crew.yaml",
+      sports: "sports-scoring.yaml",
+      education: "education-erp.yaml",
+      healthpro: "healthpro-clinical.yaml",
+      manage: "manage-admin.yaml",
+      workforce: "workforce-hr.yaml",
+    };
+    for (const [key, filename] of Object.entries(moduleFlows)) {
+      const modFlowPath = path.join(maestroFlowsDir, filename);
+      expect(fs.existsSync(modFlowPath), `Missing Maestro module flow for ${key}: ${modFlowPath}`).toBe(true);
+      const yaml = fs.readFileSync(modFlowPath, "utf8");
+      expect(yaml).toContain(`appId: ${apps[key].identifier}`);
+      expect(yaml).toContain("launchApp:");
+    }
   });
 
   test("verifies mobile shared n8nWorkflowService exposes domain workflows & Trust Check", () => {
@@ -293,7 +312,7 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
       await submitMobileLogin(page, "driver@portal.test", "DemoPass123!");
       await expect(page.getByText("My Attendance")).toBeVisible();
       await page.goto(`${ctx.url}/home`);
-      await expect(page.getByText("Driver", { exact: true })).toBeVisible();
+      await expect(page.getByText("Driver", { exact: true }).first()).toBeVisible();
       await expect(page.getByText("School bus")).toBeVisible();
       await expect(page.getByText("Service jobs", { exact: true })).toBeVisible();
       expect(ctx.pageErrors).toEqual([]);

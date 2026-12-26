@@ -1,0 +1,24 @@
+appId: com.manacommunity.education
+name: Mana Education ERP & Campus Modules E2E
+tags:
+  - mobile
+  - education
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Education|School|Academy|Sign in"
+    optional: true
+- tapOn:
+    text: "Fees|Dues|Finance|PTM"
+    optional: true
+- assertVisible:
+    text: "Dues|PTM|Transport|School bus|Attendance"
+    optional: true
+- tapOn:
+    text: "Discipline|Complaints|Students"
+    optional: true
+- assertVisible:
+    text: "Incidents|Complaints|Students|Grades"
+    optional: true

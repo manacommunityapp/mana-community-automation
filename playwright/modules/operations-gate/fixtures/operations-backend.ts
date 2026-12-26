@@ -94,6 +94,15 @@ export async function attachOperationsBackend(page: Page, state: OperationsMockS
       state.cards.unshift(card);
       return route.fulfill({ status: 201, json: card });
     }
+    if (path === "/cctv/cameras" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Main Gate In-Cam", zone: "GATE_1" }] });
+    if (/^\/cctv\/cameras\/\d+\/snapshot$/.test(path)) return route.fulfill({ status: 200, json: { captured: true } });
+    if (path === "/safety/patrol/checkpoints" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Basement Pillar B12", location: "B1" }] });
+    if (path === "/emergency/sos/active" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 9, type: "FIRE", residentName: "A-204", unitNumber: "A-204", status: "ACTIVE" }] });
+    if (path === "/intercom/devices" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Main Gate Kiosk" }] });
+    if (path === "/notifications/matrix/oem-wakeup" && method === "POST") return route.fulfill({ status: 200, json: { delivered: true, latencyMs: 320 } });
+    if (path === "/school-bus/crew/buses" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 12, busNumber: "KA-01-BUS-12", routeName: "Whitefield North" }] });
+    if (path === "/school-bus/crew/buses/12" && method === "GET") return route.fulfill({ status: 200, json: { id: 12, busNumber: "KA-01-BUS-12", children: [{ id: 701, name: "Ananya", status: "EXPECTED" }] } });
+    if (/^\/school-bus\/crew\/buses\/12\//.test(path) && method === "POST") return route.fulfill({ status: 200, json: { id: 12, busNumber: "KA-01-BUS-12", children: [{ id: 701, name: "Ananya", status: "ON_BOARD" }] } });
     return undefined;
   });
 }

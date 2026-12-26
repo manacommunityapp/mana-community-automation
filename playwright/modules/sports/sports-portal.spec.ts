@@ -56,4 +56,23 @@ test.describe("Sports Portal E2E", () => {
     await page.goto(PORTAL_URLS.sports);
     await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
   });
+
+  test("operates Player Auctions, Referees & Sponsors and Live Scoring", async ({ page }) => {
+    const state = createInitialSportsState();
+    await attachSportsBackend(page, state);
+
+    await page.goto(PORTAL_URLS.sports);
+    await page.getByRole("link", { name: "Auctions, Passes & Sponsors" }).first().click();
+    await expect(page.getByRole("heading", { name: /Live Player Auction, Court Subscriptions, Referees & Sponsors/ })).toBeVisible();
+    await expect(page.getByText("Siddharth Menon")).toBeVisible();
+
+    await page.getByRole("button", { name: "Bid +50" }).click();
+    await expect(page.getByText("Submitted next bid.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Referees & Sponsors" }).click();
+    await page.getByPlaceholder("Referee name").fill("Prakash Umpire");
+    await page.getByRole("button", { name: "Add Referee" }).click();
+    await expect(page.getByText("Referee added.")).toBeVisible();
+    await expect(page.getByText("Prakash Umpire")).toBeVisible();
+  });
 });

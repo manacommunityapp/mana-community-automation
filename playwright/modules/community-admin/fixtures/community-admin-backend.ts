@@ -186,6 +186,17 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
       state.kycPending = state.kycPending.filter((k) => k.id !== id);
       return route.fulfill({ status: 200, json: { ...existing, status, rejectionReason: body?.reason } });
     }
+    if (path === "/admin/join-requests" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 501, fullName: "Priya Menon", unitNumber: "B-304", role: "OWNER" }] });
+    if (/^\/admin\/join-requests\/\d+\/approve$/.test(path)) return route.fulfill({ status: 200, json: { status: "APPROVED" } });
+    if (path === "/governance/elections" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, title: "RWA 2026 Committee", totalVotes: 112, status: "OPEN" }] });
+    if (path === "/governance/elections" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, totalVotes: 0, status: "OPEN" } });
+    if (path === "/governance/bylaws" && method === "GET") return route.fulfill({ status: 200, json: { version: 3, content: "Quiet hours after 10 PM." } });
+    if (path === "/cfbos/billing/runs/generate" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "GENERATED" } });
+    if (path === "/v1/generator-maintenance/generators" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "DG-Set 500kVA", fuelLevelPercent: 86, status: "STANDBY" }] });
+    if (path === "/projects" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "PLANNED" } });
+    if (path === "/events/venues" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Clubhouse Auditorium", capacity: 250 }] });
+    if (path === "/events/venues" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body } });
+    if (path === "/events/tasks" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "OPEN" } });
     return undefined;
   });
 }

@@ -31,14 +31,14 @@ function collectWorkflowJson(dir: string): string[] {
 }
 
 test.describe("n8n AI Workflows & Client SDK Integrity", () => {
-  test("validates all 176 n8n workflow definitions across 33 domains and checks zero hardcoded secrets", () => {
+  test("validates all 178 n8n workflow definitions across 33 domains and checks zero hardcoded secrets", () => {
     const domainDirs = fs
       .readdirSync(workflowsRoot, { withFileTypes: true })
       .filter((d) => d.isDirectory());
     expect(domainDirs.length).toBe(33);
 
     const files = collectWorkflowJson(workflowsRoot);
-    expect(files.length).toBe(176);
+    expect(files.length).toBe(178);
 
     for (const file of files) {
       const raw = fs.readFileSync(file, "utf8");

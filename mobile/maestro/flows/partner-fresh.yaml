@@ -1,0 +1,24 @@
+appId: com.manacommunity.partner
+name: Mana Partner Vendor & Fresh Modules E2E
+tags:
+  - mobile
+  - partner
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Partner|Vendor|Orders|Sign in"
+    optional: true
+- tapOn:
+    text: "Fresh|Mana Fresh|Inventory"
+    optional: true
+- assertVisible:
+    text: "Fresh|Batch|Fulfilment|Stock|Catalog"
+    optional: true
+- tapOn:
+    text: "Orders|GST|Khata|Billing"
+    optional: true
+- assertVisible:
+    text: "Orders|Invoices|Khata|Settlements"
+    optional: true

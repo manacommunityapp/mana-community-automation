@@ -18,6 +18,9 @@ export interface WorkforceMockState {
   orgs: any[];
   jobs: any[];
   myApps: any[];
+  payrollRuns: any[];
+  leaves: any[];
+  agencies: any[];
 }
 
 export function createInitialWorkforceState(): WorkforceMockState {
@@ -28,6 +31,15 @@ export function createInitialWorkforceState(): WorkforceMockState {
       { id: 1, title: "Senior HVAC Technician", employmentType: "FULL_TIME", location: "Hyderabad", salaryMin: 28000, salaryMax: 35000, isRemote: false },
     ],
     myApps: [],
+    payrollRuns: [
+      { id: 11, payPeriod: "2026-11", status: "PUBLISHED" },
+    ],
+    leaves: [
+      { id: 21, employeeName: "Ramesh Guard", leaveType: "CASUAL_LEAVE", status: "PENDING" },
+    ],
+    agencies: [
+      { id: 31, name: "Telangana Facility Staffing", status: "ACTIVE" },
+    ],
   };
 }
 
@@ -46,6 +58,34 @@ export async function attachWorkforceBackend(page: Page, state: WorkforceMockSta
       const job = { id: ++state.nextId, ...body };
       state.jobs.unshift(job);
       return route.fulfill({ status: 201, json: job });
+    }
+    if (/^\/v1\/hr\/payroll\/organizations\/\d+\/runs$/.test(path) && method === "GET") {
+      return route.fulfill({ status: 200, json: state.payrollRuns });
+    }
+    if (/^\/v1\/hr\/payroll\/organizations\/\d+\/runs$/.test(path) && method === "POST") {
+      const run = { id: ++state.nextId, status: "DRAFT", ...body };
+      state.payrollRuns.unshift(run);
+      return route.fulfill({ status: 201, json: run });
+    }
+    if (path === "/v1/hr/payroll/my-payslips" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, payPeriod: "2026-11", netPay: 32500 }] });
+    }
+    if (/^\/v1\/hr\/leaves\/organizations\/\d+\/requests$/.test(path) && method === "GET") {
+      return route.fulfill({ status: 200, json: state.leaves });
+    }
+    const leaveApproveMatch = path.match(/^\/v1\/hr\/leaves\/(\d+)\/approve$/);
+    if (leaveApproveMatch && method === "POST") {
+      const lv = state.leaves.find((l) => l.id === Number(leaveApproveMatch[1]));
+      if (lv) lv.status = "APPROVED";
+      return route.fulfill({ status: 200, json: lv ?? { ok: true } });
+    }
+    if (/^\/v1\/hr\/contractors\/\d+\/agencies$/.test(path) && method === "GET") {
+      return route.fulfill({ status: 200, json: state.agencies });
+    }
+    if (/^\/v1\/hr\/contractors\/\d+\/agencies$/.test(path) && method === "POST") {
+      const ag = { id: ++state.nextId, status: "ACTIVE", ...body };
+      state.agencies.unshift(ag);
+      return route.fulfill({ status: 201, json: ag });
     }
     return undefined;
   });

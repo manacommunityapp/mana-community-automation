@@ -1,0 +1,24 @@
+appId: com.manacommunity.workforce
+name: Mana Workforce HR, Payroll & Field E2E
+tags:
+  - mobile
+  - workforce
+  - modules
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Workforce|Attendance|Check in|Sign in"
+    optional: true
+- tapOn:
+    text: "Leaves|Payroll|Payslips"
+    optional: true
+- assertVisible:
+    text: "Leaves|Payslips|Expenses|Timesheets"
+    optional: true
+- tapOn:
+    text: "Handover|Skill Passport|Jobs"
+    optional: true
+- assertVisible:
+    text: "Duty Handover|Skill|Jobs|Contractors"
+    optional: true

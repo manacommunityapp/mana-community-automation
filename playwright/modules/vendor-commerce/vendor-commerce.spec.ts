@@ -79,4 +79,30 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await page.goto(PORTAL_URLS.vendor);
     await expect(page.getByRole("heading", { name: "Vendor workspace unavailable" })).toBeVisible();
   });
+
+  test("operates GST Billing, Khata Ledger and Mana Fresh Seller Ops", async ({ page }) => {
+    const state = createInitialVendorState();
+    await attachVendorBackend(page, state);
+
+    await page.goto(PORTAL_URLS.vendor);
+    await page.getByRole("link", { name: "GST, Khata & Group-Buy" }).click();
+    await expect(page.getByRole("heading", { name: /Vendor GST Billing, Khata Ledger/ })).toBeVisible();
+
+    await page.getByPlaceholder("Customer / Community name").fill("Maple Towers Association");
+    await page.getByPlaceholder("Invoice total INR").fill("8400");
+    await page.getByRole("button", { name: "Create Tax Invoice" }).click();
+    await expect(page.getByText("Tax invoice generated.")).toBeVisible();
+    await expect(page.getByText(/8400/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Vendor Khata Ledger" }).click();
+    await page.getByPlaceholder("Party name").fill("Deccan Dairy Supply");
+    await page.getByRole("button", { name: "Add Party" }).click();
+    await expect(page.getByText("Khata party added.")).toBeVisible();
+    await expect(page.getByText("Deccan Dairy Supply")).toBeVisible();
+
+    await page.getByRole("link", { name: "Mana Fresh Ops" }).click();
+    await expect(page.getByRole("heading", { name: "Mana Fresh Vendor Operations" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Catalog, Pricing & Bank" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Batches & QC/ })).toBeVisible();
+  });
 });
