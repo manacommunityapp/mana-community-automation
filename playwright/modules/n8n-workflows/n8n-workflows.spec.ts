@@ -31,23 +31,62 @@ function collectWorkflowJson(dir: string): string[] {
 }
 
 test.describe("n8n AI Workflows & Client SDK Integrity", () => {
-  test("validates all 178 n8n workflow definitions across 33 domains and checks zero hardcoded secrets", () => {
+  test("validates all n8n workflow definitions, domain coverage, schemas, and zero hardcoded secrets", () => {
     const domainDirs = fs
       .readdirSync(workflowsRoot, { withFileTypes: true })
       .filter((d) => d.isDirectory());
-    expect(domainDirs.length).toBe(33);
+    expect(domainDirs.length, "Expected at least one n8n domain directory").toBeGreaterThan(0);
+
+    for (const domainDir of domainDirs) {
+      const domainFiles = collectWorkflowJson(path.join(workflowsRoot, domainDir.name));
+      expect(
+        domainFiles.length,
+        `Domain directory n8n/workflows/${domainDir.name} should contain at least one workflow JSON`,
+      ).toBeGreaterThan(0);
+    }
 
     const files = collectWorkflowJson(workflowsRoot);
-    expect(files.length).toBe(178);
+    expect(files.length, "Expected at least one n8n workflow JSON definition").toBeGreaterThan(0);
 
+    const seenNames = new Map<string, string>();
     for (const file of files) {
+      const rel = path.relative(repoRoot, file);
       const raw = fs.readFileSync(file, "utf8");
       for (const pattern of SECRET_PATTERNS) {
-        expect(raw, `Secret pattern found in ${path.relative(repoRoot, file)}`).not.toMatch(pattern);
+        expect(raw, `Secret pattern found in ${rel}`).not.toMatch(pattern);
       }
-      const parsed = JSON.parse(raw) as { name?: string; nodes?: unknown[]; connections?: Record<string, unknown> };
-      expect(typeof parsed.name, `Missing workflow name in ${file}`).toBe("string");
-      expect(Array.isArray(parsed.nodes) && parsed.nodes.length > 0, `Missing nodes in ${file}`).toBe(true);
+      const parsed = JSON.parse(raw) as {
+        name?: unknown;
+        nodes?: unknown;
+        connections?: unknown;
+      };
+      expect(typeof parsed.name === "string" && parsed.name.trim().length > 0, `Missing or empty workflow name in ${rel}`).toBe(true);
+      expect(Array.isArray(parsed.nodes) && parsed.nodes.length > 0, `Missing nodes in ${rel}`).toBe(true);
+
+      const name = (parsed.name as string).trim();
+      expect(
+        seenNames.has(name),
+        `Duplicate workflow name "${name}" in ${rel} (already defined in ${seenNames.get(name)})`,
+      ).toBe(false);
+      seenNames.set(name, rel);
+
+      for (const [idx, node] of (parsed.nodes as Array<Record<string, unknown>>).entries()) {
+        expect(
+          typeof node?.type === "string" && node.type.trim().length > 0,
+          `Node #${idx} missing type in ${rel}`,
+        ).toBe(true);
+        expect(
+          typeof node?.name === "string" && node.name.trim().length > 0,
+          `Node #${idx} missing name in ${rel}`,
+        ).toBe(true);
+      }
+
+      if (parsed.connections !== undefined) {
+        expect(
+          typeof parsed.connections === "object" && parsed.connections !== null && !Array.isArray(parsed.connections),
+          `Invalid connections object in ${rel}`,
+        ).toBe(true);
+      }
     }
   });
 

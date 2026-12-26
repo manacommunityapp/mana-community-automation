@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T04:40:11.719Z",
+  "generatedAt": "2026-12-26T18:12:24.211Z",
   "totalModules": 22,
   "totalSpecFiles": 22,
   "totalTestCases": 88,
@@ -658,7 +658,7 @@
       "testCaseId": "TC-N8N_WORKFLOWS-001",
       "module": "n8n-workflows",
       "priority": "P2",
-      "scenario": "validates all 178 n8n workflow definitions across 33 domains and checks zero hardcoded secrets",
+      "scenario": "validates all n8n workflow definitions, domain coverage, schemas, and zero hardcoded secrets",
       "tags": [],
       "environment": "CONTRACT_VALIDATION",
       "automationFile": "playwright/modules/n8n-workflows/n8n-workflows.spec.ts",

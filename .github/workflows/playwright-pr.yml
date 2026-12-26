@@ -24,6 +24,19 @@ jobs:
       - name: Checkout automation repo
         uses: actions/checkout@v4
 
+      - name: Checkout mobile monorepo (for Maestro & service contract guards)
+        uses: actions/checkout@v4
+        with:
+          repository: manacommunityapp/mana-community-apps
+          ref: develop
+          path: _external/mobile
+          persist-credentials: false
+          sparse-checkout: |
+            packages/shared/platform/apps.json
+            packages/shared/services/n8nWorkflowService.ts
+            packages/shared/__tests__/services/n8nWorkflowService.test.ts
+          sparse-checkout-cone-mode: false
+
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
@@ -42,6 +55,8 @@ jobs:
         run: corepack pnpm run test:n8n
 
       - name: Run mobile Maestro & service contract guards (no Expo rebuild)
+        env:
+          MANA_MOBILE_ROOT: ${{ github.workspace }}/_external/mobile
         run: |
           corepack pnpm exec playwright test -c playwright/modules/mobile-e2e/playwright.config.ts --grep "verifies Maestro|verifies mobile shared"
 

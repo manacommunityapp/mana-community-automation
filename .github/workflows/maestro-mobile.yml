@@ -1,0 +1,153 @@
+name: Mobile Maestro Android E2E
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "Expo app to test (or 'all' for smoke flow check)"
+        required: true
+        default: "community"
+        type: choice
+        options:
+          - all
+          - community
+          - gate
+          - partner
+          - field
+          - sports
+          - education
+          - healthpro
+          - manage
+          - workforce
+      apk_url:
+        description: "Optional HTTPS URL to a debug/staging APK to install and run on Android emulator"
+        required: false
+        type: string
+      include_module_flow:
+        description: "Also run the domain module Maestro flow for the selected app"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  validate-maestro-flows:
+    name: Validate Maestro Flow Definitions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Checkout mobile monorepo (apps.json)
+        uses: actions/checkout@v4
+        with:
+          repository: manacommunityapp/mana-community-apps
+          ref: develop
+          path: _external/mobile
+          persist-credentials: false
+          sparse-checkout: |
+            packages/shared/platform/apps.json
+            packages/shared/services/n8nWorkflowService.ts
+            packages/shared/__tests__/services/n8nWorkflowService.test.ts
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Verify Maestro flows match all 9 bundle identifiers
+        env:
+          MANA_MOBILE_ROOT: ${{ github.workspace }}/_external/mobile
+        run: |
+          corepack pnpm exec playwright test -c playwright/modules/mobile-e2e/playwright.config.ts --grep "verifies Maestro|verifies mobile shared"
+
+  android-emulator:
+    name: Run Maestro on Android Emulator
+    needs: validate-maestro-flows
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      APK_URL: ${{ inputs.apk_url }}
+      APP_ID: ${{ inputs.app }}
+      INCLUDE_MODULE: ${{ inputs.include_module_flow }}
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Check APK availability
+        id: apk_cfg
+        run: |
+          set -euo pipefail
+          if [ -n "${APK_URL:-}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Maestro emulator run skipped::Provide apk_url pointing to a staging/debug APK to execute Maestro flows on an Android emulator."
+            {
+              echo "### Maestro Android Emulator Run"
+              echo "Maestro flow validation passed, but emulator execution was **SKIPPED** because \`apk_url\` was not provided."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Enable KVM group permissions
+        if: steps.apk_cfg.outputs.ready == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install Maestro CLI
+        if: steps.apk_cfg.outputs.ready == 'true'
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Download APK
+        if: steps.apk_cfg.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          case "$APK_URL" in
+            https://*) curl --fail --location --retry 3 --output /tmp/app.apk "$APK_URL" ;;
+            *) echo "apk_url must use https://" >&2; exit 1 ;;
+          esac
+
+      - name: Run Maestro flows on emulator
+        if: steps.apk_cfg.outputs.ready == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            set -euo pipefail
+            adb install -r /tmp/app.apk
+            if [ "$APP_ID" = "all" ]; then
+              maestro test mobile/maestro/flows/*-smoke.yaml --format junit --output maestro-junit.xml
+            else
+              maestro test "mobile/maestro/flows/${APP_ID}-smoke.yaml" --format junit --output maestro-junit.xml
+              if [ "$INCLUDE_MODULE" = "true" ]; then
+                for f in mobile/maestro/flows/${APP_ID}-*.yaml; do
+                  [ "$f" = "mobile/maestro/flows/${APP_ID}-smoke.yaml" ] && continue
+                  maestro test "$f"
+                done
+              fi
+            fi
+
+      - name: Upload Maestro report
+        if: always() && steps.apk_cfg.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-android-report
+          if-no-files-found: ignore
+          retention-days: 14
+          path: maestro-junit.xml

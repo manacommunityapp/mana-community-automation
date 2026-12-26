@@ -9,6 +9,11 @@ on:
         description: "Optional isolated test backend URL (dev/staging only)"
         required: false
         type: string
+      require_live_api:
+        description: "Fail the run if LIVE_API_URL or RBAC credentials are missing"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -21,9 +26,23 @@ jobs:
     env:
       CI: "1"
       LIVE_API_URL: ${{ inputs.live_api_url || vars.E2E_LIVE_API_URL }}
+      REQUIRE_LIVE_API: ${{ inputs.require_live_api || false }}
     steps:
       - name: Checkout automation repo
         uses: actions/checkout@v4
+
+      - name: Checkout mobile monorepo (for Maestro & service contract guards)
+        uses: actions/checkout@v4
+        with:
+          repository: manacommunityapp/mana-community-apps
+          ref: develop
+          path: _external/mobile
+          persist-credentials: false
+          sparse-checkout: |
+            packages/shared/platform/apps.json
+            packages/shared/services/n8nWorkflowService.ts
+            packages/shared/__tests__/services/n8nWorkflowService.test.ts
+          sparse-checkout-cone-mode: false
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
@@ -42,12 +61,62 @@ jobs:
       - name: Run n8n workflow integrity suite
         run: corepack pnpm run test:n8n
 
+      - name: Run mobile Maestro & service contract guards
+        env:
+          MANA_MOBILE_ROOT: ${{ github.workspace }}/_external/mobile
+        run: |
+          corepack pnpm exec playwright test -c playwright/modules/mobile-e2e/playwright.config.ts --grep "verifies Maestro|verifies mobile shared"
+
+      - name: Check live API & RBAC configuration
+        id: live_cfg
+        env:
+          E2E_TOKEN_A: ${{ secrets.E2E_TOKEN_A }}
+          E2E_TOKEN_B: ${{ secrets.E2E_TOKEN_B }}
+          E2E_RESIDENT_TOKEN: ${{ secrets.E2E_RESIDENT_TOKEN }}
+          E2E_COMMUNITY_A_ID: ${{ vars.E2E_COMMUNITY_A_ID }}
+          E2E_COMMUNITY_B_ID: ${{ vars.E2E_COMMUNITY_B_ID }}
+        run: |
+          set -euo pipefail
+          has_url=false
+          has_rbac=false
+          if [ -n "${LIVE_API_URL:-}" ]; then
+            has_url=true
+          fi
+          if [ -n "${E2E_TOKEN_A:-}" ] && [ -n "${E2E_TOKEN_B:-}" ] && [ -n "${E2E_RESIDENT_TOKEN:-}" ] && [ -n "${E2E_COMMUNITY_A_ID:-}" ] && [ -n "${E2E_COMMUNITY_B_ID:-}" ]; then
+            has_rbac=true
+          fi
+          echo "has_url=$has_url" >> "$GITHUB_OUTPUT"
+          echo "has_rbac=$has_rbac" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### Live API & RBAC Test Configuration"
+            echo "| Check | Status |"
+            echo "| --- | --- |"
+            if [ "$has_url" = "true" ]; then
+              echo "| Live API Contract Smoke (\`LIVE_API_URL\`) | Enabled |"
+            else
+              echo "| Live API Contract Smoke (\`LIVE_API_URL\`) | SKIPPED — set repo variable \`E2E_LIVE_API_URL\` |"
+              echo "::warning title=Live API contracts skipped::Set repository variable E2E_LIVE_API_URL (or pass live_api_url input) to run contract smoke tests."
+            fi
+            if [ "$has_url" = "true" ] && [ "$has_rbac" = "true" ]; then
+              echo "| Live API RBAC & 2-Community Isolation | Enabled |"
+            else
+              echo "| Live API RBAC & 2-Community Isolation | SKIPPED — configure \`E2E_LIVE_API_URL\`, \`E2E_COMMUNITY_A_ID\`, \`E2E_COMMUNITY_B_ID\`, \`E2E_TOKEN_A\`, \`E2E_TOKEN_B\`, \`E2E_RESIDENT_TOKEN\` |"
+              echo "::warning title=Live API RBAC skipped::Configure E2E_COMMUNITY_A_ID/B_ID vars and E2E_TOKEN_A/B + E2E_RESIDENT_TOKEN secrets to run live isolation checks."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "${REQUIRE_LIVE_API}" = "true" ] && { [ "$has_url" != "true" ] || [ "$has_rbac" != "true" ]; }; then
+            echo "require_live_api is true, but required live API / RBAC configuration is missing." >&2
+            exit 1
+          fi
+
       - name: Run live API contract smoke (when LIVE_API_URL is set)
-        if: env.LIVE_API_URL != ''
+        if: steps.live_cfg.outputs.has_url == 'true'
         run: corepack pnpm run test:contracts
 
       - name: Run live API RBAC & 2-community isolation (when configured)
-        if: env.LIVE_API_URL != ''
+        if: steps.live_cfg.outputs.has_url == 'true' && steps.live_cfg.outputs.has_rbac == 'true'
         env:
           E2E_TOKEN_A: ${{ secrets.E2E_TOKEN_A }}
           E2E_TOKEN_B: ${{ secrets.E2E_TOKEN_B }}

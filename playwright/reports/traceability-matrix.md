@@ -86,7 +86,7 @@
 | `TC-MOBILE_E2E-009` | mobile-e2e | P2 | - | 7. Mana Health Pro: Doctor hub + negative MEMBER role restriction | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-010` | mobile-e2e | P2 | - | 8. Mana Manage: Community Admin Dashboard + Hub (Property & CRM, Governance, Procurement) + MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-011` | mobile-e2e | P2 | - | 9. Mana Workforce: HR Admin tiles vs STAFF role gating & MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
-| `TC-N8N_WORKFLOWS-001` | n8n-workflows | P2 | - | validates all 178 n8n workflow definitions across 33 domains and checks zero hardcoded secrets | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
+| `TC-N8N_WORKFLOWS-001` | n8n-workflows | P2 | - | validates all n8n workflow definitions, domain coverage, schemas, and zero hardcoded secrets | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-002` | n8n-workflows | P2 | - | verifies automationService client SDK offline fallback contracts | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-003` | n8n-workflows | P2 | - | negative: HTTP 500 webhook errors and invalid GSTIN fall back safely without throwing | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-OPERATIONS_GATE-001` | operations-gate | P0 | - | records walk-in visitor, checks out guest, registers parcel and verifies pickup OTP | `playwright/modules/operations-gate/operations-gate.spec.ts` |
