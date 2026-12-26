@@ -19,8 +19,21 @@ on:
           - healthpro
           - manage
           - workforce
+      platform:
+        description: "Device platform to run Maestro against"
+        required: true
+        default: "android"
+        type: choice
+        options:
+          - android
+          - ios
+          - both
       apk_url:
-        description: "Optional HTTPS URL to a debug/staging APK to install and run on Android emulator"
+        description: "Optional HTTPS URL to a debug/staging Android APK"
+        required: false
+        type: string
+      ios_app_url:
+        description: "Optional HTTPS URL to a zipped iOS Simulator .app build (.zip or .tar.gz)"
         required: false
         type: string
       include_module_flow:
@@ -72,6 +85,7 @@ jobs:
 
   android-emulator:
     name: Run Maestro on Android Emulator
+    if: inputs.platform == 'android' || inputs.platform == 'both'
     needs: validate-maestro-flows
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -151,3 +165,84 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           path: maestro-junit.xml
+
+  ios-simulator:
+    name: Run Maestro on iOS Simulator
+    if: inputs.platform == 'ios' || inputs.platform == 'both'
+    needs: validate-maestro-flows
+    runs-on: macos-latest
+    timeout-minutes: 35
+    env:
+      IOS_APP_URL: ${{ inputs.ios_app_url }}
+      APP_ID: ${{ inputs.app }}
+      INCLUDE_MODULE: ${{ inputs.include_module_flow }}
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Check iOS Simulator build availability
+        id: ios_cfg
+        run: |
+          set -euo pipefail
+          if [ -n "${IOS_APP_URL:-}" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Maestro iOS run skipped::Provide ios_app_url pointing to a zipped iOS Simulator .app build to execute Maestro flows on iOS."
+            {
+              echo "### Maestro iOS Simulator Run"
+              echo "Maestro flow validation passed, but iOS simulator execution was **SKIPPED** because \`ios_app_url\` was not provided."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install Maestro CLI
+        if: steps.ios_cfg.outputs.ready == 'true'
+        run: |
+          curl -Ls "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Boot iOS Simulator & install app
+        if: steps.ios_cfg.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          case "$IOS_APP_URL" in
+            https://*) curl --fail --location --retry 3 --output /tmp/ios-app.archive "$IOS_APP_URL" ;;
+            *) echo "ios_app_url must use https://" >&2; exit 1 ;;
+          esac
+          mkdir -p /tmp/ios-app
+          if file /tmp/ios-app.archive | grep -qi zip; then
+            unzip -q /tmp/ios-app.archive -d /tmp/ios-app
+          else
+            tar -xf /tmp/ios-app.archive -C /tmp/ios-app
+          fi
+          APP_BUNDLE=$(find /tmp/ios-app -maxdepth 3 -name "*.app" -type d | head -n 1)
+          test -n "$APP_BUNDLE"
+          UDID=$(xcrun simctl list devices available "iPhone" -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next(x['udid'] for v in d.values() for x in v if x.get('isAvailable')))")
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP_BUNDLE"
+
+      - name: Run Maestro flows on iOS Simulator
+        if: steps.ios_cfg.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          if [ "$APP_ID" = "all" ]; then
+            maestro test mobile/maestro/flows/*-smoke.yaml --format junit --output maestro-ios-junit.xml
+          else
+            maestro test "mobile/maestro/flows/${APP_ID}-smoke.yaml" --format junit --output maestro-ios-junit.xml
+            if [ "$INCLUDE_MODULE" = "true" ]; then
+              for f in mobile/maestro/flows/${APP_ID}-*.yaml; do
+                [ "$f" = "mobile/maestro/flows/${APP_ID}-smoke.yaml" ] && continue
+                maestro test "$f"
+              done
+            fi
+          fi
+
+      - name: Upload Maestro iOS report
+        if: always() && steps.ios_cfg.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: maestro-ios-report
+          if-no-files-found: ignore
+          retention-days: 14
+          path: maestro-ios-junit.xml
