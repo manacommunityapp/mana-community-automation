@@ -54,6 +54,9 @@ jobs:
       - name: Run n8n workflow integrity suite
         run: corepack pnpm run test:n8n
 
+      - name: Run critical negative invariants suite
+        run: corepack pnpm run test:critical-negatives
+
       - name: Run mobile Maestro & service contract guards (no Expo rebuild)
         env:
           MANA_MOBILE_ROOT: ${{ github.workspace }}/_external/mobile

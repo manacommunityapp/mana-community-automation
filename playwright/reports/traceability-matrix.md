@@ -1,8 +1,8 @@
 # Mana Community Automation — Test Traceability Matrix
 
-- **Modules:** 22
-- **Spec files:** 22
-- **Total test definitions (including template/parameterized loops):** 88
+- **Modules:** 23
+- **Spec files:** 23
+- **Total test definitions (including template/parameterized loops):** 94
 
 ## Module Summary
 
@@ -12,6 +12,7 @@
 | community-admin | P0 | MOCKED_UI | 4 |
 | contracts | P0 | LIVE_API | 4 |
 | cpos-crm | P1 | MOCKED_UI | 8 |
+| critical-negatives | P0 | MOCKED_UI | 6 |
 | cross-browser | P2 | MOCKED_UI | 1 |
 | cross-module | P0 | MULTI_CONTEXT_STATEFUL_MOCK | 8 |
 | education | P1 | MOCKED_UI | 6 |
@@ -53,6 +54,12 @@
 | `TC-CPOS_CRM-006` | cpos-crm | P1 | - | 6. Real Estate OS: unit soft-hold, site visit conflict check, pre-launch convert, custom pipeline & cost sheet | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
 | `TC-CPOS_CRM-007` | cpos-crm | P1 | - | 7. Workflows, Auto-WhatsApp, 99acres Email Parser, Server Report Query, Commission Payout & Broker Portal | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
 | `TC-CPOS_CRM-008` | cpos-crm | P1 | - | 8. Negative: CSV import failure and unit double-hold conflict display server error cleanly | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-001` | critical-negatives | P0 | @critical @rbac @concurrency | payment webhook replay is idempotent and creates exactly one ledger entry | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-002` | critical-negatives | P0 | @critical @rbac @concurrency | healthcare patient records deny cross-patient IDOR even with spoofed X-Patient-Id | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-003` | critical-negatives | P0 | @critical @rbac @concurrency | emergency SOS rejects unauth/invalid payloads and never reports silent 200 on dispatch failure | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-004` | critical-negatives | P0 | @critical @rbac @concurrency | visitor QR pass cannot be reused and residents cannot self-approve gate check-in | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-005` | critical-negatives | P0 | @critical @rbac @concurrency | concurrent marketplace checkout never oversells inventory below zero | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-006` | critical-negatives | P0 | @critical @rbac @concurrency | concurrent sports scoring rejects stale version writes with 409 instead of overwriting | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
 | `TC-CROSS_BROWSER-001` | cross-browser | P2 | @smoke @responsive | ${portal.name} loads and renders primary heading with zero uncaught errors | `playwright/modules/cross-browser/cross-browser-smoke.spec.ts` |
 | `TC-CROSS_MODULE-001` | cross-module | P0 | @integration @critical @regression | Journey: Admin publishes statutory notice -> Resident views and acknowledges in separate context | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
 | `TC-CROSS_MODULE-002` | cross-module | P0 | @integration @critical @regression | Journey: Resident submits helpdesk ticket -> Admin sees ticket in Complaints queue | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |

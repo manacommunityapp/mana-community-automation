@@ -1,13 +1,14 @@
 {
-  "generatedAt": "2026-12-26T18:12:24.211Z",
-  "totalModules": 22,
-  "totalSpecFiles": 22,
-  "totalTestCases": 88,
+  "generatedAt": "2026-12-26T19:11:06.065Z",
+  "totalModules": 23,
+  "totalSpecFiles": 23,
+  "totalTestCases": 94,
   "summaryByModule": {
     "accessibility": 2,
     "community-admin": 4,
     "contracts": 4,
     "cpos-crm": 8,
+    "critical-negatives": 6,
     "cross-browser": 1,
     "cross-module": 8,
     "education": 6,
@@ -230,6 +231,96 @@
       "environment": "MOCKED_UI",
       "automationFile": "playwright/modules/cpos-crm/cpos-crm.spec.ts",
       "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-001",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "payment webhook replay is idempotent and creates exactly one ledger entry",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-002",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "healthcare patient records deny cross-patient IDOR even with spoofed X-Patient-Id",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-003",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "emergency SOS rejects unauth/invalid payloads and never reports silent 200 on dispatch failure",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-004",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "visitor QR pass cannot be reused and residents cannot self-approve gate check-in",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-005",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "concurrent marketplace checkout never oversells inventory below zero",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-006",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "concurrent sports scoring rejects stale version writes with 409 instead of overwriting",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
       "status": "AUTOMATED"
     },
     {

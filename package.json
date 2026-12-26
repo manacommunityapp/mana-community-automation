@@ -28,6 +28,7 @@
     "test:cross-browser": "node playwright/scripts/run-module.mjs cross-browser",
     "test:visual": "node playwright/scripts/run-module.mjs visual",
     "test:live-api-rbac": "node playwright/scripts/run-module.mjs live-api-rbac",
+    "test:critical-negatives": "node playwright/scripts/run-module.mjs critical-negatives",
     "test:traceability": "node playwright/scripts/generate-traceability.mjs",
     "qa:dashboard": "node playwright/scripts/generate-qa-dashboard.mjs",
     "qa:synthetic": "node playwright/scripts/synthetic-check.mjs",

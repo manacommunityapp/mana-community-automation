@@ -53,6 +53,7 @@ const moduleConfigMap = {
   "cross-browser": "playwright/modules/cross-browser/playwright.config.ts",
   visual: "playwright/modules/visual/playwright.config.ts",
   "live-api-rbac": "playwright/modules/live-api-rbac/playwright.config.ts",
+  "critical-negatives": "playwright/modules/critical-negatives/playwright.config.ts",
 };
 
 const configPath = moduleConfigMap[moduleArg];

@@ -9,6 +9,7 @@ const reportsDir = path.join(repoRoot, "playwright", "reports");
 
 const MODULE_PRIORITY = {
   "live-api-rbac": "P0",
+  "critical-negatives": "P0",
   "rbac-tenant": "P0",
   "cross-module": "P0",
   contracts: "P0",

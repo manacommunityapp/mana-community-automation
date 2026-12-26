@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T18:50:12.535Z",
+  "generatedAt": "2026-12-26T19:11:06.187Z",
   "org": "manacommunityapp",
   "mode": "offline",
   "ciSummary": {
@@ -10,12 +10,12 @@
     "unknown": 23
   },
   "traceability": {
-    "totalModules": 22,
-    "totalSpecFiles": 22,
-    "totalTestCases": 88,
+    "totalModules": 23,
+    "totalSpecFiles": 23,
+    "totalTestCases": 94,
     "byPriority": {
       "P3": 4,
-      "P0": 31,
+      "P0": 37,
       "P1": 37,
       "P2": 16
     },
@@ -24,6 +24,7 @@
       "community-admin": 4,
       "contracts": 4,
       "cpos-crm": 8,
+      "critical-negatives": 6,
       "cross-browser": 1,
       "cross-module": 8,
       "education": 6,
