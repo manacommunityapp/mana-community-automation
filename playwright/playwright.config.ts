@@ -21,6 +21,7 @@ export default defineConfig({
     { name: "cpos-crm", testMatch: "**/cpos-crm/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "community-admin", testMatch: "**/community-admin/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "resident-hub", testMatch: "**/resident-hub/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    { name: "open-platform", testMatch: "**/open-platform/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "vendor-commerce", testMatch: "**/vendor-commerce/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "operations-gate", testMatch: "**/operations-gate/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "super-admin", testMatch: "**/super-admin/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },

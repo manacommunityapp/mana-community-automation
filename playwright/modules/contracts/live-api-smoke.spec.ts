@@ -41,10 +41,30 @@ test.describe("Live Backend API Contract Smoke (Unmocked)", () => {
       "/api/accounting/tax-rules",
       "/api/parking/anpr/summary",
       "/api/cpn/feed",
+      "/api/v1/me/profile",
+      "/api/v1/me/memberships",
+      "/api/v1/me/activity",
+      "/api/v1/me/addresses",
+      "/api/v1/social/invitations",
     ];
     for (const ep of endpoints) {
       const res = await request.get(`${LIVE_API_URL}${ep}`);
       expect([401, 403], `Unexpected status ${res.status()} for ${ep}`).toContain(res.status());
     }
+  });
+
+  test("Public Open User Platform endpoints respond without authentication", async ({ request }) => {
+    const publicJson = [
+      "/api/public/v1/explore",
+      "/api/public/v1/explore/categories",
+      "/api/education/public/institutions",
+    ];
+    for (const ep of publicJson) {
+      const res = await request.get(`${LIVE_API_URL}${ep}`);
+      expect(res.status(), `Expected 200 for ${ep}`).toBe(200);
+    }
+    const sitemap = await request.get(`${LIVE_API_URL}/api/public/v1/explore/sitemap.xml`);
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain("<urlset");
   });
 });

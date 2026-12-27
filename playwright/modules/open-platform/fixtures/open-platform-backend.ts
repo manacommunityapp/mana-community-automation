@@ -1,0 +1,387 @@
+import type { Page } from "@playwright/test";
+import { attachPortalApiMock, type MockUserProfile } from "../../../shared/auth-helper.ts";
+
+export const STANDALONE_USER: MockUserProfile = {
+  userId: 9001,
+  email: "openuser@mana.test",
+  fullName: "Priya Reddy",
+  role: "MEMBER",
+  roles: ["MEMBER"],
+  communityId: null,
+  communityName: null,
+  permissions: [],
+  enabledModules: [],
+};
+
+export const LINKED_RESIDENT_USER: MockUserProfile = {
+  userId: 1001,
+  email: "resident@mana.test",
+  fullName: "Aarav Sharma",
+  role: "MEMBER",
+  roles: ["MEMBER"],
+  communityId: 1,
+  communityName: "Oakridge Residency",
+  permissions: [
+    "View Events",
+    "Register Event",
+    "View Resource Booking",
+    "View Marketplace",
+    "View Tickets",
+    "Create Ticket",
+  ],
+  enabledModules: ["EVENTS", "BOOKINGS", "MARKETPLACE", "HELPDESK", "NOTICES", "FRESH", "SOCIAL_CIRCLES"],
+};
+
+export interface OpenPlatformMockState {
+  nextId: number;
+  publicListings: Array<{
+    id: string;
+    communityId: number | null;
+    module: string;
+    title: string;
+    subtitle: string;
+    description: string;
+    tags: string[];
+  }>;
+  invitations: Array<{
+    id: number;
+    circleId: number;
+    circleName: string;
+    status: string;
+    expiresAt: string;
+  }>;
+  circles: Array<{
+    circleId: number;
+    communityId: number;
+    name: string;
+    role: string;
+    isExternal: boolean;
+    status: string;
+  }>;
+  freshOrders: Array<Record<string, unknown>>;
+  addresses: Array<{
+    id: number;
+    label: string;
+    addressType: string;
+    addressLine1: string;
+    area?: string;
+    city: string;
+    state: string;
+    pincode: string;
+    isDefault: boolean;
+  }>;
+  schools: Array<{
+    id: number;
+    code: string;
+    name: string;
+    institutionType: string;
+    board: string;
+    address: string;
+    micrositePath: string;
+    applyPath: string;
+  }>;
+  designers: Array<{
+    providerId: number;
+    businessName: string;
+    specialization: string;
+    area: string;
+    city: string;
+  }>;
+}
+
+export function createInitialOpenPlatformState(): OpenPlatformMockState {
+  return {
+    nextId: 500,
+    publicListings: [
+      {
+        id: "101",
+        communityId: 1,
+        module: "SPORTS",
+        title: "Saturday Badminton Open Play",
+        subtitle: "Miyapur, Hyderabad",
+        description: "Open to external intermediate players. 2 slots left.",
+        tags: ["badminton", "miyapur", "hyderabad"],
+      },
+      {
+        id: "202",
+        communityId: 2,
+        module: "FRESH_PRODUCT",
+        title: "Organic Alphonso Mangoes",
+        subtitle: "Nizampet, Hyderabad",
+        description: "Farm direct harvest box deliverable in serviceable zones.",
+        tags: ["fresh", "mangoes", "hyderabad"],
+      },
+    ],
+    invitations: [
+      {
+        id: 77,
+        circleId: 301,
+        circleName: "Miyapur Ladies Kitty Circle",
+        status: "PENDING",
+        expiresAt: "2026-12-31T23:59:59Z",
+      },
+    ],
+    circles: [
+      {
+        circleId: 210,
+        communityId: 2,
+        name: "Nizampet Weekend Runners",
+        role: "MEMBER",
+        isExternal: true,
+        status: "ACTIVE",
+      },
+    ],
+    freshOrders: [
+      { orderId: 801, orderNumber: "FRSH-OPEN-801", status: "DELIVERED" },
+    ],
+    addresses: [],
+    schools: [
+      {
+        id: 11,
+        code: "OAK-HYD",
+        name: "Oakwood International School",
+        institutionType: "SCHOOL",
+        board: "CBSE",
+        address: "Miyapur, Hyderabad",
+        micrositePath: "/education/school/OAK-HYD",
+        applyPath: "/education/apply/OAK-HYD",
+      },
+      {
+        id: 12,
+        code: "BLR-HIGH",
+        name: "Garden Valley High",
+        institutionType: "SCHOOL",
+        board: "ICSE",
+        address: "Whitefield, Bengaluru",
+        micrositePath: "/education/school/BLR-HIGH",
+        applyPath: "/education/apply/BLR-HIGH",
+      },
+    ],
+    designers: [
+      {
+        providerId: 31,
+        businessName: "Studio Vastu Interiors",
+        specialization: "Turnkey Homes",
+        area: "Miyapur",
+        city: "Hyderabad",
+      },
+      {
+        providerId: 32,
+        businessName: "Deccan Craft Living",
+        specialization: "Modular Kitchens",
+        area: "Gachibowli",
+        city: "Hyderabad",
+      },
+    ],
+  };
+}
+
+export async function attachPublicExploreMock(
+  page: Page,
+  state: OpenPlatformMockState,
+): Promise<void> {
+  await page.route("**/api/**", async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const path = url.pathname.replace(/^\/api/, "");
+
+    if (path === "/users/me" || path === "/v1/auth/me") {
+      return route.fulfill({ status: 401, json: { message: "Unauthorized" } });
+    }
+    if (path === "/public/v1/explore") {
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const city = (url.searchParams.get("city") || "").trim().toLowerCase();
+      const area = (url.searchParams.get("area") || "").trim().toLowerCase();
+      const type = (url.searchParams.get("type") || "").trim().toUpperCase();
+      const results = state.publicListings.filter((item) => {
+        if (type && item.module !== type) return false;
+        const haystack = `${item.title} ${item.subtitle} ${item.description} ${item.tags.join(" ")}`.toLowerCase();
+        if (q && !haystack.includes(q)) return false;
+        if (city && !haystack.includes(city)) return false;
+        if (area && !haystack.includes(area)) return false;
+        return true;
+      });
+      return route.fulfill({ status: 200, json: { results, total: results.length } });
+    }
+    const detailMatch = path.match(/^\/public\/v1\/explore\/listings\/(\d+)$/);
+    if (detailMatch) {
+      const found = state.publicListings.find((i) => i.id === detailMatch[1]);
+      if (!found) return route.fulfill({ status: 404, json: { message: "Not found" } });
+      return route.fulfill({ status: 200, json: found });
+    }
+    return route.fulfill({ status: 401, json: { message: "Unauthorized" } });
+  });
+}
+
+export async function attachOpenPlatformBackend(
+  page: Page,
+  user: MockUserProfile,
+  state: OpenPlatformMockState,
+): Promise<void> {
+  await attachPortalApiMock(page, user, ({ route, path, url, method, body }) => {
+    // Public Explore
+    if (path === "/public/v1/explore" && method === "GET") {
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const city = (url.searchParams.get("city") || "").trim().toLowerCase();
+      const area = (url.searchParams.get("area") || "").trim().toLowerCase();
+      const type = (url.searchParams.get("type") || "").trim().toUpperCase();
+      const results = state.publicListings.filter((item) => {
+        if (type && item.module !== type) return false;
+        const haystack = `${item.title} ${item.subtitle} ${item.description} ${item.tags.join(" ")}`.toLowerCase();
+        if (q && !haystack.includes(q)) return false;
+        if (city && !haystack.includes(city)) return false;
+        if (area && !haystack.includes(area)) return false;
+        return true;
+      });
+      return route.fulfill({ status: 200, json: { results, total: results.length } });
+    }
+
+    // Social Hub Invitations
+    if (path === "/v1/social/invitations" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.invitations.filter((i) => i.status === "PENDING") });
+    }
+    if (path === "/v1/social/invitations/accept" && method === "POST") {
+      const token = String(body.inviteToken || "").trim();
+      if (token !== "VALID-KITTY-TOKEN") {
+        return route.fulfill({ status: 400, json: { message: "Invalid invitation token" } });
+      }
+      const inv = state.invitations.find((i) => i.status === "PENDING");
+      if (inv) {
+        inv.status = "ACCEPTED";
+        state.circles.push({
+          circleId: inv.circleId,
+          communityId: 2,
+          name: inv.circleName,
+          role: "MEMBER",
+          isExternal: true,
+          status: "ACTIVE",
+        });
+      }
+      return route.fulfill({ status: 200, json: inv ?? { status: "ACCEPTED" } });
+    }
+
+    // My Mana personal endpoints
+    if (path === "/v1/me/profile" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          userId: user.userId,
+          fullName: user.fullName,
+          email: user.email,
+          role: user.role,
+          hasResidentialCommunity: Boolean(user.communityId),
+          communityId: user.communityId ?? null,
+          communityName: user.communityName ?? null,
+        },
+      });
+    }
+    if (path === "/v1/me/memberships" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          hasResidentialCommunity: Boolean(user.communityId),
+          residentialCommunities: user.communityId
+            ? [{ id: user.communityId, name: user.communityName || "Community", role: user.role, status: "ACTIVE" }]
+            : [],
+          socialCircles: state.circles,
+        },
+      });
+    }
+    if (path === "/v1/me/activity" && method === "GET") {
+      const pending = state.invitations.filter((i) => i.status === "PENDING");
+      return route.fulfill({
+        status: 200,
+        json: {
+          counts: {
+            pendingInvitations: pending.length,
+            activeCircles: state.circles.length,
+            freshOrders: state.freshOrders.length,
+          },
+          pendingInvitations: pending,
+          freshOrders: state.freshOrders,
+        },
+      });
+    }
+
+    // Personal saved addresses
+    if (path === "/v1/me/addresses" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.addresses });
+    }
+    if (path === "/v1/me/addresses" && method === "POST") {
+      if (body.isDefault) {
+        state.addresses.forEach((a) => { a.isDefault = false; });
+      }
+      const created = {
+        id: ++state.nextId,
+        label: String(body.label || "HOME").toUpperCase(),
+        addressType: String(body.addressType || "INDEPENDENT_HOUSE"),
+        addressLine1: String(body.addressLine1 || ""),
+        area: body.area ? String(body.area) : undefined,
+        city: String(body.city || ""),
+        state: String(body.state || ""),
+        pincode: String(body.pincode || ""),
+        isDefault: Boolean(body.isDefault),
+      };
+      state.addresses.unshift(created);
+      return route.fulfill({ status: 201, json: created });
+    }
+    const defMatch = path.match(/^\/v1\/me\/addresses\/(\d+)\/default$/);
+    if (defMatch && method === "PUT") {
+      const id = Number(defMatch[1]);
+      state.addresses.forEach((a) => { a.isDefault = a.id === id; });
+      const found = state.addresses.find((a) => a.id === id);
+      return route.fulfill({ status: found ? 200 : 404, json: found ?? { message: "Not found" } });
+    }
+    const delMatch = path.match(/^\/v1\/me\/addresses\/(\d+)$/);
+    if (delMatch && method === "DELETE") {
+      const id = Number(delMatch[1]);
+      state.addresses = state.addresses.filter((a) => a.id !== id);
+      return route.fulfill({ status: 204, body: "" });
+    }
+
+    // Money & Services
+    if (path === "/v1/personal-finance/dashboard" && method === "GET") {
+      return route.fulfill({ status: 200, json: { netWorth: 485000 } });
+    }
+    if (path === "/v1/gold/price" && method === "GET") {
+      return route.fulfill({ status: 200, json: { pricePerGram: 7850 } });
+    }
+    if (path === "/v1/recharge/operators" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ code: "JIO" }, { code: "AIRTEL" }, { code: "VI" }] });
+    }
+    if (path === "/v1/fd/products" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1, bank: "HDFC" }, { id: 2, bank: "ICICI" }] });
+    }
+    if (path === "/education/public/institutions" && method === "GET") {
+      const city = (url.searchParams.get("city") || "").trim().toLowerCase();
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const rows = state.schools.filter((s) => {
+        if (city && !s.address.toLowerCase().includes(city)) return false;
+        if (q && !`${s.name} ${s.board} ${s.code} ${s.address}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      return route.fulfill({ status: 200, json: rows });
+    }
+    if (path === "/service-platform/interiors/designers" && method === "GET") {
+      const q = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const rows = state.designers.filter((d) =>
+        !q || `${d.businessName} ${d.specialization} ${d.area} ${d.city}`.toLowerCase().includes(q),
+      );
+      return route.fulfill({ status: 200, json: rows });
+    }
+
+    // Resident account workspace list
+    if (path === "/auth/communities" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          communities: user.communityId
+            ? [{ communityId: user.communityId, communityName: user.communityName, roles: user.roles }]
+            : [],
+        },
+      });
+    }
+
+    return undefined;
+  });
+}

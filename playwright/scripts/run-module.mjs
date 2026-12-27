@@ -35,6 +35,7 @@ const moduleConfigMap = {
   "cpos-crm": "playwright/modules/cpos-crm/playwright.config.ts",
   "community-admin": "playwright/modules/community-admin/playwright.config.ts",
   "resident-hub": "playwright/modules/resident-hub/playwright.config.ts",
+  "open-platform": "playwright/modules/open-platform/playwright.config.ts",
   "vendor-commerce": "playwright/modules/vendor-commerce/playwright.config.ts",
   "operations-gate": "playwright/modules/operations-gate/playwright.config.ts",
   "super-admin": "playwright/modules/super-admin/playwright.config.ts",

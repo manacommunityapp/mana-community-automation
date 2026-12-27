@@ -19,6 +19,7 @@ interface HarnessState {
   stockBySku: Map<string, number>;
   matchScore: { score: number; version: number };
   sosUpstreamDown: boolean;
+  addresses: Map<string, string>; // addressId -> ownerUserId
 }
 
 async function startHarness(): Promise<{
@@ -33,6 +34,7 @@ async function startHarness(): Promise<{
     stockBySku: new Map([["SKU-1", 1]]),
     matchScore: { score: 42, version: 3 },
     sosUpstreamDown: false,
+    addresses: new Map([["addr-1", "standalone-a"]]),
   };
 
   const readJson = (req: http.IncomingMessage) =>
@@ -135,6 +137,42 @@ async function startHarness(): Promise<{
         version: state.matchScore.version + 1,
       };
       return send(res, 200, { ...state.matchScore });
+    }
+
+    // 7. Open User Platform: public explore hides COMMUNITY-only items
+    const pubDetail = url.pathname.match(/^\/api\/public\/v1\/explore\/listings\/([^/]+)$/);
+    if (method === "GET" && pubDetail) {
+      if (pubDetail[1] === "pub-1") return send(res, 200, { id: "pub-1", visibility: "PUBLIC" });
+      return send(res, 404, { error: "Listing not found or not public" });
+    }
+
+    // 8. Open User Platform: standalone user blocked from society-only Open Play
+    if (method === "POST" && url.pathname === "/api/sports-ops/open-play/2/join") {
+      if (auth !== "Bearer resident-token") {
+        return send(res, 403, { error: "Society-only session: external players not permitted" });
+      }
+      return send(res, 200, { status: "JOINED", sessionId: 2 });
+    }
+
+    // 9. Open User Platform: personal address ownership isolation
+    const addrDel = url.pathname.match(/^\/api\/v1\/me\/addresses\/([^/]+)$/);
+    if (method === "DELETE" && addrDel) {
+      if (!auth.startsWith("Bearer ")) return send(res, 401, { error: "Unauthorized" });
+      const caller = auth === "Bearer standalone-a-token" ? "standalone-a" : "standalone-b";
+      const owner = state.addresses.get(addrDel[1]);
+      if (!owner || owner !== caller) return send(res, 404, { error: "Address not found" });
+      state.addresses.delete(addrDel[1]);
+      return send(res, 204, {});
+    }
+
+    // 10. Open User Platform: Kitty invitation identity binding
+    if (method === "POST" && url.pathname === "/api/v1/social/invitations/accept") {
+      if (!auth.startsWith("Bearer ")) return send(res, 401, { error: "Unauthorized" });
+      const body = await readJson(req);
+      if (body.inviteToken === "BOUND-TO-A" && auth !== "Bearer standalone-a-token") {
+        return send(res, 403, { error: "Invitation is bound to a different user" });
+      }
+      return send(res, 200, { status: "ACCEPTED" });
     }
 
     return send(res, 404, { error: "Not found" });
@@ -276,6 +314,57 @@ test.describe("Critical Negative Invariants @critical @rbac @concurrency @negati
       expect(statuses).toEqual([200, 409]);
       expect(h.state.matchScore.version).toBe(4);
       expect([46, 48]).toContain(h.state.matchScore.score);
+    } finally {
+      await h.close();
+    }
+  });
+
+  test("public explore hides COMMUNITY-only listings, society Open Play blocks outsiders, addresses & Kitty invites enforce ownership", async ({
+    request,
+  }) => {
+    const h = await startHarness();
+    try {
+      // Public explore detail returns 200 for PUBLIC, 404 for COMMUNITY-only
+      expect((await request.get(`${h.baseUrl}/api/public/v1/explore/listings/pub-1`)).status()).toBe(200);
+      expect((await request.get(`${h.baseUrl}/api/public/v1/explore/listings/comm-1`)).status()).toBe(404);
+
+      // Society-only Open Play denies standalone non-resident
+      expect(
+        (await request.post(`${h.baseUrl}/api/sports-ops/open-play/2/join`, {
+          headers: { Authorization: "Bearer standalone-a-token" },
+        })).status(),
+      ).toBe(403);
+      expect(
+        (await request.post(`${h.baseUrl}/api/sports-ops/open-play/2/join`, {
+          headers: { Authorization: "Bearer resident-token" },
+        })).status(),
+      ).toBe(200);
+
+      // Address deletion enforces owner isolation
+      expect(
+        (await request.delete(`${h.baseUrl}/api/v1/me/addresses/addr-1`, {
+          headers: { Authorization: "Bearer standalone-b-token" },
+        })).status(),
+      ).toBe(404);
+      expect(
+        (await request.delete(`${h.baseUrl}/api/v1/me/addresses/addr-1`, {
+          headers: { Authorization: "Bearer standalone-a-token" },
+        })).status(),
+      ).toBe(204);
+
+      // Kitty Party invitation rejects wrong user
+      expect(
+        (await request.post(`${h.baseUrl}/api/v1/social/invitations/accept`, {
+          headers: { Authorization: "Bearer standalone-b-token" },
+          data: { inviteToken: "BOUND-TO-A" },
+        })).status(),
+      ).toBe(403);
+      expect(
+        (await request.post(`${h.baseUrl}/api/v1/social/invitations/accept`, {
+          headers: { Authorization: "Bearer standalone-a-token" },
+          data: { inviteToken: "BOUND-TO-A" },
+        })).status(),
+      ).toBe(200);
     } finally {
       await h.close();
     }
