@@ -59,6 +59,25 @@ export interface OpenPlatformMockState {
     status: string;
   }>;
   freshOrders: Array<Record<string, unknown>>;
+  openPlaySessions: Array<{
+    sessionId: number;
+    sport: string;
+    skillLevel: string;
+    sessionDate: string;
+    startTime: string;
+    status: string;
+    confirmed: boolean;
+  }>;
+  joinRequests: Array<{
+    id: number;
+    communityId: number;
+    communityName: string;
+    flatNo: string;
+    block?: string;
+    note?: string;
+    status: string;
+    reason?: string;
+  }>;
   addresses: Array<{
     id: number;
     label: string;
@@ -134,6 +153,18 @@ export function createInitialOpenPlatformState(): OpenPlatformMockState {
     freshOrders: [
       { orderId: 801, orderNumber: "FRSH-OPEN-801", status: "DELIVERED" },
     ],
+    openPlaySessions: [
+      {
+        sessionId: 401,
+        sport: "Badminton",
+        skillLevel: "Intermediate",
+        sessionDate: "2026-12-30",
+        startTime: "07:00",
+        status: "OPEN",
+        confirmed: true,
+      },
+    ],
+    joinRequests: [],
     addresses: [],
     schools: [
       {
@@ -296,11 +327,46 @@ export async function attachOpenPlatformBackend(
             pendingInvitations: pending.length,
             activeCircles: state.circles.length,
             freshOrders: state.freshOrders.length,
+            openPlaySessions: state.openPlaySessions.length,
+            savedAddresses: state.addresses.length,
           },
           pendingInvitations: pending,
           freshOrders: state.freshOrders,
+          openPlaySessions: state.openPlaySessions,
         },
       });
+    }
+
+    // Join society by invite code
+    if (path === "/communities/join-requests/mine" && method === "GET") {
+      return route.fulfill({ status: 200, json: state.joinRequests });
+    }
+    if (path === "/communities/join" && method === "POST") {
+      const code = String(body.inviteCode || "").trim().toUpperCase();
+      if (code !== "OAK-2026") {
+        return route.fulfill({
+          status: 400,
+          json: { message: "No society has that invite code. Check it with your society office." },
+        });
+      }
+      const created = {
+        id: ++state.nextId,
+        communityId: 1,
+        communityName: "Oakridge Residency",
+        flatNo: String(body.flatNo || ""),
+        block: body.block ? String(body.block) : undefined,
+        note: body.note ? String(body.note) : undefined,
+        status: "PENDING",
+      };
+      state.joinRequests.unshift(created);
+      return route.fulfill({ status: 201, json: created });
+    }
+    const withdrawMatch = path.match(/^\/communities\/join-requests\/(\d+)\/withdraw$/);
+    if (withdrawMatch && method === "POST") {
+      const id = Number(withdrawMatch[1]);
+      const found = state.joinRequests.find((jr) => jr.id === id);
+      if (found) found.status = "WITHDRAWN";
+      return route.fulfill({ status: 204, body: "" });
     }
 
     // Personal saved addresses

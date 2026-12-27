@@ -82,11 +82,29 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await page.getByRole("button", { name: "Accept invitation" }).click();
     await expect(page.getByText(/Invitation accepted!/)).toBeVisible();
 
-    // Tab 3: My Activity & Memberships reflects newly accepted Kitty circle
+    // Tab 3: My Activity & Memberships reflects newly accepted Kitty circle, Open Play & Join Society flow
     await page.getByRole("button", { name: "My Activity & Memberships" }).click();
     await expect(page.getByText("Nizampet Weekend Runners")).toBeVisible();
     await expect(page.getByText("Miyapur Ladies Kitty Circle")).toBeVisible();
     await expect(page.getByText("Order #FRSH-OPEN-801")).toBeVisible();
+    await expect(page.getByText("Badminton")).toBeVisible();
+
+    // Negative invalid society invite code -> positive valid invite code -> withdraw
+    await page.getByPlaceholder("Society invite code").fill("INVALID-CODE");
+    await page.getByPlaceholder("Flat / Unit No.").fill("402");
+    await page.getByRole("button", { name: "Request to join" }).click();
+    await expect(page.getByText(/No society has that invite code/)).toBeVisible();
+
+    await page.getByPlaceholder("Society invite code").fill("OAK-2026");
+    await page.getByPlaceholder("Flat / Unit No.").fill("402");
+    await page.getByPlaceholder("Block (optional)").fill("B");
+    await page.getByRole("button", { name: "Request to join" }).click();
+    await expect(page.getByText(/Join request submitted for society admin approval/)).toBeVisible();
+    await expect(page.getByText("Oakridge Residency")).toBeVisible();
+    await expect(page.getByText("Unit: B-402")).toBeVisible();
+    await page.getByRole("button", { name: "Withdraw" }).click();
+    await expect(page.getByText("Join request withdrawn.")).toBeVisible();
+    await expect(page.getByText("WITHDRAWN", { exact: true })).toBeVisible();
 
     // Tab 4: Saved Addresses (independent house + second address -> set default -> remove)
     await page.getByRole("button", { name: "Saved Addresses" }).click();
