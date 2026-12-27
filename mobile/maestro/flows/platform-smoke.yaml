@@ -1,0 +1,19 @@
+appId: com.manacommunity.platform
+name: Mana Control On-Call Smoke E2E
+tags:
+  - mobile
+  - platform
+  - smoke
+  - super-admin
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    text: "Mana Control|Sign in|Login"
+    optional: true
+- tapOn:
+    text: "Platform Health|Incidents & Alerts|Tenant Status"
+    optional: true
+- assertVisible:
+    text: "Platform Health|Incidents|Approvals|Jobs|Tenant"
+    optional: true

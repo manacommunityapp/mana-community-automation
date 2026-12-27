@@ -17,6 +17,7 @@ export type MobileAppId =
   | "healthpro"
   | "manage"
   | "partner"
+  | "platform"
   | "sports"
   | "workforce";
 
@@ -67,7 +68,7 @@ export async function startMobileWebServer(appId: MobileAppId): Promise<{
         "--no-minify",
         "--no-bytecode",
         "--output-dir",
-        distDir,
+        process.platform === "win32" ? `"${distDir}"` : distDir,
       ],
       {
         cwd: appDir,

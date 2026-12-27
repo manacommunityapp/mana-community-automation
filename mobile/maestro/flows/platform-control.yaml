@@ -1,0 +1,31 @@
+appId: com.manacommunity.platform
+name: Mana Control Incidents, Approvals & Jobs E2E
+tags:
+  - mobile
+  - platform
+  - modules
+  - super-admin
+---
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Control|Platform Health|Sign in"
+    optional: true
+- tapOn:
+    text: "Incidents & Alerts|Incidents"
+    optional: true
+- assertVisible:
+    text: "Incidents|Acknowledge|Resolve"
+    optional: true
+- tapOn:
+    text: "Change Approvals|Approvals"
+    optional: true
+- assertVisible:
+    text: "Approvals|Approve|Reject"
+    optional: true
+- tapOn:
+    text: "Jobs & Webhooks|Tenant Status"
+    optional: true
+- assertVisible:
+    text: "Jobs|Webhooks|Tenant"
+    optional: true

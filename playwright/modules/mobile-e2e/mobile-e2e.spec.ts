@@ -37,8 +37,8 @@ async function withMobileApp(
   };
 }
 
-test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
-  test("verifies Maestro E2E flows cover all 9 Expo apps with exact bundle identifiers", () => {
+test.describe("Mobile Automation Integrity & Expo-Web E2E (All 10 Apps)", () => {
+  test("verifies Maestro E2E flows cover all 10 Expo apps with exact bundle identifiers", () => {
     const appsJsonPath = path.join(mobileRoot, "packages", "shared", "platform", "apps.json");
     expect(fs.existsSync(appsJsonPath), `Missing ${appsJsonPath}`).toBe(true);
     const apps = JSON.parse(fs.readFileSync(appsJsonPath, "utf8")) as Record<
@@ -47,7 +47,7 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
     >;
 
     const appKeys = Object.keys(apps);
-    expect(appKeys.length).toBe(9);
+    expect(appKeys.length).toBe(10);
 
     for (const key of appKeys) {
       const flowPath = path.join(maestroFlowsDir, `${key}-smoke.yaml`);
@@ -67,6 +67,7 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
       healthpro: "healthpro-clinical.yaml",
       manage: "manage-admin.yaml",
       workforce: "workforce-hr.yaml",
+      platform: "platform-control.yaml",
     };
     for (const [key, filename] of Object.entries(moduleFlows)) {
       const modFlowPath = path.join(maestroFlowsDir, filename);
@@ -573,6 +574,68 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 9 Apps)", () => {
       await expect(page.getByText("HR dashboard")).toBeVisible();
       await expect(page.getByText("Forecasting")).toBeVisible();
       await expect(page.getByText("Approvals")).toBeVisible();
+      expect(ctx.pageErrors).toEqual([]);
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+
+  test("10. Mana Control (platform): SUPER_ADMIN-only hub + non-super-admin denial", async ({ page }) => {
+    const memberUser: MobileMockUser = {
+      id: 1041,
+      email: "member.platform@portal.test",
+      fullName: "Regular Member",
+      role: "MEMBER",
+      roles: ["MEMBER"],
+      communityId: 1,
+    };
+    const communityAdminUser: MobileMockUser = {
+      id: 1042,
+      email: "cadmin.platform@portal.test",
+      fullName: "Society Admin",
+      role: "COMMUNITY_ADMIN",
+      roles: ["COMMUNITY_ADMIN"],
+      communityId: 1,
+    };
+    const superAdminUser: MobileMockUser = {
+      id: 1040,
+      email: "super@portal.test",
+      fullName: "Platform On-Call",
+      role: "SUPER_ADMIN",
+      roles: ["SUPER_ADMIN"],
+      communityId: null,
+      communityName: null,
+    };
+
+    const ctx = await withMobileApp("platform", page, superAdminUser, {
+      usersByEmail: {
+        "member.platform@portal.test": memberUser,
+        "cadmin.platform@portal.test": communityAdminUser,
+        "super@portal.test": superAdminUser,
+      },
+    });
+
+    try {
+      await page.goto(ctx.url);
+      await expect(page.getByText("Mana Control").first()).toBeVisible();
+
+      // Negative 1: MEMBER blocked
+      await submitMobileLogin(page, "member.platform@portal.test", "DemoPass123!");
+      await expect(page.getByText("This account can't use Mana Control")).toBeVisible();
+      await page.getByText("Sign out", { exact: true }).click();
+
+      // Negative 2: COMMUNITY_ADMIN blocked (strictly SUPER_ADMIN only)
+      await submitMobileLogin(page, "cadmin.platform@portal.test", "DemoPass123!");
+      await expect(page.getByText("This account can't use Mana Control")).toBeVisible();
+      await page.getByText("Sign out", { exact: true }).click();
+
+      // Positive: SUPER_ADMIN sees all 5 on-call control hub tiles
+      await submitMobileLogin(page, "super@portal.test", "DemoPass123!");
+      await expect(page.getByText("Platform Health")).toBeVisible();
+      await expect(page.getByText("Incidents & Alerts")).toBeVisible();
+      await expect(page.getByText("Change Approvals")).toBeVisible();
+      await expect(page.getByText("Jobs & Webhooks")).toBeVisible();
+      await expect(page.getByText("Tenant Status")).toBeVisible();
       expect(ctx.pageErrors).toEqual([]);
     } finally {
       await ctx.cleanup();

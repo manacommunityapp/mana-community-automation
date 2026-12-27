@@ -40,6 +40,7 @@ export default defineConfig({
     { name: "cross-browser", testMatch: "**/cross-browser/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "visual", testMatch: "**/visual/**/*.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "live-api-rbac", testMatch: "**/live-api-rbac/**/*.spec.ts" },
+    { name: "critical-negatives", testMatch: "**/critical-negatives/**/*.spec.ts" },
   ],
   webServer: [
     viteWebServer("community-admin"),
