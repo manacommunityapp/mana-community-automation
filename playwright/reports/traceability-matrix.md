@@ -1,8 +1,8 @@
 # Mana Community Automation — Test Traceability Matrix
 
-- **Modules:** 23
-- **Spec files:** 23
-- **Total test definitions (including template/parameterized loops):** 94
+- **Modules:** 24
+- **Spec files:** 25
+- **Total test definitions (including template/parameterized loops):** 105
 
 ## Module Summary
 
@@ -10,20 +10,21 @@
 | --- | --- | --- | ---: |
 | accessibility | P3 | MOCKED_UI | 2 |
 | community-admin | P0 | MOCKED_UI | 4 |
-| contracts | P0 | LIVE_API | 4 |
+| contracts | P0 | LIVE_API | 5 |
 | cpos-crm | P1 | MOCKED_UI | 8 |
-| critical-negatives | P0 | MOCKED_UI | 6 |
+| critical-negatives | P0 | MOCKED_UI | 7 |
 | cross-browser | P2 | MOCKED_UI | 1 |
 | cross-module | P0 | MULTI_CONTEXT_STATEFUL_MOCK | 8 |
 | education | P1 | MOCKED_UI | 6 |
 | healthcare | P1 | MOCKED_UI | 3 |
 | live-api-rbac | P0 | LIVE_API_AUTHENTICATED | 4 |
-| mobile-e2e | P2 | MOCKED_UI | 11 |
+| mobile-e2e | P2 | MOCKED_UI | 12 |
 | n8n-workflows | P2 | CONTRACT_VALIDATION | 3 |
+| open-platform | P2 | MOCKED_UI | 3 |
 | operations-gate | P0 | MOCKED_UI | 3 |
 | performance | P2 | MOCKED_UI | 1 |
 | procurement | P1 | MOCKED_UI | 5 |
-| rbac-tenant | P0 | MOCKED_UI + LIVE_API | 5 |
+| rbac-tenant | P0 | MOCKED_UI + LIVE_API | 10 |
 | resident-hub | P0 | MOCKED_UI | 3 |
 | service-provider | P1 | MOCKED_UI | 3 |
 | sports | P1 | MOCKED_UI | 3 |
@@ -46,6 +47,7 @@
 | `TC-CONTRACTS-002` | contracts | P0 | - | GET /api/auth/public-key returns RSA-OAEP-256 publicKey contract | `playwright/modules/contracts/live-api-smoke.spec.ts` |
 | `TC-CONTRACTS-003` | contracts | P0 | - | Protected procurement endpoint enforces 401 when unauthenticated | `playwright/modules/contracts/live-api-smoke.spec.ts` |
 | `TC-CONTRACTS-004` | contracts | P0 | - | Protected ported ecosystem endpoints enforce authentication (no 404/5xx) | `playwright/modules/contracts/live-api-smoke.spec.ts` |
+| `TC-CONTRACTS-005` | contracts | P0 | - | Public Open User Platform endpoints respond without authentication | `playwright/modules/contracts/live-api-smoke.spec.ts` |
 | `TC-CPOS_CRM-001` | cpos-crm | P1 | - | 1. Pipeline Kanban: duplicate check, create lead, enforce approval gate & mark lost | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
 | `TC-CPOS_CRM-002` | cpos-crm | P1 | - | 2. Leads Directory: tags management, CSV bulk import with dedup, agent assign & CSV export | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
 | `TC-CPOS_CRM-003` | cpos-crm | P1 | - | 3. Lead 360° Detail & Approvals Queue: tags, call log, SMS, email, follow-up, docs & approval | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
@@ -60,6 +62,7 @@
 | `TC-CRITICAL_NEGATIVES-004` | critical-negatives | P0 | @critical @rbac @concurrency | visitor QR pass cannot be reused and residents cannot self-approve gate check-in | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
 | `TC-CRITICAL_NEGATIVES-005` | critical-negatives | P0 | @critical @rbac @concurrency | concurrent marketplace checkout never oversells inventory below zero | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
 | `TC-CRITICAL_NEGATIVES-006` | critical-negatives | P0 | @critical @rbac @concurrency | concurrent sports scoring rejects stale version writes with 409 instead of overwriting | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
+| `TC-CRITICAL_NEGATIVES-007` | critical-negatives | P0 | @critical @rbac @concurrency | public explore hides COMMUNITY-only listings, society Open Play blocks outsiders, addresses & Kitty invites enforce ownership | `playwright/modules/critical-negatives/critical-negatives.spec.ts` |
 | `TC-CROSS_BROWSER-001` | cross-browser | P2 | @smoke @responsive | ${portal.name} loads and renders primary heading with zero uncaught errors | `playwright/modules/cross-browser/cross-browser-smoke.spec.ts` |
 | `TC-CROSS_MODULE-001` | cross-module | P0 | @integration @critical @regression | Journey: Admin publishes statutory notice -> Resident views and acknowledges in separate context | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
 | `TC-CROSS_MODULE-002` | cross-module | P0 | @integration @critical @regression | Journey: Resident submits helpdesk ticket -> Admin sees ticket in Complaints queue | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
@@ -82,7 +85,7 @@
 | `TC-LIVE_API_RBAC-002` | live-api-rbac | P0 | @api @rbac @tenant @live @critical | Community A user cannot access Community B scoped endpoints by spoofing X-Community-Id or path ID | `playwright/modules/live-api-rbac/live-api-rbac.spec.ts` |
 | `TC-LIVE_API_RBAC-003` | live-api-rbac | P0 | @api @rbac @tenant @live @critical | Community A and Community B residents see disjoint private community feeds | `playwright/modules/live-api-rbac/live-api-rbac.spec.ts` |
 | `TC-LIVE_API_RBAC-004` | live-api-rbac | P0 | @api @rbac @tenant @live @critical | Resident token is denied admin-only API operations (403) | `playwright/modules/live-api-rbac/live-api-rbac.spec.ts` |
-| `TC-MOBILE_E2E-001` | mobile-e2e | P2 | - | verifies Maestro E2E flows cover all 9 Expo apps with exact bundle identifiers | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-001` | mobile-e2e | P2 | - | verifies Maestro E2E flows cover all 10 Expo apps with exact bundle identifiers | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-002` | mobile-e2e | P2 | - | verifies mobile shared n8nWorkflowService exposes domain workflows & Trust Check | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-003` | mobile-e2e | P2 | - | 1. Mana Community: onboarding + account validation + sign-in to Resident Feed & negative 401/429 | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-004` | mobile-e2e | P2 | - | 2. Mana Gate: Guard login -> dashboard + SOS/visitors, plus 401/WrongApp negative checks | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
@@ -93,9 +96,13 @@
 | `TC-MOBILE_E2E-009` | mobile-e2e | P2 | - | 7. Mana Health Pro: Doctor hub + negative MEMBER role restriction | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-010` | mobile-e2e | P2 | - | 8. Mana Manage: Community Admin Dashboard + Hub (Property & CRM, Governance, Procurement) + MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-011` | mobile-e2e | P2 | - | 9. Mana Workforce: HR Admin tiles vs STAFF role gating & MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-012` | mobile-e2e | P2 | - | 10. Mana Control (platform): SUPER_ADMIN-only hub + non-super-admin denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-N8N_WORKFLOWS-001` | n8n-workflows | P2 | - | validates all n8n workflow definitions, domain coverage, schemas, and zero hardcoded secrets | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-002` | n8n-workflows | P2 | - | verifies automationService client SDK offline fallback contracts | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-003` | n8n-workflows | P2 | - | negative: HTTP 500 webhook errors and invalid GSTIN fall back safely without throwing | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
+| `TC-OPEN_PLATFORM-001` | open-platform | P2 | - | unauthenticated guest browses /explore, listing SEO/JSON-LD, 404 private guard, and /robots.txt | `playwright/modules/open-platform/open-platform.spec.ts` |
+| `TC-OPEN_PLATFORM-002` | open-platform | P2 | - | standalone non-resident uses My Mana end-to-end (Explore, Invitations, Activity, Addresses, Money & Services) | `playwright/modules/open-platform/open-platform.spec.ts` |
+| `TC-OPEN_PLATFORM-003` | open-platform | P2 | - | linked resident accesses embedded My Mana hub (Explore, Invitations, Addresses, Money & Services) alongside society workspace | `playwright/modules/open-platform/open-platform.spec.ts` |
 | `TC-OPERATIONS_GATE-001` | operations-gate | P0 | - | records walk-in visitor, checks out guest, registers parcel and verifies pickup OTP | `playwright/modules/operations-gate/operations-gate.spec.ts` |
 | `TC-OPERATIONS_GATE-002` | operations-gate | P0 | - | negative: wrong parcel OTP, SOS 500 safety alert, degraded hardware status, and resident role denial | `playwright/modules/operations-gate/operations-gate.spec.ts` |
 | `TC-OPERATIONS_GATE-003` | operations-gate | P0 | - | operates Mana Fresh Dispatch, CCTV/Patrol/Bus RFID & Active SOS, and Intercom/Displays/Bus Crew | `playwright/modules/operations-gate/operations-gate.spec.ts` |
@@ -105,6 +112,11 @@
 | `TC-PROCUREMENT-003` | procurement | P1 | - | 3. Cross-Community BulkBuy: Admin launches pool -> Resident joins pool & searches verified suppliers | `playwright/modules/procurement/procurement-hub.spec.ts` |
 | `TC-PROCUREMENT-004` | procurement | P1 | - | 4. Calendar, Smart Reorder, Savings, Supplier Catalogue & Reliability Feedback + MSME Finance Connect | `playwright/modules/procurement/procurement-hub.spec.ts` |
 | `TC-PROCUREMENT-005` | procurement | P1 | - | 5. Negative: rejected RFQ creation & invalid reverse auction bid display server error cleanly | `playwright/modules/procurement/procurement-hub.spec.ts` |
+| `TC-RBAC_TENANT-001` | rbac-tenant | P0 | @rbac @critical | all 10 portals show Sign-in on 401 and resilient error screen on 500 | `playwright/modules/rbac-tenant/all-portals-roles.spec.ts` |
+| `TC-RBAC_TENANT-002` | rbac-tenant | P0 | @rbac @critical | blocked account statuses are denied on every portal even for SUPER_ADMIN | `playwright/modules/rbac-tenant/all-portals-roles.spec.ts` |
+| `TC-RBAC_TENANT-003` | rbac-tenant | P0 | @rbac @critical | module-gated portals deny authorized roles when required module is disabled | `playwright/modules/rbac-tenant/all-portals-roles.spec.ts` |
+| `TC-RBAC_TENANT-004` | rbac-tenant | P0 | @rbac @critical | standalone non-resident (communityId: null) boundary across portals | `playwright/modules/rbac-tenant/all-portals-roles.spec.ts` |
+| `TC-RBAC_TENANT-005` | rbac-tenant | P0 | @rbac @critical | ${entry.portal}: positive & negative role/permission matrix | `playwright/modules/rbac-tenant/all-portals-roles.spec.ts` |
 | `TC-RBAC_TENANT-001` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | rejects forged/malformed Bearer JWT across sensitive endpoints without leaking stack traces | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
 | `TC-RBAC_TENANT-002` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | rejects cross-tenant header spoofing without authentication | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |
 | `TC-RBAC_TENANT-003` | rbac-tenant | P0 | @api @rbac @tenant @live @critical | resident with limited permissions is denied access to privileged portals | `playwright/modules/rbac-tenant/rbac-tenant.spec.ts` |

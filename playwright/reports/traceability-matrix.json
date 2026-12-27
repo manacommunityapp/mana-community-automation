@@ -1,25 +1,26 @@
 {
-  "generatedAt": "2026-12-26T19:11:06.065Z",
-  "totalModules": 23,
-  "totalSpecFiles": 23,
-  "totalTestCases": 94,
+  "generatedAt": "2026-12-27T19:50:59.112Z",
+  "totalModules": 24,
+  "totalSpecFiles": 25,
+  "totalTestCases": 105,
   "summaryByModule": {
     "accessibility": 2,
     "community-admin": 4,
-    "contracts": 4,
+    "contracts": 5,
     "cpos-crm": 8,
-    "critical-negatives": 6,
+    "critical-negatives": 7,
     "cross-browser": 1,
     "cross-module": 8,
     "education": 6,
     "healthcare": 3,
     "live-api-rbac": 4,
-    "mobile-e2e": 11,
+    "mobile-e2e": 12,
     "n8n-workflows": 3,
+    "open-platform": 3,
     "operations-gate": 3,
     "performance": 1,
     "procurement": 5,
-    "rbac-tenant": 5,
+    "rbac-tenant": 10,
     "resident-hub": 3,
     "service-provider": 3,
     "sports": 3,
@@ -139,6 +140,17 @@
       "module": "contracts",
       "priority": "P0",
       "scenario": "Protected ported ecosystem endpoints enforce authentication (no 404/5xx)",
+      "tags": [],
+      "environment": "LIVE_API",
+      "automationFile": "playwright/modules/contracts/live-api-smoke.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CONTRACTS-005",
+      "module": "contracts",
+      "priority": "P0",
+      "scenario": "Public Open User Platform endpoints respond without authentication",
       "tags": [],
       "environment": "LIVE_API",
       "automationFile": "playwright/modules/contracts/live-api-smoke.spec.ts",
@@ -313,6 +325,21 @@
       "module": "critical-negatives",
       "priority": "P0",
       "scenario": "concurrent sports scoring rejects stale version writes with 409 instead of overwriting",
+      "tags": [
+        "@critical",
+        "@rbac",
+        "@concurrency"
+      ],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/critical-negatives/critical-negatives.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-CRITICAL_NEGATIVES-007",
+      "module": "critical-negatives",
+      "priority": "P0",
+      "scenario": "public explore hides COMMUNITY-only listings, society Open Play blocks outsiders, addresses & Kitty invites enforce ownership",
       "tags": [
         "@critical",
         "@rbac",
@@ -628,7 +655,7 @@
       "testCaseId": "TC-MOBILE_E2E-001",
       "module": "mobile-e2e",
       "priority": "P2",
-      "scenario": "verifies Maestro E2E flows cover all 9 Expo apps with exact bundle identifiers",
+      "scenario": "verifies Maestro E2E flows cover all 10 Expo apps with exact bundle identifiers",
       "tags": [],
       "environment": "MOCKED_UI",
       "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
@@ -746,6 +773,17 @@
       "status": "AUTOMATED"
     },
     {
+      "testCaseId": "TC-MOBILE_E2E-012",
+      "module": "mobile-e2e",
+      "priority": "P2",
+      "scenario": "10. Mana Control (platform): SUPER_ADMIN-only hub + non-super-admin denial",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/mobile-e2e/mobile-e2e.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
       "testCaseId": "TC-N8N_WORKFLOWS-001",
       "module": "n8n-workflows",
       "priority": "P2",
@@ -775,6 +813,39 @@
       "tags": [],
       "environment": "CONTRACT_VALIDATION",
       "automationFile": "playwright/modules/n8n-workflows/n8n-workflows.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-OPEN_PLATFORM-001",
+      "module": "open-platform",
+      "priority": "P2",
+      "scenario": "unauthenticated guest browses /explore, listing SEO/JSON-LD, 404 private guard, and /robots.txt",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/open-platform/open-platform.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-OPEN_PLATFORM-002",
+      "module": "open-platform",
+      "priority": "P2",
+      "scenario": "standalone non-resident uses My Mana end-to-end (Explore, Invitations, Activity, Addresses, Money & Services)",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/open-platform/open-platform.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-OPEN_PLATFORM-003",
+      "module": "open-platform",
+      "priority": "P2",
+      "scenario": "linked resident accesses embedded My Mana hub (Explore, Invitations, Addresses, Money & Services) alongside society workspace",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/open-platform/open-platform.spec.ts",
       "describeBlocks": 1,
       "status": "AUTOMATED"
     },
@@ -875,6 +946,76 @@
       "environment": "MOCKED_UI",
       "automationFile": "playwright/modules/procurement/procurement-hub.spec.ts",
       "describeBlocks": 0,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-001",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "all 10 portals show Sign-in on 401 and resilient error screen on 500",
+      "tags": [
+        "@rbac",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/all-portals-roles.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-002",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "blocked account statuses are denied on every portal even for SUPER_ADMIN",
+      "tags": [
+        "@rbac",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/all-portals-roles.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-003",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "module-gated portals deny authorized roles when required module is disabled",
+      "tags": [
+        "@rbac",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/all-portals-roles.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-004",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "standalone non-resident (communityId: null) boundary across portals",
+      "tags": [
+        "@rbac",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/all-portals-roles.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-RBAC_TENANT-005",
+      "module": "rbac-tenant",
+      "priority": "P0",
+      "scenario": "${entry.portal}: positive & negative role/permission matrix",
+      "tags": [
+        "@rbac",
+        "@critical"
+      ],
+      "environment": "MOCKED_UI + LIVE_API",
+      "automationFile": "playwright/modules/rbac-tenant/all-portals-roles.spec.ts",
+      "describeBlocks": 1,
       "status": "AUTOMATED"
     },
     {
