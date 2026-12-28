@@ -385,6 +385,41 @@ export async function attachOpenPlatformBackend(
       return route.fulfill({ status: 204, body: "" });
     }
 
+    // Personal Fresh serviceability & zone catalog (no communityId required)
+    if (path === "/v1/fresh/storefront/check-location" && method === "GET") {
+      const pin = (url.searchParams.get("postalCode") || "").trim();
+      if (pin === "500049") {
+        return route.fulfill({
+          status: 200,
+          json: {
+            isServiceable: true,
+            postalCode: pin,
+            cityName: "Hyderabad",
+            zoneName: "Miyapur Zone",
+            serviceZoneId: 42,
+            minOrderAmount: 199,
+            deliveryFee: 25,
+            estimatedDeliveryMinutes: 45,
+          },
+        });
+      }
+      return route.fulfill({
+        status: 200,
+        json: {
+          isServiceable: false,
+          postalCode: pin,
+          message: `Mana Fresh delivery is not yet available for PIN ${pin}.`,
+        },
+      });
+    }
+    if (path === "/v1/fresh/storefront/catalog" && method === "GET") {
+      const pin = (url.searchParams.get("postalCode") || "").trim();
+      return route.fulfill({
+        status: 200,
+        json: pin === "500049" ? [{ id: 501, name: "Farm Fresh Tomatoes", sellingPrice: 48, category: "VEGETABLES" }] : [],
+      });
+    }
+
     // Personal saved addresses
     if (path === "/v1/me/addresses" && method === "GET") {
       return route.fulfill({ status: 200, json: state.addresses });

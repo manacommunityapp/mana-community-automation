@@ -125,6 +125,12 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await expect(page.getByText(/Plot 42, Road 3, Miyapur, Hyderabad, Telangana, 500049/)).toBeVisible();
     await expect(page.getByText("INDEPENDENT HOUSE").first()).toBeVisible();
 
+    // Check Mana Fresh serviceability & zone catalog for independent house PIN 500049
+    await page.getByRole("button", { name: "Check Fresh" }).first().click();
+    await expect(page.getByText(/Mana Fresh delivers to PIN 500049/)).toBeVisible();
+    await expect(page.getByText(/Miyapur Zone/)).toBeVisible();
+    await expect(page.getByText("Farm Fresh Tomatoes")).toBeVisible();
+
     await page.getByRole("button", { name: "Remove" }).click();
     await expect(page.getByText("No saved addresses yet")).toBeVisible();
 
