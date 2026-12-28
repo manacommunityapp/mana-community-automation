@@ -123,6 +123,28 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
         json: [{ id: 1, name: "Clubhouse Banquet Hall", categoryName: "Clubhouse", status: "ACTIVE", capacity: 120 }],
       });
     }
+    if (path === "/cpos/units" && method === "GET") {
+      const content = state.cposProperties.map((p) => ({
+        id: String(p.id),
+        unitNumber: p.unitNumber ?? p.propertyCode ?? `U-${p.id}`,
+        tower: p.tower ?? "A",
+        configuration: p.configuration ?? "3BHK",
+        status: p.status ?? p.occupancyStatus ?? "AVAILABLE",
+      }));
+      return route.fulfill({ status: 200, json: { content, totalElements: content.length } });
+    }
+    if (path === "/v1/cpos/crm/units" && method === "POST") {
+      const p = { id: ++state.nextId, ...body, status: "AVAILABLE" };
+      state.cposProperties.unshift(p);
+      return route.fulfill({ status: 201, json: p });
+    }
+    if (path === "/cpos/towers/summary" && method === "GET") {
+      const total = state.cposProperties.length;
+      return route.fulfill({
+        status: 200,
+        json: { totalUnits: total, occupiedUnits: 1, towers: [{ vacantCount: Math.max(0, total - 1) }] },
+      });
+    }
     if (path === "/v1/cpos/properties/community/1" && method === "GET") {
       return route.fulfill({ status: 200, json: state.cposProperties });
     }
