@@ -50,6 +50,8 @@ const RESIDENT_DEFAULT_PERMISSIONS = [
   "Create Service Request",
   "View Service Requests",
   "View Work Orders",
+  "View Sports Main",
+  "View Sports Menu",
   "View Marketplace",
   "View User Dashboard",
 ];
@@ -289,7 +291,7 @@ const PORTAL_ROLE_MATRIX: PortalRoleMatrixEntry[] = [
     moduleGated: true,
     positiveRoles: ["SPORTS_ADMIN", "SPORTS_VENDOR", "SUPER_ADMIN"],
     positivePermissions: [
-      { role: "MEMBER", permissions: ["View Sports Main"], label: "View Sports Main permission" },
+      { role: "MEMBER", permissions: ["Create/Edit Sports Main"], label: "Create/Edit Sports Main permission" },
     ],
     negativeRoles: [
       { role: "MEMBER", permissions: RESIDENT_DEFAULT_PERMISSIONS },
