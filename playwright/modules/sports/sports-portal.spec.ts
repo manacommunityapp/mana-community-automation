@@ -64,6 +64,8 @@ test.describe("Sports Portal E2E", () => {
     await page.goto(PORTAL_URLS.sports);
     await page.getByRole("link", { name: "Auctions, Passes & Sponsors" }).first().click();
     await expect(page.getByRole("heading", { name: /Live Player Auction, Court Subscriptions, Referees & Sponsors/ })).toBeVisible();
+    await page.getByPlaceholder("Auction Config ID").fill("1");
+    await page.getByRole("button", { name: "Load Auction" }).click();
     await expect(page.getByText("Siddharth Menon")).toBeVisible();
 
     await page.getByRole("button", { name: "Bid +50" }).click();
