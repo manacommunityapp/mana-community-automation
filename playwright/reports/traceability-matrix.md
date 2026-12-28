@@ -2,7 +2,7 @@
 
 - **Modules:** 24
 - **Spec files:** 25
-- **Total test definitions (including template/parameterized loops):** 105
+- **Total test definitions (including template/parameterized loops):** 106
 
 ## Module Summary
 
@@ -15,7 +15,7 @@
 | critical-negatives | P0 | MOCKED_UI | 7 |
 | cross-browser | P2 | MOCKED_UI | 1 |
 | cross-module | P0 | MULTI_CONTEXT_STATEFUL_MOCK | 8 |
-| education | P1 | MOCKED_UI | 6 |
+| education | P1 | MOCKED_UI | 7 |
 | healthcare | P1 | MOCKED_UI | 3 |
 | live-api-rbac | P0 | LIVE_API_AUTHENTICATED | 4 |
 | mobile-e2e | P2 | MOCKED_UI | 12 |
@@ -78,6 +78,7 @@
 | `TC-EDUCATION-004` | education | P1 | - | Parent & Student portals inside Education Portal and Resident App + School Bus | `playwright/modules/education/education-portal.spec.ts` |
 | `TC-EDUCATION-005` | education | P1 | - | Super Admin: Education directory, Verification approval, Groups & Attach, Platform Modules & Subscriptions | `playwright/modules/education/education-portal.spec.ts` |
 | `TC-EDUCATION-006` | education | P1 | - | negative: duplicate institution 409 error and unauthorized resident denied | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-007` | education | P1 | - | scoping: Parent and Student roles only see their scoped Education Portal workspaces | `playwright/modules/education/education-portal.spec.ts` |
 | `TC-HEALTHCARE-001` | healthcare | P1 | - | reviews diagnostic SLA queue and marks report delivered | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
 | `TC-HEALTHCARE-002` | healthcare | P1 | - | negative: shows error alert on SLA update failure and denies non-admin resident | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
 | `TC-HEALTHCARE-003` | healthcare | P1 | - | operates Clinical Queue, Doctor Verification and Referrals | `playwright/modules/healthcare/healthcare-portal.spec.ts` |

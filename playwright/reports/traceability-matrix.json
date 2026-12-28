@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-27T19:50:59.112Z",
+  "generatedAt": "2026-12-28T20:35:58.517Z",
   "totalModules": 24,
   "totalSpecFiles": 25,
-  "totalTestCases": 105,
+  "totalTestCases": 106,
   "summaryByModule": {
     "accessibility": 2,
     "community-admin": 4,
@@ -11,7 +11,7 @@
     "critical-negatives": 7,
     "cross-browser": 1,
     "cross-module": 8,
-    "education": 6,
+    "education": 7,
     "healthcare": 3,
     "live-api-rbac": 4,
     "mobile-e2e": 12,
@@ -544,6 +544,17 @@
       "module": "education",
       "priority": "P1",
       "scenario": "negative: duplicate institution 409 error and unauthorized resident denied",
+      "tags": [],
+      "environment": "MOCKED_UI",
+      "automationFile": "playwright/modules/education/education-portal.spec.ts",
+      "describeBlocks": 1,
+      "status": "AUTOMATED"
+    },
+    {
+      "testCaseId": "TC-EDUCATION-007",
+      "module": "education",
+      "priority": "P1",
+      "scenario": "scoping: Parent and Student roles only see their scoped Education Portal workspaces",
       "tags": [],
       "environment": "MOCKED_UI",
       "automationFile": "playwright/modules/education/education-portal.spec.ts",
