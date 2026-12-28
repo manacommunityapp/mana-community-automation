@@ -506,6 +506,57 @@ export async function attachOpenPlatformBackend(
       }
       return route.fulfill({ status: 404, json: { valid: false, message: "Certificate token not found" } });
     }
+    if (path === "/education/parents/me/children" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: [
+          {
+            student_id: 12,
+            institution_id: 11,
+            institution_name: "Oakwood International School",
+            branch_name: "Miyapur Campus",
+            given_name: "Ananya",
+            family_name: "Reddy",
+            relationship: "MOTHER",
+            status: "ADMITTED",
+          },
+        ],
+      });
+    }
+    if (path === "/education/parents/me/inbox" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: [
+          {
+            id: 901,
+            student_id: 12,
+            institution_name: "Oakwood International School",
+            subject: "PTM scheduled for Friday",
+            body: "Please join between 9:30 AM and 11:00 AM.",
+          },
+        ],
+      });
+    }
+    if (path === "/education/parents/me/children/12/attendance" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: [{ id: 1, attendance_date: "2026-12-27", status: "PRESENT" }],
+      });
+    }
+    if (path === "/education/parents/me/children/12/academics" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: [
+          {
+            id: 1,
+            title: "Mathematics Term 1",
+            course_name: "Mathematics",
+            academic_year: "2026-27",
+            grade: "A+",
+          },
+        ],
+      });
+    }
     if (path === "/service-platform/interiors/designers" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().toLowerCase();
       const rows = state.designers.filter((d) =>

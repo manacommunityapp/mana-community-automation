@@ -143,7 +143,7 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
 
     await page.getByPlaceholder("City (e.g. Hyderabad)").fill("Hyderabad");
     await page.getByRole("button", { name: "Search schools" }).click();
-    await expect(page.getByText("Oakwood International School")).toBeVisible();
+    await expect(page.getByText("Oakwood International School").first()).toBeVisible();
     await expect(page.getByText("Garden Valley High")).toHaveCount(0);
 
     // Inline school admission enquiry & tracker + certificate verification (negative -> positive)
@@ -162,6 +162,15 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await page.getByPlaceholder("Verify school certificate token…").fill("CERT-VALID-2026");
     await page.getByRole("button", { name: "Verify certificate" }).click();
     await expect(page.getByText(/Certificate verified for Ananya Reddy \(BONAFIDE\)/)).toBeVisible();
+
+    // Standalone parent/guardian My Children, attendance, grades & school inbox
+    await expect(page.getByText("My Children & School Inbox")).toBeVisible();
+    await expect(page.getByText("PTM scheduled for Friday")).toBeVisible();
+    await page.getByRole("button", { name: "View attendance & grades" }).click();
+    await expect(page.getByText("2026-12-27")).toBeVisible();
+    await expect(page.getByText("PRESENT", { exact: true })).toBeVisible();
+    await expect(page.getByText("Mathematics Term 1")).toBeVisible();
+    await expect(page.getByText("A+", { exact: true })).toBeVisible();
 
     await page.getByPlaceholder("Search designer name or style...").fill("Vastu");
     await page.getByRole("button", { name: "Search designers" }).click();
@@ -187,7 +196,7 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await expect(page.getByRole("link", { name: "Mana Pay / UPI" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Interiors Portal" })).toBeVisible();
     await expect(page.getByRole("link", { name: "School Portal" })).toBeVisible();
-    await expect(page.getByText("Oakwood International School")).toBeVisible();
+    await expect(page.getByText("Oakwood International School").first()).toBeVisible();
     await expect(page.getByText("Studio Vastu Interiors")).toBeVisible();
 
     // Resident can also accept an external circle invitation from another community
