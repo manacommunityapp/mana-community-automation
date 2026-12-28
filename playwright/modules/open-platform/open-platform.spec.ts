@@ -29,6 +29,15 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await expect(page.getByText("Saturday Badminton Open Play")).toBeVisible();
     await expect(page.getByText("Organic Alphonso Mangoes")).toHaveCount(0);
 
+    // 2b. Nearby location discovery button invokes /public/v1/explore/nearby
+    await page.context().grantPermissions(["geolocation"], { origin: PORTAL_URLS.resident });
+    await page.context().setGeolocation({ latitude: 17.4969, longitude: 78.3614 });
+    await page.getByLabel("Nearby radius").selectOption("30");
+    await page.getByRole("button", { name: "Use my location" }).click();
+    await expect(page.getByText(/Showing public listings within 30 km of your location/)).toBeVisible();
+    await expect(page.getByText("Organic Alphonso Mangoes")).toBeVisible();
+    await page.getByRole("button", { name: "Clear location" }).click();
+
     // 3. Public listing detail injects SEO canonical tag + JSON-LD SportsEvent
     await page.getByText("Saturday Badminton Open Play").click();
     await expect(page.getByRole("heading", { name: "Saturday Badminton Open Play" })).toBeVisible();

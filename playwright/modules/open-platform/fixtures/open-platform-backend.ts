@@ -219,6 +219,11 @@ export async function attachPublicExploreMock(
     if (path === "/users/me" || path === "/v1/auth/me") {
       return route.fulfill({ status: 401, json: { message: "Unauthorized" } });
     }
+    if (path === "/public/v1/explore/nearby") {
+      const type = (url.searchParams.get("type") || "").trim().toUpperCase();
+      const rows = state.publicListings.filter((item) => !type || item.module.toUpperCase() === type);
+      return route.fulfill({ status: 200, json: { results: rows, total: rows.length } });
+    }
     if (path === "/public/v1/explore") {
       const q = (url.searchParams.get("q") || "").trim().toLowerCase();
       const city = (url.searchParams.get("city") || "").trim().toLowerCase();
