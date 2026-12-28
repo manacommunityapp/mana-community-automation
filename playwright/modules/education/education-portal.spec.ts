@@ -209,4 +209,29 @@ test.describe("School ERP End-to-End (All Roles)", () => {
     await page.goto(PORTAL_URLS.education);
     await expect(page.getByRole("heading", { name: "Education workspace unavailable" })).toBeVisible();
   });
+
+  test("scoping: Parent and Student roles only see their scoped Education Portal workspaces", async ({ page }) => {
+    const state = createInitialEducationState();
+    await attachEducationBackend(page, state, PARENT_USER);
+
+    await page.goto(PORTAL_URLS.education);
+    await expect(page.getByRole("link", { name: "Parent Portal" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Analytics Hub" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Teacher Portal" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Fees & Finance" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Roles & Permissions" })).toHaveCount(0);
+
+    await page.goto(`${PORTAL_URLS.education}/finance`);
+    await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+
+    await page.unrouteAll();
+    await attachEducationBackend(page, state, STUDENT_USER);
+    await page.goto(PORTAL_URLS.education);
+    await expect(page.getByRole("link", { name: "Student Portal" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Parent Portal" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Admissions CRM" })).toHaveCount(0);
+
+    await page.goto(`${PORTAL_URLS.education}/rbac`);
+    await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  });
 });
