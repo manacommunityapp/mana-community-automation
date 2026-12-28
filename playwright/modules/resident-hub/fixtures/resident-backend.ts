@@ -288,7 +288,11 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
     if (path === "/parking/ev/chargers" && method === "GET") return route.fulfill({ status: 200, json: state.evChargers });
     if (path === "/insurance/policies" && method === "GET") return route.fulfill({ status: 200, json: state.policies });
     if (path === "/ai/chat" && method === "POST") {
-      return route.fulfill({ status: 200, json: { reply: "Society maintenance bills are generated on the 1st of every month." } });
+      const prompt = String(body?.message ?? body?.question ?? "").toLowerCase();
+      const reply = prompt.includes("shuttle")
+        ? "Main Gate shuttle runs every 20 minutes from 7 AM to 10 AM."
+        : "Society maintenance bills are generated on the 1st of every month.";
+      return route.fulfill({ status: 200, json: { reply } });
     }
     if (path === "/kyc/my-status" && method === "GET") {
       return route.fulfill({ status: 200, json: state.kycStatus });

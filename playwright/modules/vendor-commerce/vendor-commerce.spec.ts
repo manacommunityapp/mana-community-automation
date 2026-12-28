@@ -29,7 +29,7 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await page.getByRole("button", { name: "Resume" }).first().click();
     await expect(page.getByText("ACTIVE", { exact: true }).first()).toBeVisible();
 
-    await page.getByRole("link", { name: "Orders" }).click();
+    await page.getByRole("link", { name: "Orders", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
     await expect(page.getByText("Order ORD-201")).toBeVisible();
     await page.getByRole("button", { name: "Mark confirmed" }).click();
