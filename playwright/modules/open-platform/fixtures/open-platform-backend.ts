@@ -479,6 +479,33 @@ export async function attachOpenPlatformBackend(
       });
       return route.fulfill({ status: 200, json: rows });
     }
+    const enquiryMatch = path.match(/^\/education\/public\/institutions\/([^/]+)\/enquiries$/);
+    if (enquiryMatch && method === "POST") {
+      const code = decodeURIComponent(enquiryMatch[1]);
+      const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;
+      if (!body.applicantName) {
+        return route.fulfill({ status: 400, json: { message: "applicantName is required" } });
+      }
+      return route.fulfill({
+        status: 201,
+        json: {
+          enquiry_code: `PUB-${code.toUpperCase()}-ABC123`,
+          applicantName: body.applicantName,
+          status: "NEW",
+        },
+      });
+    }
+    const certVerifyMatch = path.match(/^\/education\/certificates\/verify\/([^/]+)$/);
+    if (certVerifyMatch && method === "GET") {
+      const token = decodeURIComponent(certVerifyMatch[1]);
+      if (token === "CERT-VALID-2026") {
+        return route.fulfill({
+          status: 200,
+          json: { valid: true, studentName: "Ananya Reddy", certificateType: "BONAFIDE" },
+        });
+      }
+      return route.fulfill({ status: 404, json: { valid: false, message: "Certificate token not found" } });
+    }
     if (path === "/service-platform/interiors/designers" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().toLowerCase();
       const rows = state.designers.filter((d) =>

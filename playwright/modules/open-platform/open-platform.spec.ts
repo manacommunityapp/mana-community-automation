@@ -146,6 +146,23 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await expect(page.getByText("Oakwood International School")).toBeVisible();
     await expect(page.getByText("Garden Valley High")).toHaveCount(0);
 
+    // Inline school admission enquiry & tracker + certificate verification (negative -> positive)
+    await page.getByRole("button", { name: "Enquire / Apply" }).first().click();
+    await page.getByPlaceholder("Student / applicant name").fill("Ananya Reddy");
+    await page.getByPlaceholder("Target class (e.g. Grade 1)").fill("Grade 3");
+    await page.getByRole("button", { name: "Submit enquiry" }).click();
+    await expect(page.getByText(/Enquiry submitted to Oakwood International School \(ref: PUB-OAK-HYD-ABC123\)/)).toBeVisible();
+    await expect(page.getByText("My submitted enquiries")).toBeVisible();
+    await expect(page.getByText("PUB-OAK-HYD-ABC123", { exact: true })).toBeVisible();
+
+    await page.getByPlaceholder("Verify school certificate token…").fill("CERT-BAD");
+    await page.getByRole("button", { name: "Verify certificate" }).click();
+    await expect(page.getByText(/Certificate token not found/)).toBeVisible();
+
+    await page.getByPlaceholder("Verify school certificate token…").fill("CERT-VALID-2026");
+    await page.getByRole("button", { name: "Verify certificate" }).click();
+    await expect(page.getByText(/Certificate verified for Ananya Reddy \(BONAFIDE\)/)).toBeVisible();
+
     await page.getByPlaceholder("Search designer name or style...").fill("Vastu");
     await page.getByRole("button", { name: "Search designers" }).click();
     await expect(page.getByText("Studio Vastu Interiors")).toBeVisible();
