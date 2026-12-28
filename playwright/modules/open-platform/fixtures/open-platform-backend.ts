@@ -267,7 +267,23 @@ export async function attachOpenPlatformBackend(
       return route.fulfill({ status: 200, json: { results, total: results.length } });
     }
 
-    // Social Hub Invitations
+    // Social Hub Invitations & Personal Circle creation
+    if (path === "/v1/social/circles" && method === "POST") {
+      const name = String(body.name || "").trim();
+      if (name.length < 2) {
+        return route.fulfill({ status: 400, json: { message: "Circle name must be between 2 and 150 characters" } });
+      }
+      const created = {
+        circleId: ++state.nextId,
+        communityId: user.communityId ?? null,
+        name,
+        role: "OWNER",
+        isExternal: false,
+        status: "ACTIVE",
+      };
+      state.circles.unshift(created as typeof state.circles[number]);
+      return route.fulfill({ status: 201, json: { id: created.circleId, ...created } });
+    }
     if (path === "/v1/social/invitations" && method === "GET") {
       return route.fulfill({ status: 200, json: state.invitations.filter((i) => i.status === "PENDING") });
     }

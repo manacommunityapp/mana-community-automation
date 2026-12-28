@@ -106,6 +106,13 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await expect(page.getByText("Join request withdrawn.")).toBeVisible();
     await expect(page.getByText("WITHDRAWN", { exact: true })).toBeVisible();
 
+    // Create a standalone personal circle -> appears in memberships as OWNER
+    await page.getByPlaceholder("Circle name").fill("Miyapur Sunday Cyclists");
+    await page.getByRole("button", { name: "Create circle" }).click();
+    await expect(page.getByText("Circle created.")).toBeVisible();
+    await expect(page.getByText("Miyapur Sunday Cyclists")).toBeVisible();
+    await expect(page.getByText(/Role: OWNER/)).toBeVisible();
+
     // Tab 4: Saved Addresses (independent house + second address -> set default -> remove)
     await page.getByRole("button", { name: "Saved Addresses" }).click();
     await page.getByPlaceholder("House / Plot / Street line").fill("Plot 42, Road 3");
