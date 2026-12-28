@@ -171,6 +171,10 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await expect(page.getByText("PRESENT", { exact: true })).toBeVisible();
     await expect(page.getByText("Mathematics Term 1")).toBeVisible();
     await expect(page.getByText("A+", { exact: true })).toBeVisible();
+    await expect(page.getByText("Fee Invoices & Receipts")).toBeVisible();
+    await expect(page.getByText("2026-27 Term 1")).toBeVisible();
+    await expect(page.getByText("UPI-SCH-2026-401")).toBeVisible();
+    await expect(page.getByText("PAID", { exact: true })).toBeVisible();
 
     await page.getByPlaceholder("Search designer name or style...").fill("Vastu");
     await page.getByRole("button", { name: "Search designers" }).click();

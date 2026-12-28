@@ -557,6 +557,31 @@ export async function attachOpenPlatformBackend(
         ],
       });
     }
+    if (path === "/education/parents/me/children/12/fees" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          invoices: [
+            {
+              id: 301,
+              academic_year: "2026-27 Term 1",
+              net_amount: 25000,
+              paid_amount: 25000,
+              status: "PAID",
+            },
+          ],
+          payments: [
+            {
+              id: 401,
+              amount: 25000,
+              method: "UPI",
+              reference: "UPI-SCH-2026-401",
+              status: "VERIFIED",
+            },
+          ],
+        },
+      });
+    }
     if (path === "/service-platform/interiors/designers" && method === "GET") {
       const q = (url.searchParams.get("q") || "").trim().toLowerCase();
       const rows = state.designers.filter((d) =>

@@ -10,6 +10,9 @@ test.describe("Super Admin Platform Control E2E", () => {
 
     await page.goto(PORTAL_URLS["super-admin"]);
     await expect(page.getByRole("heading", { name: "Platform overview" })).toBeVisible();
+    await expect(page.getByText("Open User Platform Funnel")).toBeVisible();
+    await expect(page.getByText("Standalone non-residents")).toBeVisible();
+    await expect(page.getByText("310")).toBeVisible();
     await page.getByRole("link", { name: "Communities" }).click();
     await expect(page.getByRole("heading", { name: "Communities" })).toBeVisible();
     await expect(page.getByText("Oakridge Residency")).toBeVisible();

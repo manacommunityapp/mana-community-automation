@@ -86,6 +86,22 @@ export async function attachSuperAdminBackend(page: Page, state: SuperAdminMockS
         },
       });
     }
+    if (path === "/v1/admin/open-platform/funnel" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          users: { total: 120, standaloneNonResidents: 45, linkedResidents: 75 },
+          discovery: { publicSearchListings: 310, publicResourcePolicies: 14 },
+          engagement: {
+            savedPersonalAddresses: 64,
+            openPlayExternalJoined: 28,
+            openPlayActivePaymentHolds: 3,
+            externalCircleMemberships: 19,
+          },
+          generatedAt: "2026-12-28T07:30:00Z",
+        },
+      });
+    }
     if (path.startsWith("/users/platform-summary")) {
       return route.fulfill({ status: 200, json: { content: [], totalElements: 0, totalPages: 0, number: 0, size: 20 } });
     }
