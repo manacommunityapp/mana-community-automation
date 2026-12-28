@@ -124,18 +124,18 @@ test.describe("Authenticated Live API RBAC & 2-Community Isolation @api @rbac @t
   test("Resident token is denied admin-only API operations (403)", async ({ request }) => {
     test.skip(!RESIDENT_TOKEN, "Set E2E_RESIDENT_TOKEN to verify live resident RBAC denials");
 
-    const adminOnlyEndpoints: Array<["GET" | "POST", string]> = [
+    const adminOnlyEndpoints: Array<["GET" | "POST", string, Record<string, unknown>?]> = [
       ["GET", "/api/kyc/pending"],
-      ["POST", "/api/v1/notices"],
-      ["POST", "/api/accounting/tax-rules"],
+      ["POST", "/api/v1/notices", { title: "Unauthorized test", body: "RBAC check" }],
+      ["POST", "/api/accounting/tax-rules", { name: "Unauthorized tax", rate: 5 }],
     ];
 
-    for (const [method, ep] of adminOnlyEndpoints) {
+    for (const [method, ep, payload] of adminOnlyEndpoints) {
       const headers = { Authorization: `Bearer ${RESIDENT_TOKEN}` };
       const res =
         method === "GET"
           ? await request.get(`${LIVE_API_URL}${ep}`, { headers })
-          : await request.post(`${LIVE_API_URL}${ep}`, { headers, data: { title: "Unauthorized test" } });
+          : await request.post(`${LIVE_API_URL}${ep}`, { headers, data: payload ?? {} });
       expect(res.status(), `${method} ${ep} must deny resident, got ${res.status()}`).toBe(403);
     }
   });
