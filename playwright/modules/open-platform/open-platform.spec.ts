@@ -121,12 +121,12 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     await page.getByRole("button", { name: "Remove" }).click();
     await expect(page.getByText("No saved addresses yet")).toBeVisible();
 
-    // Tab 5: Money & Services (PFM, Gold, Recharge, FD, Public Schools, Interior Designers)
+    // Tab 5: Money & Services (PFM, Recharge, Public Schools, Interior Designers; Gold & FD gated to SUPER_ADMIN)
     await page.getByRole("button", { name: "Money & Services" }).click();
     await expect(page.getByText("₹485000")).toBeVisible();
-    await expect(page.getByText("₹7850/g")).toBeVisible();
+    await expect(page.getByText("Check live rate")).toBeVisible();
     await expect(page.getByText("3 operators")).toBeVisible();
-    await expect(page.getByText("2 products")).toBeVisible();
+    await expect(page.getByText("0 products")).toBeVisible();
 
     await page.getByPlaceholder("City (e.g. Hyderabad)").fill("Hyderabad");
     await page.getByRole("button", { name: "Search schools" }).click();

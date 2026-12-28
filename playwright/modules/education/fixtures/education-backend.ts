@@ -356,7 +356,7 @@ export async function attachEducationBackend(
     // Campus, Welfare, Communication, RBAC, EduSys, Recovery
     if (path.endsWith("/library/books")) return ok(state.books);
     if (path.endsWith("/transport/routes") || path === "/school-bus/routes") return ok(state.routes);
-    if (path === "/school-bus") return ok(state.buses);
+    if (path === "/school-bus" || path === "/school-bus/buses") return ok(state.buses);
     if (path.endsWith("/canteen/items")) return ok(state.canteenItems);
     if (path.endsWith("/vendors")) return ok(state.vendors);
     if (path.endsWith("/cctv-links")) return ok(state.cctvLinks);

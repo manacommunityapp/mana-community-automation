@@ -133,7 +133,9 @@ async function mockUser(page: Page, user: MockUserProfile): Promise<void> {
     if (path === "/v1/hr/organizations" && method === "GET") {
       return route.fulfill({
         status: 200,
-        json: user.communityId ? [{ id: 1, name: "Oakridge Facility Services", memberRole: user.role }] : [],
+        json: user.communityId
+          ? [{ id: 1, name: "Oakridge Facility Services", organizationName: "Oakridge Facility Services", myRole: user.role, memberRole: user.role }]
+          : [],
       });
     }
     if (path.startsWith("/v1/hr/dashboard/organizations/") && method === "GET") {

@@ -26,7 +26,7 @@ export interface WorkforceMockState {
 export function createInitialWorkforceState(): WorkforceMockState {
   return {
     nextId: 100,
-    orgs: [{ id: 1, name: "Oakridge Facility Services", memberRole: "HR_ADMIN" }],
+    orgs: [{ id: 1, name: "Oakridge Facility Services", organizationName: "Oakridge Facility Services", myRole: "HR_ADMIN", memberRole: "HR_ADMIN" }],
     jobs: [
       { id: 1, title: "Senior HVAC Technician", employmentType: "FULL_TIME", location: "Hyderabad", salaryMin: 28000, salaryMax: 35000, isRemote: false },
     ],

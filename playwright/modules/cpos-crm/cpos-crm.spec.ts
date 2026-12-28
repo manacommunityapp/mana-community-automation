@@ -151,7 +151,7 @@ test.describe.serial("CPOS Property CRM End-to-End Suite", () => {
     await expect(page.getByText("Approval request submitted to managers.")).toBeVisible();
 
     // Approve in Approvals Queue
-    await page.getByRole("link", { name: "Approvals" }).click();
+    await page.getByLabel("CPOS CRM sections").getByRole("link", { name: "Approvals", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Deal Approval Queue" })).toBeVisible();
     await expect(page.getByText("Karthik Reddy")).toBeVisible();
     await page.getByRole("button", { name: "Approve" }).first().click();
