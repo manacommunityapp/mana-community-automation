@@ -73,16 +73,34 @@ jobs:
           E2E_TOKEN_A: ${{ secrets.E2E_TOKEN_A }}
           E2E_TOKEN_B: ${{ secrets.E2E_TOKEN_B }}
           E2E_RESIDENT_TOKEN: ${{ secrets.E2E_RESIDENT_TOKEN }}
+          E2E_USER_A_EMAIL: ${{ secrets.E2E_USER_A_EMAIL }}
+          E2E_USER_A_PASSWORD: ${{ secrets.E2E_USER_A_PASSWORD }}
+          E2E_USER_B_EMAIL: ${{ secrets.E2E_USER_B_EMAIL }}
+          E2E_USER_B_PASSWORD: ${{ secrets.E2E_USER_B_PASSWORD }}
+          E2E_RESIDENT_EMAIL: ${{ secrets.E2E_RESIDENT_EMAIL }}
+          E2E_RESIDENT_PASSWORD: ${{ secrets.E2E_RESIDENT_PASSWORD }}
           E2E_COMMUNITY_A_ID: ${{ vars.E2E_COMMUNITY_A_ID }}
           E2E_COMMUNITY_B_ID: ${{ vars.E2E_COMMUNITY_B_ID }}
         run: |
           set -euo pipefail
           has_url=false
           has_rbac=false
+          has_a=false
+          has_b=false
+          has_r=false
           if [ -n "${LIVE_API_URL:-}" ]; then
             has_url=true
           fi
-          if [ -n "${E2E_TOKEN_A:-}" ] && [ -n "${E2E_TOKEN_B:-}" ] && [ -n "${E2E_RESIDENT_TOKEN:-}" ] && [ -n "${E2E_COMMUNITY_A_ID:-}" ] && [ -n "${E2E_COMMUNITY_B_ID:-}" ]; then
+          if [ -n "${E2E_TOKEN_A:-}" ] || { [ -n "${E2E_USER_A_EMAIL:-}" ] && [ -n "${E2E_USER_A_PASSWORD:-}" ]; }; then
+            has_a=true
+          fi
+          if [ -n "${E2E_TOKEN_B:-}" ] || { [ -n "${E2E_USER_B_EMAIL:-}" ] && [ -n "${E2E_USER_B_PASSWORD:-}" ]; }; then
+            has_b=true
+          fi
+          if [ -n "${E2E_RESIDENT_TOKEN:-}" ] || { [ -n "${E2E_RESIDENT_EMAIL:-}" ] && [ -n "${E2E_RESIDENT_PASSWORD:-}" ]; }; then
+            has_r=true
+          fi
+          if [ "$has_a" = "true" ] && [ "$has_b" = "true" ] && [ "$has_r" = "true" ] && [ -n "${E2E_COMMUNITY_A_ID:-}" ] && [ -n "${E2E_COMMUNITY_B_ID:-}" ]; then
             has_rbac=true
           fi
           echo "has_url=$has_url" >> "$GITHUB_OUTPUT"
@@ -101,8 +119,8 @@ jobs:
             if [ "$has_url" = "true" ] && [ "$has_rbac" = "true" ]; then
               echo "| Live API RBAC & 2-Community Isolation | Enabled |"
             else
-              echo "| Live API RBAC & 2-Community Isolation | SKIPPED — configure \`E2E_LIVE_API_URL\`, \`E2E_COMMUNITY_A_ID\`, \`E2E_COMMUNITY_B_ID\`, \`E2E_TOKEN_A\`, \`E2E_TOKEN_B\`, \`E2E_RESIDENT_TOKEN\` |"
-              echo "::warning title=Live API RBAC skipped::Configure E2E_COMMUNITY_A_ID/B_ID vars and E2E_TOKEN_A/B + E2E_RESIDENT_TOKEN secrets to run live isolation checks."
+              echo "| Live API RBAC & 2-Community Isolation | SKIPPED — configure \`E2E_LIVE_API_URL\`, \`E2E_COMMUNITY_A_ID\`, \`E2E_COMMUNITY_B_ID\`, and either \`E2E_USER_*_EMAIL/PASSWORD\` (recommended) or \`E2E_TOKEN_*\` secrets |"
+              echo "::warning title=Live API RBAC skipped::Configure E2E_COMMUNITY_A_ID/B_ID vars and user credential (or token) secrets to run live isolation checks."
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -121,6 +139,12 @@ jobs:
           E2E_TOKEN_A: ${{ secrets.E2E_TOKEN_A }}
           E2E_TOKEN_B: ${{ secrets.E2E_TOKEN_B }}
           E2E_RESIDENT_TOKEN: ${{ secrets.E2E_RESIDENT_TOKEN }}
+          E2E_USER_A_EMAIL: ${{ secrets.E2E_USER_A_EMAIL }}
+          E2E_USER_A_PASSWORD: ${{ secrets.E2E_USER_A_PASSWORD }}
+          E2E_USER_B_EMAIL: ${{ secrets.E2E_USER_B_EMAIL }}
+          E2E_USER_B_PASSWORD: ${{ secrets.E2E_USER_B_PASSWORD }}
+          E2E_RESIDENT_EMAIL: ${{ secrets.E2E_RESIDENT_EMAIL }}
+          E2E_RESIDENT_PASSWORD: ${{ secrets.E2E_RESIDENT_PASSWORD }}
           E2E_COMMUNITY_A_ID: ${{ vars.E2E_COMMUNITY_A_ID }}
           E2E_COMMUNITY_B_ID: ${{ vars.E2E_COMMUNITY_B_ID }}
         run: corepack pnpm run test:live-api-rbac

@@ -10,6 +10,8 @@ const USER_A_PASSWORD = process.env.E2E_USER_A_PASSWORD;
 const USER_B_EMAIL = process.env.E2E_USER_B_EMAIL;
 const USER_B_PASSWORD = process.env.E2E_USER_B_PASSWORD;
 const RESIDENT_TOKEN = process.env.E2E_RESIDENT_TOKEN;
+const RESIDENT_EMAIL = process.env.E2E_RESIDENT_EMAIL;
+const RESIDENT_PASSWORD = process.env.E2E_RESIDENT_PASSWORD;
 
 async function resolveToken(
   request: APIRequestContext,
@@ -122,7 +124,12 @@ test.describe("Authenticated Live API RBAC & 2-Community Isolation @api @rbac @t
   });
 
   test("Resident token is denied admin-only API operations (403)", async ({ request }) => {
-    test.skip(!RESIDENT_TOKEN, "Set E2E_RESIDENT_TOKEN to verify live resident RBAC denials");
+    test.skip(
+      !RESIDENT_TOKEN && !(RESIDENT_EMAIL && RESIDENT_PASSWORD),
+      "Set E2E_RESIDENT_TOKEN or E2E_RESIDENT_EMAIL/E2E_RESIDENT_PASSWORD to verify live resident RBAC denials",
+    );
+    const residentToken = await resolveToken(request, RESIDENT_TOKEN, RESIDENT_EMAIL, RESIDENT_PASSWORD);
+    expect(residentToken).toBeTruthy();
 
     const adminOnlyEndpoints: Array<["GET" | "POST", string, Record<string, unknown>?]> = [
       ["GET", "/api/kyc/pending"],
@@ -131,7 +138,7 @@ test.describe("Authenticated Live API RBAC & 2-Community Isolation @api @rbac @t
     ];
 
     for (const [method, ep, payload] of adminOnlyEndpoints) {
-      const headers = { Authorization: `Bearer ${RESIDENT_TOKEN}` };
+      const headers = { Authorization: `Bearer ${residentToken}` };
       const res =
         method === "GET"
           ? await request.get(`${LIVE_API_URL}${ep}`, { headers })
