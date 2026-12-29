@@ -52,6 +52,12 @@ const RESIDENT_DEFAULT_PERMISSIONS = [
   "View Work Orders",
   "View Sports Main",
   "View Sports Menu",
+  "View Event Registrations",
+  "View Live Auction",
+  "View Teams Dashboard",
+  "View Auction Configuration",
+  "View Auction Results",
+  "View Player Pool",
   "View Marketplace",
   "View User Dashboard",
 ];
