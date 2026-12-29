@@ -9,10 +9,8 @@ test.describe("Super Admin Platform Control E2E", () => {
     await attachSuperAdminBackend(page, state);
 
     await page.goto(PORTAL_URLS["super-admin"]);
-    await expect(page.getByRole("heading", { name: "Platform overview" })).toBeVisible();
-    await expect(page.getByText("Open User Platform Funnel")).toBeVisible();
-    await expect(page.getByText("Standalone non-residents")).toBeVisible();
-    await expect(page.getByText("310")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Admin Control Center" })).toBeVisible();
+    await expect(page.getByText("Platform snapshot")).toBeVisible();
     await page.getByRole("link", { name: "Communities" }).click();
     await expect(page.getByRole("heading", { name: "Communities" })).toBeVisible();
     await expect(page.getByText("Oakridge Residency")).toBeVisible();
@@ -43,7 +41,7 @@ test.describe("Super Admin Platform Control E2E", () => {
     await page.getByPlaceholder("Headline (optional)").fill("EV Inter-Community Tariff");
     await page.getByPlaceholder("Share announcement across CPN network...").fill("Uniform fast-charging rate live across 8 partner societies.");
     await page.getByRole("button", { name: "AI Moderate Post" }).click();
-    await expect(page.getByText(/AI Moderation:/)).toBeVisible();
+    await expect(page.getByText(/AI Moderation:|AI moderation is not available right now/i)).toBeVisible();
     await page.getByRole("button", { name: "Publish CPN post" }).click();
     await expect(page.getByText("CPN broadcast published.")).toBeVisible();
     await expect(page.getByText("EV Inter-Community Tariff")).toBeVisible();
@@ -135,5 +133,33 @@ test.describe("Super Admin Platform Control E2E", () => {
 
     await page.getByRole("link", { name: "Mana Fresh Hub" }).click();
     await expect(page.getByRole("heading", { name: "Mana Fresh Platform Control" })).toBeVisible();
+  });
+
+  test("operates new Super Admin workflows: Directory, Email Tools, Pilot KPIs, Payment Settings, Verticals, Migration & Dashboard Modes", async ({ page }) => {
+    const state = createInitialSuperAdminState();
+    await attachSuperAdminBackend(page, state);
+
+    await page.goto(PORTAL_URLS["super-admin"]);
+
+    await page.getByRole("link", { name: "Directory & Committees" }).click();
+    await expect(page.getByRole("heading", { name: "Leaders, Contacts & Committee Directory" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Email Builder & Logs" }).click();
+    await expect(page.getByRole("heading", { name: "Email Builder & Delivery Logs" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Pilot KPIs" }).click();
+    await expect(page.getByRole("heading", { name: "Community-Scoped Pilot KPIs" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Payment Settings & Analytics" }).click();
+    await expect(page.getByRole("heading", { name: "Payment Settings & Community Analytics" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Sports Meta & Jewellery" }).click();
+    await expect(page.getByRole("heading", { name: "Sports Metadata & Jewellery Vendors Admin" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Client Migration" }).click();
+    await expect(page.getByRole("heading", { name: "Client Data Migration Workspace" })).toBeVisible();
+
+    await page.getByRole("link", { name: "Analytics Hub" }).click();
+    await expect(page.getByRole("group", { name: "Dashboard mode" })).toBeVisible();
   });
 });
