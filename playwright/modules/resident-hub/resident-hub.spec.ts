@@ -9,7 +9,7 @@ test.describe("Resident Hub E2E", () => {
 
     await page.goto(PORTAL_URLS.resident);
     await expect(page.getByRole("heading", { name: /Welcome, Aarav Sharma/ })).toBeVisible();
-    await expect(page.getByText("Winter Community Carnival")).toBeVisible();
+    await expect(page.getByText("Winter Community Carnival", { exact: true })).toBeVisible();
     await expect(page.getByText("Badminton Court 1")).toBeVisible();
 
     // Announcements
