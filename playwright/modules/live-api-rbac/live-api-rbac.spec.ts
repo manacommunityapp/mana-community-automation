@@ -19,17 +19,19 @@ async function resolveToken(
   email?: string,
   password?: string,
 ): Promise<string | undefined> {
-  if (preset) return preset;
-  if (!LIVE_API_URL || !email || !password) return undefined;
-  const res = await request.post(`${LIVE_API_URL}/api/auth/login`, {
-    data: { identifier: email, password },
-  });
-  if (!res.ok()) {
-    throw new Error(`Live login failed for ${email}: HTTP ${res.status()}`);
+  // Always prefer fresh login over static JWT secrets (dev access tokens expire after 15 minutes).
+  if (LIVE_API_URL && email && password) {
+    const res = await request.post(`${LIVE_API_URL}/api/auth/login`, {
+      data: { identifier: email, password },
+    });
+    if (!res.ok()) {
+      throw new Error(`Live login failed for ${email}: HTTP ${res.status()}`);
+    }
+    const body = await res.json();
+    const data = body?.data ?? body;
+    return data?.token ?? data?.accessToken;
   }
-  const body = await res.json();
-  const data = body?.data ?? body;
-  return data?.token ?? data?.accessToken;
+  return preset;
 }
 
 test.describe("Authenticated Live API RBAC & 2-Community Isolation @api @rbac @tenant @live @critical", () => {
