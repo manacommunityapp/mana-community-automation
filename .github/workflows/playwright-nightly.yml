@@ -149,6 +149,16 @@ jobs:
           E2E_COMMUNITY_B_ID: ${{ vars.E2E_COMMUNITY_B_ID }}
         run: corepack pnpm run test:live-api-rbac
 
+      - name: Run Education portal live smoke & RBAC check (when configured)
+        if: steps.live_cfg.outputs.has_url == 'true' && steps.live_cfg.outputs.has_rbac == 'true'
+        env:
+          E2E_EDUCATION_URL: ${{ vars.E2E_EDUCATION_URL || 'https://education.dev.manacommunityhub.com' }}
+          E2E_USER_A_EMAIL: ${{ secrets.E2E_USER_A_EMAIL }}
+          E2E_USER_A_PASSWORD: ${{ secrets.E2E_USER_A_PASSWORD }}
+          E2E_RESIDENT_EMAIL: ${{ secrets.E2E_RESIDENT_EMAIL }}
+          E2E_RESIDENT_PASSWORD: ${{ secrets.E2E_RESIDENT_PASSWORD }}
+        run: corepack pnpm run test:education-live
+
       - name: Generate traceability matrix
         run: corepack pnpm run test:traceability
 

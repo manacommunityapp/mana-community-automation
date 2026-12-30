@@ -17,6 +17,7 @@
     "test:sports": "node playwright/scripts/run-module.mjs sports",
     "test:healthcare": "node playwright/scripts/run-module.mjs healthcare",
     "test:education": "node playwright/scripts/run-module.mjs education",
+    "test:education-live": "node playwright/scripts/run-module.mjs education-live",
     "test:service-provider": "node playwright/scripts/run-module.mjs service-provider",
     "test:workforce": "node playwright/scripts/run-module.mjs workforce",
     "test:contracts": "node playwright/scripts/run-module.mjs contracts",

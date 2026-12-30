@@ -42,6 +42,7 @@ const moduleConfigMap = {
   sports: "playwright/modules/sports/playwright.config.ts",
   healthcare: "playwright/modules/healthcare/playwright.config.ts",
   education: "playwright/modules/education/playwright.config.ts",
+  "education-live": "playwright/modules/education-live/playwright.config.ts",
   "service-provider": "playwright/modules/service-provider/playwright.config.ts",
   workforce: "playwright/modules/workforce/playwright.config.ts",
   contracts: "playwright/modules/contracts/playwright.config.ts",
