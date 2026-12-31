@@ -8,9 +8,13 @@ tags:
 - launchApp:
     clearState: true
 - assertVisible:
-    text: "Mana Community|Welcome back|Sign in|Get Started|Continue"
+    text: "SOCIETIES|CITIES|App Tour|Welcome back|Mana Community"
+- scrollUntilVisible:
+    element:
+      text: "Sign In to Existing Account"
+    direction: DOWN
+    timeout: 10000
 - tapOn:
-    text: "Get Started|Continue"
-    optional: true
+    text: "Sign In to Existing Account"
 - assertVisible:
-    text: "Email address|Welcome back|Feed|Home|Community|Procurement|BulkBuy"
+    text: "Welcome back|Email address"
