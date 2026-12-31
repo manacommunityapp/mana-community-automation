@@ -19,6 +19,7 @@ on:
           - healthpro
           - manage
           - workforce
+          - platform
       platform:
         description: "Device platform to run Maestro against"
         required: true
