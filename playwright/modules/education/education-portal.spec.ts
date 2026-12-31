@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, request as playwrightRequest, test, type Page } from "@playwright/test";
 import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import {
@@ -257,7 +257,6 @@ test.describe("School ERP Unmocked Live Mutations & Teardown (E2E_USE_LIVE=1) @e
 
   test("Admin/Principal live login, dynamic institution onboarding/409/student+enquiry mutation, and cleanup teardown", async ({
     page,
-    request,
   }) => {
     const adminEmail = process.env.E2E_EDU_ADMIN_EMAIL || process.env.E2E_USER_A_EMAIL;
     const adminPassword = process.env.E2E_EDU_ADMIN_PASSWORD || process.env.E2E_USER_A_PASSWORD;
@@ -266,122 +265,132 @@ test.describe("School ERP Unmocked Live Mutations & Teardown (E2E_USE_LIVE=1) @e
       "Set E2E_EDU_ADMIN_EMAIL/E2E_EDU_ADMIN_PASSWORD (or E2E_USER_A_*) to run live Education mutations",
     );
 
-    const loginRes = await request.post(`${LIVE_API_URL}/api/auth/login`, {
-      data: { identifier: adminEmail, password: adminPassword },
-    });
-    expect(loginRes.ok(), `Live Education login failed: HTTP ${loginRes.status()}`).toBeTruthy();
-    const loginBody = await loginRes.json();
-    const token: string = (loginBody?.data ?? loginBody)?.token ?? (loginBody?.data ?? loginBody)?.accessToken;
-    expect(token).toBeTruthy();
-    const headers = { Authorization: `Bearer ${token}` };
-
-    const listRes = await request.get(`${LIVE_API_URL}/api/education/institutions`, { headers });
-    expect([200, 403]).toContain(listRes.status());
-    test.skip(
-      listRes.status() === 403,
-      `Account ${adminEmail} does not hold Education Admin access on ${LIVE_API_URL}`,
-    );
-
-    const institutions = (await listRes.json()) as Array<{ id: number; name?: string; code?: string }>;
-    test.skip(
-      institutions.length === 0 && !process.env.E2E_EDU_ADMIN_EMAIL,
-      `Set E2E_EDU_ADMIN_EMAIL/E2E_EDU_ADMIN_PASSWORD targeting a seeded Education institution (${adminEmail} sees 0 institutions)`,
-    );
-    expect(institutions.length, "Expected at least one seeded Education institution on live DB").toBeGreaterThan(0);
-    const targetInst = institutions[0];
-
-    const branchesRes = await request.get(
-      `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/branches`,
-      { headers },
-    );
-    expect(branchesRes.ok()).toBeTruthy();
-    const branches = (await branchesRes.json()) as Array<{ id: number }>;
-    expect(branches.length).toBeGreaterThan(0);
-    const branchId = branches[0].id;
-
-    const runTag = Date.now().toString().slice(-6);
-    const admNo = `E2E-${runTag}`;
-    const firstName = `LiveTest${runTag}`;
-    const applicantName = `LiveEnq ${runTag}`;
-    let createdStudentId: number | null = null;
-    let createdEnquiryId: number | null = null;
-
+    // Use a dedicated API context and extract XSRF-TOKEN so CsrfDoubleSubmitFilter passes alongside Bearer auth
+    const api = await playwrightRequest.newContext();
     try {
-      await signInLivePortal(page, adminEmail!, adminPassword!);
-      await expect(page.getByRole("heading", { name: /Education|Overview/i }).first()).toBeVisible({ timeout: 20_000 });
+      const loginRes = await api.post(`${LIVE_API_URL}/api/auth/login`, {
+        data: { identifier: adminEmail, password: adminPassword },
+      });
+      expect(loginRes.ok(), `Live Education login failed: HTTP ${loginRes.status()}`).toBeTruthy();
+      const loginBody = await loginRes.json();
+      const token: string = (loginBody?.data ?? loginBody)?.token ?? (loginBody?.data ?? loginBody)?.accessToken;
+      expect(token).toBeTruthy();
+      const xsrfCookie = (await api.storageState()).cookies.find((c) => c.name === "XSRF-TOKEN")?.value;
+      const headers: Record<string, string> = {
+        Authorization: `Bearer ${token}`,
+        ...(xsrfCookie ? { "X-XSRF-TOKEN": xsrfCookie } : {}),
+      };
 
-      // Negative check: duplicate existing institution code must fail closed (409 / 400)
-      if (targetInst.code) {
-        const dupRes = await request.post(`${LIVE_API_URL}/api/education/institutions`, {
-          headers,
-          data: {
-            name: `${targetInst.name || "School"} Dup Check`,
-            code: targetInst.code,
-            institutionType: "SCHOOL",
-            contactName: "E2E Verifier",
-            contactEmail: adminEmail,
+      const listRes = await api.get(`${LIVE_API_URL}/api/education/institutions`, { headers });
+      expect([200, 403]).toContain(listRes.status());
+      test.skip(
+        listRes.status() === 403,
+        `Account ${adminEmail} does not hold Education Admin access on ${LIVE_API_URL}`,
+      );
+
+      const institutions = (await listRes.json()) as Array<{ id: number; name?: string; code?: string }>;
+      test.skip(
+        institutions.length === 0 && !process.env.E2E_EDU_ADMIN_EMAIL,
+        `Set E2E_EDU_ADMIN_EMAIL/E2E_EDU_ADMIN_PASSWORD targeting a seeded Education institution (${adminEmail} sees 0 institutions)`,
+      );
+      expect(institutions.length, "Expected at least one seeded Education institution on live DB").toBeGreaterThan(0);
+      const targetInst = institutions[0];
+
+      const branchesRes = await api.get(
+        `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/branches`,
+        { headers },
+      );
+      expect(branchesRes.ok()).toBeTruthy();
+      const branches = (await branchesRes.json()) as Array<{ id: number }>;
+      expect(branches.length).toBeGreaterThan(0);
+      const branchId = branches[0].id;
+
+      const runTag = Date.now().toString().slice(-6);
+      const admNo = `E2E-${runTag}`;
+      const firstName = `LiveTest${runTag}`;
+      const applicantName = `LiveEnq ${runTag}`;
+      let createdStudentId: number | null = null;
+      let createdEnquiryId: number | null = null;
+
+      try {
+        await signInLivePortal(page, adminEmail!, adminPassword!);
+        await expect(page.getByRole("heading", { name: /Education|Overview/i }).first()).toBeVisible({ timeout: 20_000 });
+
+        // Negative check: duplicate existing institution code must fail closed (409 / 400)
+        if (targetInst.code) {
+          const dupRes = await api.post(`${LIVE_API_URL}/api/education/institutions`, {
+            headers,
+            data: {
+              name: `${targetInst.name || "School"} Dup Check`,
+              code: targetInst.code,
+              institutionType: "SCHOOL",
+              contactName: "E2E Verifier",
+              contactEmail: adminEmail,
+            },
+          });
+          expect([400, 409]).toContain(dupRes.status());
+        }
+
+        // Live enquiry creation + verification in Admissions CRM UI
+        const enqRes = await api.post(
+          `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/enquiries`,
+          {
+            headers,
+            data: {
+              applicantName,
+              branchId,
+              notes: "E2E_USE_LIVE temporary smoke enquiry",
+            },
           },
-        });
-        expect([400, 409]).toContain(dupRes.status());
+        );
+        expect(enqRes.status()).toBe(201);
+        const enqBody = await enqRes.json();
+        createdEnquiryId = Number(enqBody?.id ?? 0) || null;
+
+        await page.goto(`${LIVE_EDUCATION_URL}/admissions`, { waitUntil: "domcontentloaded" });
+        await expect(page.getByText(applicantName)).toBeVisible({ timeout: 20_000 });
+
+        // Live student creation + verification in Students UI
+        const stuRes = await api.post(
+          `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/students`,
+          {
+            headers,
+            data: {
+              branchId,
+              givenName: firstName,
+              familyName: "Automation",
+              admissionNumber: admNo,
+            },
+          },
+        );
+        expect(stuRes.status()).toBe(201);
+        const stuBody = await stuRes.json();
+        createdStudentId = Number(stuBody?.id ?? 0) || null;
+
+        await page.goto(`${LIVE_EDUCATION_URL}/students`, { waitUntil: "domcontentloaded" });
+        await expect(page.getByPlaceholder(/Search by student name/i)).toBeVisible({ timeout: 20_000 });
+        await page.getByPlaceholder(/Search by student name/i).fill(admNo);
+        await expect(page.getByText(firstName)).toBeVisible({ timeout: 15_000 });
+      } finally {
+        if (createdEnquiryId) {
+          await api
+            .patch(`${LIVE_API_URL}/api/education/institutions/${targetInst.id}/enquiries/${createdEnquiryId}/status`, {
+              headers,
+              data: { status: "CLOSED", notes: "Cleaned up by E2E_USE_LIVE teardown" },
+            })
+            .catch(() => undefined);
+        }
+        if (createdStudentId) {
+          await api
+            .patch(`${LIVE_API_URL}/api/education/institutions/${targetInst.id}/students/${createdStudentId}/status`, {
+              headers,
+              data: { status: "WITHDRAWN" },
+            })
+            .catch(() => undefined);
+        }
       }
-
-      // Live enquiry creation + verification in Admissions CRM UI
-      const enqRes = await request.post(
-        `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/enquiries`,
-        {
-          headers,
-          data: {
-            applicantName,
-            branchId,
-            notes: "E2E_USE_LIVE temporary smoke enquiry",
-          },
-        },
-      );
-      expect(enqRes.status()).toBe(201);
-      const enqBody = await enqRes.json();
-      createdEnquiryId = Number(enqBody?.id ?? 0) || null;
-
-      await page.goto(`${LIVE_EDUCATION_URL}/admissions`, { waitUntil: "domcontentloaded" });
-      await expect(page.getByText(applicantName)).toBeVisible({ timeout: 20_000 });
-
-      // Live student creation + verification in Students UI
-      const stuRes = await request.post(
-        `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/students`,
-        {
-          headers,
-          data: {
-            branchId,
-            givenName: firstName,
-            familyName: "Automation",
-            admissionNumber: admNo,
-          },
-        },
-      );
-      expect(stuRes.status()).toBe(201);
-      const stuBody = await stuRes.json();
-      createdStudentId = Number(stuBody?.id ?? 0) || null;
-
-      await page.goto(`${LIVE_EDUCATION_URL}/students`, { waitUntil: "domcontentloaded" });
-      await expect(page.getByPlaceholder(/Search by student name/i)).toBeVisible({ timeout: 20_000 });
-      await page.getByPlaceholder(/Search by student name/i).fill(admNo);
-      await expect(page.getByText(firstName)).toBeVisible({ timeout: 15_000 });
     } finally {
-      if (createdEnquiryId) {
-        await request
-          .patch(`${LIVE_API_URL}/api/education/institutions/${targetInst.id}/enquiries/${createdEnquiryId}/status`, {
-            headers,
-            data: { status: "CLOSED", notes: "Cleaned up by E2E_USE_LIVE teardown" },
-          })
-          .catch(() => undefined);
-      }
-      if (createdStudentId) {
-        await request
-          .patch(`${LIVE_API_URL}/api/education/institutions/${targetInst.id}/students/${createdStudentId}/status`, {
-            headers,
-            data: { status: "WITHDRAWN" },
-          })
-          .catch(() => undefined);
-      }
+      await api.dispose();
     }
   });
 
