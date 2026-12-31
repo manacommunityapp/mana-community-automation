@@ -48,7 +48,8 @@ jobs:
         env:
           QA_ALERT_WEBHOOK_URL: ${{ secrets.QA_ALERT_WEBHOOK_URL }}
         run: |
-          if [ -z "${QA_ALERT_WEBHOOK_URL:-}" ]; then
+          QA_ALERT_WEBHOOK_URL="$(printf '%s' "${QA_ALERT_WEBHOOK_URL:-}" | tr -d '\r\n')"
+          if [ -z "$QA_ALERT_WEBHOOK_URL" ]; then
             echo "QA_ALERT_WEBHOOK_URL not configured; skipping failure alert."
             exit 0
           fi
