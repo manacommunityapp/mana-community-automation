@@ -1,8 +1,8 @@
 # Mana Community Automation — Test Traceability Matrix
 
-- **Modules:** 24
-- **Spec files:** 25
-- **Total test definitions (including template/parameterized loops):** 106
+- **Modules:** 25
+- **Spec files:** 27
+- **Total test definitions (including template/parameterized loops):** 119
 
 ## Module Summary
 
@@ -10,15 +10,16 @@
 | --- | --- | --- | ---: |
 | accessibility | P3 | MOCKED_UI | 2 |
 | community-admin | P0 | MOCKED_UI | 4 |
-| contracts | P0 | LIVE_API | 5 |
+| contracts | P0 | LIVE_API | 10 |
 | cpos-crm | P1 | MOCKED_UI | 8 |
 | critical-negatives | P0 | MOCKED_UI | 7 |
 | cross-browser | P2 | MOCKED_UI | 1 |
 | cross-module | P0 | MULTI_CONTEXT_STATEFUL_MOCK | 8 |
-| education | P1 | MOCKED_UI | 7 |
+| education | P1 | MOCKED_UI | 9 |
+| education-live | P2 | MOCKED_UI | 4 |
 | healthcare | P1 | MOCKED_UI | 3 |
 | live-api-rbac | P0 | LIVE_API_AUTHENTICATED | 4 |
-| mobile-e2e | P2 | MOCKED_UI | 12 |
+| mobile-e2e | P2 | MOCKED_UI | 13 |
 | n8n-workflows | P2 | CONTRACT_VALIDATION | 3 |
 | open-platform | P2 | MOCKED_UI | 3 |
 | operations-gate | P0 | MOCKED_UI | 3 |
@@ -28,7 +29,7 @@
 | resident-hub | P0 | MOCKED_UI | 3 |
 | service-provider | P1 | MOCKED_UI | 3 |
 | sports | P1 | MOCKED_UI | 3 |
-| super-admin | P1 | MOCKED_UI | 3 |
+| super-admin | P1 | MOCKED_UI | 4 |
 | vendor-commerce | P1 | MOCKED_UI | 3 |
 | visual | P3 | MOCKED_UI | 2 |
 | workforce | P1 | MOCKED_UI | 3 |
@@ -48,6 +49,11 @@
 | `TC-CONTRACTS-003` | contracts | P0 | - | Protected procurement endpoint enforces 401 when unauthenticated | `playwright/modules/contracts/live-api-smoke.spec.ts` |
 | `TC-CONTRACTS-004` | contracts | P0 | - | Protected ported ecosystem endpoints enforce authentication (no 404/5xx) | `playwright/modules/contracts/live-api-smoke.spec.ts` |
 | `TC-CONTRACTS-005` | contracts | P0 | - | Public Open User Platform endpoints respond without authentication | `playwright/modules/contracts/live-api-smoke.spec.ts` |
+| `TC-CONTRACTS-001` | contracts | P0 | - | passes when fatal=0, errors within budget, and crash-free rate >= 99.5% | `playwright/modules/contracts/sentry-readiness.spec.ts` |
+| `TC-CONTRACTS-002` | contracts | P0 | - | blocks release readiness on unresolved fatal issue or crash-free regression | `playwright/modules/contracts/sentry-readiness.spec.ts` |
+| `TC-CONTRACTS-003` | contracts | P0 | - | handles missing Sentry credentials safely unless requireConfigured is true | `playwright/modules/contracts/sentry-readiness.spec.ts` |
+| `TC-CONTRACTS-004` | contracts | P0 | - | parses mocked Sentry API responses and enforces error volume budget | `playwright/modules/contracts/sentry-readiness.spec.ts` |
+| `TC-CONTRACTS-005` | contracts | P0 | - | generate-qa-dashboard --offline emits monitoring.sentry and releaseReadiness summary | `playwright/modules/contracts/sentry-readiness.spec.ts` |
 | `TC-CPOS_CRM-001` | cpos-crm | P1 | - | 1. Pipeline Kanban: duplicate check, create lead, enforce approval gate & mark lost | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
 | `TC-CPOS_CRM-002` | cpos-crm | P1 | - | 2. Leads Directory: tags management, CSV bulk import with dedup, agent assign & CSV export | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
 | `TC-CPOS_CRM-003` | cpos-crm | P1 | - | 3. Lead 360° Detail & Approvals Queue: tags, call log, SMS, email, follow-up, docs & approval | `playwright/modules/cpos-crm/cpos-crm.spec.ts` |
@@ -72,13 +78,19 @@
 | `TC-CROSS_MODULE-006` | cross-module | P0 | @integration @critical @regression | Push token registration includes app identity in both profileService and pending screen | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
 | `TC-CROSS_MODULE-007` | cross-module | P0 | @integration @critical @regression | Offline queue identity binds appId, workspaceId, and roleVersion | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
 | `TC-CROSS_MODULE-008` | cross-module | P0 | @integration @critical @regression | Healthcare provider workspace implements full appointment lifecycle transitions | `playwright/modules/cross-module/cross-module-journeys.spec.ts` |
-| `TC-EDUCATION-001` | education | P1 | - | Principal / Admin: Institutions, Admissions, Students 360, Exams/Holistic, Finance/HR, Campus, RBAC, EduSys, Recovery & Analytics | `playwright/modules/education/education-portal.spec.ts` |
-| `TC-EDUCATION-002` | education | P1 | - | Accountant: creates invoice, records payment, approves and pays payroll run | `playwright/modules/education/education-portal.spec.ts` |
-| `TC-EDUCATION-003` | education | P1 | - | Teacher: opens Teacher Portal, views timetable, publishes digital diary note | `playwright/modules/education/education-portal.spec.ts` |
-| `TC-EDUCATION-004` | education | P1 | - | Parent & Student portals inside Education Portal and Resident App + School Bus | `playwright/modules/education/education-portal.spec.ts` |
-| `TC-EDUCATION-005` | education | P1 | - | Super Admin: Education directory, Verification approval, Groups & Attach, Platform Modules & Subscriptions | `playwright/modules/education/education-portal.spec.ts` |
-| `TC-EDUCATION-006` | education | P1 | - | negative: duplicate institution 409 error and unauthorized resident denied | `playwright/modules/education/education-portal.spec.ts` |
-| `TC-EDUCATION-007` | education | P1 | - | scoping: Parent and Student roles only see their scoped Education Portal workspaces | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION_LIVE-001` | education-live | P2 | @live @smoke | live Education SPA shell loads with zero script errors and valid version.json | `playwright/modules/education-live/education-live-smoke.spec.ts` |
+| `TC-EDUCATION_LIVE-002` | education-live | P2 | @live @smoke | unauthenticated requests to Education APIs return 401/403 | `playwright/modules/education-live/education-live-smoke.spec.ts` |
+| `TC-EDUCATION_LIVE-003` | education-live | P2 | @live @smoke | plain resident is denied Education super-admin overview and institution creation (403) | `playwright/modules/education-live/education-live-smoke.spec.ts` |
+| `TC-EDUCATION_LIVE-004` | education-live | P2 | @live @smoke | authenticated QA user receives valid status from Education institutions endpoint | `playwright/modules/education-live/education-live-smoke.spec.ts` |
+| `TC-EDUCATION-001` | education | P1 | @live | Principal / Admin: Institutions, Admissions, Students 360, Exams/Holistic, Finance/HR, Campus, RBAC, EduSys, Recovery & Analytics | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-002` | education | P1 | @live | Accountant: creates invoice, records payment, approves and pays payroll run | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-003` | education | P1 | @live | Teacher: opens Teacher Portal, views timetable, publishes digital diary note | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-004` | education | P1 | @live | Parent & Student portals inside Education Portal and Resident App + School Bus | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-005` | education | P1 | @live | Super Admin: Education directory, Verification approval, Groups & Attach, Platform Modules & Subscriptions | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-006` | education | P1 | @live | negative: duplicate institution 409 error and unauthorized resident denied | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-007` | education | P1 | @live | scoping: Parent and Student roles only see their scoped Education Portal workspaces | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-008` | education | P1 | @live | Admin/Principal live login, dynamic institution onboarding/409/student+enquiry mutation, and cleanup teardown | `playwright/modules/education/education-portal.spec.ts` |
+| `TC-EDUCATION-009` | education | P1 | @live | Live RBAC scoping: Resident denied Education workspace; Teacher/Parent/Student see scoped tabs when configured | `playwright/modules/education/education-portal.spec.ts` |
 | `TC-HEALTHCARE-001` | healthcare | P1 | - | reviews diagnostic SLA queue and marks report delivered | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
 | `TC-HEALTHCARE-002` | healthcare | P1 | - | negative: shows error alert on SLA update failure and denies non-admin resident | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
 | `TC-HEALTHCARE-003` | healthcare | P1 | - | operates Clinical Queue, Doctor Verification and Referrals | `playwright/modules/healthcare/healthcare-portal.spec.ts` |
@@ -98,6 +110,7 @@
 | `TC-MOBILE_E2E-010` | mobile-e2e | P2 | - | 8. Mana Manage: Community Admin Dashboard + Hub (Property & CRM, Governance, Procurement) + MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-011` | mobile-e2e | P2 | - | 9. Mana Workforce: HR Admin tiles vs STAFF role gating & MEMBER denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-MOBILE_E2E-012` | mobile-e2e | P2 | - | 10. Mana Control (platform): SUPER_ADMIN-only hub + non-super-admin denial | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
+| `TC-MOBILE_E2E-013` | mobile-e2e | P2 | - | 11. Responsive screen-size & deep-link smoke across compact phone (360x740) and tablet (768x1024) | `playwright/modules/mobile-e2e/mobile-e2e.spec.ts` |
 | `TC-N8N_WORKFLOWS-001` | n8n-workflows | P2 | - | validates all n8n workflow definitions, domain coverage, schemas, and zero hardcoded secrets | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-002` | n8n-workflows | P2 | - | verifies automationService client SDK offline fallback contracts | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
 | `TC-N8N_WORKFLOWS-003` | n8n-workflows | P2 | - | negative: HTTP 500 webhook errors and invalid GSTIN fall back safely without throwing | `playwright/modules/n8n-workflows/n8n-workflows.spec.ts` |
@@ -135,6 +148,7 @@
 | `TC-SUPER_ADMIN-001` | super-admin | P1 | - | filters platform communities and creates a new SaaS subscription plan | `playwright/modules/super-admin/super-admin.spec.ts` |
 | `TC-SUPER_ADMIN-002` | super-admin | P1 | - | negative: forensic hash tamper shows Mismatch (never Verified), 500 shows Unavailable, non-super-admin denied | `playwright/modules/super-admin/super-admin.spec.ts` |
 | `TC-SUPER_ADMIN-003` | super-admin | P1 | - | operates Tenant Provisioning, Email/SMS Comms, DPDP Rights, Partner Keys & Fresh Hub | `playwright/modules/super-admin/super-admin.spec.ts` |
+| `TC-SUPER_ADMIN-004` | super-admin | P1 | - | operates new Super Admin workflows: Directory, Email Tools, Pilot KPIs, Payment Settings, Verticals, Migration & Dashboard Modes | `playwright/modules/super-admin/super-admin.spec.ts` |
 | `TC-VENDOR_COMMERCE-001` | vendor-commerce | P1 | - | creates & pauses marketplace products and confirms customer sales order | `playwright/modules/vendor-commerce/vendor-commerce.spec.ts` |
 | `TC-VENDOR_COMMERCE-002` | vendor-commerce | P1 | - | negative: shows error alert on failed listing save and denies resident without vendor role | `playwright/modules/vendor-commerce/vendor-commerce.spec.ts` |
 | `TC-VENDOR_COMMERCE-003` | vendor-commerce | P1 | - | operates GST Billing, Khata Ledger and Mana Fresh Seller Ops | `playwright/modules/vendor-commerce/vendor-commerce.spec.ts` |

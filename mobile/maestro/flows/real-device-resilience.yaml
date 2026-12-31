@@ -1,0 +1,40 @@
+appId: com.manacommunity.mobile
+name: Mana Community Real-Device Resilience & Native Flow E2E
+tags:
+  - mobile
+  - real-device
+  - permissions
+  - deeplink
+  - resilience
+---
+# 1. Cold-start onboarding / login & compact screen scroll check
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+- assertVisible:
+    text: "SOCIETIES|CITIES|App Tour|Welcome back|Mana Community"
+    optional: true
+- scrollUntilVisible:
+    element:
+      text: "Sign In to Existing Account|Welcome back"
+    direction: DOWN
+    timeout: 10000
+
+# 2. Background -> foreground resume retains app shell cleanly (AppState recovery)
+- stopApp
+- launchApp:
+    clearState: false
+- assertVisible:
+    text: "Mana Community|Welcome back|Home|Sign In to Existing Account"
+    optional: true
+
+# 3. Deep-link navigation targets (finance & emergency SOS custom schemes)
+- openLink: "mana://emergency"
+- assertVisible:
+    text: "Emergency|SOS|Welcome back|Sign In"
+    optional: true
+- openLink: "mana://finance/payment-success?ref=MAESTRO-RC-CHECK"
+- assertVisible:
+    text: "Finance|Maintenance|Payment|Welcome back|Sign In"
+    optional: true

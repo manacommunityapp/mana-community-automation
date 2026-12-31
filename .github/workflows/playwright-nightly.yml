@@ -39,6 +39,8 @@ jobs:
           path: _external/mobile
           persist-credentials: false
           sparse-checkout: |
+            .github/workflows/release-candidate-eas.yml
+            apps/*/eas.json
             packages/shared/platform/apps.json
             packages/shared/services/n8nWorkflowService.ts
             packages/shared/__tests__/services/n8nWorkflowService.test.ts

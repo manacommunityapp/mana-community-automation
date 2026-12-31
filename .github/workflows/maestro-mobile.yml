@@ -42,6 +42,19 @@ on:
         required: false
         default: false
         type: boolean
+      include_real_device_flows:
+        description: "Also run real-device deep-link, permission, and background/resume Maestro flows"
+        required: false
+        default: false
+        type: boolean
+      device_matrix:
+        description: "Device/OS/screen-size coverage matrix (standard = 1 phone, multi-device = standard + compact screen / older API)"
+        required: false
+        default: "standard"
+        type: choice
+        options:
+          - standard
+          - multi-device
 
 permissions:
   contents: read
@@ -62,6 +75,8 @@ jobs:
           path: _external/mobile
           persist-credentials: false
           sparse-checkout: |
+            .github/workflows/release-candidate-eas.yml
+            apps/*/eas.json
             packages/shared/platform/apps.json
             packages/shared/services/n8nWorkflowService.ts
             packages/shared/__tests__/services/n8nWorkflowService.test.ts
@@ -90,16 +105,31 @@ jobs:
     needs: validate-maestro-flows
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: pixel-6-api34
+            api_level: 34
+            profile: pixel_6
+            tier: standard
+          - name: pixel-4-api33-compact
+            api_level: 33
+            profile: pixel_4
+            tier: multi-device
     env:
       APK_URL: ${{ inputs.apk_url }}
       APP_ID: ${{ inputs.app }}
       INCLUDE_MODULE: ${{ inputs.include_module_flow }}
+      INCLUDE_REAL_DEVICE: ${{ inputs.include_real_device_flows }}
     steps:
       - name: Checkout automation repo
+        if: matrix.tier == 'standard' || inputs.device_matrix == 'multi-device'
         uses: actions/checkout@v4
 
       - name: Check APK availability
         id: apk_cfg
+        if: matrix.tier == 'standard' || inputs.device_matrix == 'multi-device'
         run: |
           set -euo pipefail
           if [ -n "${APK_URL:-}" ]; then
@@ -136,23 +166,25 @@ jobs:
           esac
 
       - name: Run Maestro flows on emulator
-        if: steps.apk_cfg.outputs.ready == 'true'
+        if: (matrix.tier == 'standard' || inputs.device_matrix == 'multi-device') && steps.apk_cfg.outputs.ready == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api_level }}
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          profile: ${{ matrix.profile }}
           script: bash playwright/scripts/run-maestro-android.sh
 
       - name: Upload Maestro report
-        if: always() && steps.apk_cfg.outputs.ready == 'true'
+        if: always() && (matrix.tier == 'standard' || inputs.device_matrix == 'multi-device') && steps.apk_cfg.outputs.ready == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: maestro-android-report
+          name: maestro-android-report-${{ matrix.name }}
           if-no-files-found: ignore
           retention-days: 14
-          path: maestro-junit.xml
+          path: |
+            maestro-junit.xml
+            maestro-real-device-junit.xml
 
   ios-simulator:
     name: Run Maestro on iOS Simulator
@@ -164,6 +196,7 @@ jobs:
       IOS_APP_URL: ${{ inputs.ios_app_url }}
       APP_ID: ${{ inputs.app }}
       INCLUDE_MODULE: ${{ inputs.include_module_flow }}
+      INCLUDE_REAL_DEVICE: ${{ inputs.include_real_device_flows }}
     steps:
       - name: Checkout automation repo
         uses: actions/checkout@v4
@@ -225,6 +258,11 @@ jobs:
               done
             fi
           fi
+          if [ "${INCLUDE_REAL_DEVICE:-false}" = "true" ] && [ -f mobile/maestro/flows/real-device-resilience.yaml ]; then
+            if [ "$APP_ID" = "all" ] || [ "$APP_ID" = "community" ]; then
+              maestro test mobile/maestro/flows/real-device-resilience.yaml --format junit --output maestro-ios-real-device-junit.xml
+            fi
+          fi
 
       - name: Upload Maestro iOS report
         if: always() && steps.ios_cfg.outputs.ready == 'true'
@@ -233,4 +271,6 @@ jobs:
           name: maestro-ios-report
           if-no-files-found: ignore
           retention-days: 14
-          path: maestro-ios-junit.xml
+          path: |
+            maestro-ios-junit.xml
+            maestro-ios-real-device-junit.xml

@@ -76,6 +76,28 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 10 Apps)", () => 
       expect(yaml).toContain(`appId: ${apps[key].identifier}`);
       expect(yaml).toContain("launchApp:");
     }
+
+    const realDeviceFlow = path.join(maestroFlowsDir, "real-device-resilience.yaml");
+    expect(fs.existsSync(realDeviceFlow), `Missing ${realDeviceFlow}`).toBe(true);
+    const rdYaml = fs.readFileSync(realDeviceFlow, "utf8");
+    expect(rdYaml).toContain("appId: com.manacommunity.mobile");
+    expect(rdYaml).toContain("openLink:");
+    expect(rdYaml).toContain("stopApp");
+
+    const rcWorkflowPath = path.join(mobileRoot, ".github", "workflows", "release-candidate-eas.yml");
+    expect(fs.existsSync(rcWorkflowPath), `Missing ${rcWorkflowPath}`).toBe(true);
+    const rcWorkflow = fs.readFileSync(rcWorkflowPath, "utf8");
+    expect(rcWorkflow).toContain("maestro-mobile.yml");
+    expect(rcWorkflow).toContain("preview-simulator");
+
+    for (const key of appKeys) {
+      const easPath = path.join(mobileRoot, "apps", key, "eas.json");
+      if (fs.existsSync(easPath)) {
+        const eas = JSON.parse(fs.readFileSync(easPath, "utf8"));
+        expect(eas?.build?.preview?.android?.buildType).toBe("apk");
+        expect(eas?.build?.["preview-simulator"]?.ios?.simulator).toBe(true);
+      }
+    }
   });
 
   test("verifies mobile shared n8nWorkflowService exposes domain workflows & Trust Check", () => {
@@ -636,6 +658,38 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 10 Apps)", () => 
       await expect(page.getByText("Change Approvals")).toBeVisible();
       await expect(page.getByText("Jobs & Webhooks")).toBeVisible();
       await expect(page.getByText("Tenant Status")).toBeVisible();
+      expect(ctx.pageErrors).toEqual([]);
+    } finally {
+      await ctx.cleanup();
+    }
+  });
+
+  test("11. Responsive screen-size & deep-link smoke across compact phone (360x740) and tablet (768x1024)", async ({
+    page,
+  }) => {
+    const residentUser: MobileMockUser = {
+      id: 1099,
+      email: "resident.device@portal.test",
+      fullName: "Meera Nair",
+      role: "MEMBER",
+      roles: ["MEMBER"],
+      communityId: 1,
+      communityName: "Oakridge Residency",
+    };
+    const ctx = await withMobileApp("community", page, residentUser);
+    try {
+      for (const viewport of [
+        { width: 360, height: 740 },
+        { width: 768, height: 1024 },
+      ]) {
+        await page.setViewportSize(viewport);
+        await page.goto(ctx.url);
+        await expect(page.getByText("Mana Community").first()).toBeVisible();
+        await submitMobileLogin(page, "resident.device@portal.test", "DemoPass123!");
+        await expect(page.getByText("Home").first()).toBeVisible();
+        await page.goto(`${ctx.url}/emergency`);
+        await expect(page.getByText(/Emergency|SOS/).first()).toBeVisible();
+      }
       expect(ctx.pageErrors).toEqual([]);
     } finally {
       await ctx.cleanup();

@@ -33,6 +33,7 @@
     "test:critical-negatives": "node playwright/scripts/run-module.mjs critical-negatives",
     "test:traceability": "node playwright/scripts/generate-traceability.mjs",
     "qa:dashboard": "node playwright/scripts/generate-qa-dashboard.mjs",
+    "qa:release-readiness": "node playwright/scripts/generate-qa-dashboard.mjs --live --release-readiness",
     "qa:synthetic": "node playwright/scripts/synthetic-check.mjs",
     "maestro:all": "maestro test mobile/maestro/flows",
     "n8n:all": "node n8n/scripts/run-all-workflows.cjs",

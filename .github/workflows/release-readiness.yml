@@ -1,0 +1,124 @@
+name: Release Readiness Gate
+
+on:
+  release:
+    types: [prereleased, published]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target release environment for Sentry crash/error readiness checks"
+        required: true
+        default: "production"
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+      require_sentry:
+        description: "Fail release readiness if SENTRY_AUTH_TOKEN/SENTRY_ORG are missing or Sentry API is unreachable"
+        required: true
+        default: false
+        type: boolean
+      run_p0_gates:
+        description: "Execute P0 contract, critical-negative, and mobile-e2e verification suites"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  release-readiness:
+    name: Evaluate CI & Sentry Release Readiness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout automation repo
+        uses: actions/checkout@v4
+
+      - name: Checkout mobile monorepo (for mobile-e2e contract validation)
+        uses: actions/checkout@v4
+        with:
+          repository: manacommunityapp/mana-community-apps
+          ref: develop
+          path: _external/mobile
+          persist-credentials: false
+          sparse-checkout: |
+            .github/workflows/release-candidate-eas.yml
+            apps/*/eas.json
+            packages/shared/platform/apps.json
+            packages/shared/services/n8nWorkflowService.ts
+            packages/shared/__tests__/services/n8nWorkflowService.test.ts
+          sparse-checkout-cone-mode: false
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enable Corepack pnpm
+        run: corepack enable
+
+      - name: Install dependencies
+        run: corepack pnpm install --frozen-lockfile
+
+      - name: Generate traceability matrix
+        run: node playwright/scripts/generate-traceability.mjs
+
+      - name: Run CI & Sentry Release Readiness Gate
+        env:
+          MANA_REPOS_TOKEN: ${{ secrets.MANA_REPOS_TOKEN || '' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG || '' }}
+          SENTRY_PROJECTS: ${{ vars.SENTRY_PROJECTS || '' }}
+          SENTRY_ENVIRONMENT: ${{ inputs.environment || vars.SENTRY_ENVIRONMENT || 'production' }}
+          SENTRY_BASE_URL: ${{ vars.SENTRY_BASE_URL || 'https://sentry.io' }}
+          SENTRY_MAX_UNRESOLVED_FATAL: ${{ vars.SENTRY_MAX_UNRESOLVED_FATAL || '0' }}
+          SENTRY_MAX_UNRESOLVED_ERRORS: ${{ vars.SENTRY_MAX_UNRESOLVED_ERRORS || '5' }}
+          SENTRY_MAX_ERROR_EVENTS_24H: ${{ vars.SENTRY_MAX_ERROR_EVENTS_24H || '100' }}
+          SENTRY_MIN_CRASH_FREE_RATE: ${{ vars.SENTRY_MIN_CRASH_FREE_RATE || '0.995' }}
+        run: |
+          flags="--live --release-readiness"
+          if [ "${{ inputs.require_sentry }}" = "true" ]; then
+            flags="$flags --require-sentry"
+          fi
+          node playwright/scripts/generate-qa-dashboard.mjs $flags
+
+      - name: Run P0 Contract & Critical Negative Gates
+        if: inputs.run_p0_gates != false
+        env:
+          MANA_MOBILE_ROOT: ${{ github.workspace }}/_external/mobile
+        run: |
+          corepack pnpm test:contracts
+          corepack pnpm test:critical-negatives
+          corepack pnpm exec playwright test -c playwright/modules/mobile-e2e/playwright.config.ts --grep "verifies Maestro|verifies mobile shared"
+
+      - name: Upload release readiness artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-readiness-report
+          if-no-files-found: ignore
+          retention-days: 30
+          path: |
+            playwright/reports/qa-control-center.json
+            playwright/reports/qa-control-center.html
+            playwright/reports/traceability-matrix.*
+
+      - name: Alert webhook on blocked release
+        if: failure()
+        env:
+          QA_ALERT_WEBHOOK_URL: ${{ secrets.QA_ALERT_WEBHOOK_URL }}
+        run: |
+          QA_ALERT_WEBHOOK_URL="$(printf '%s' "${QA_ALERT_WEBHOOK_URL:-}" | tr -d '\r\n')"
+          if [ -z "$QA_ALERT_WEBHOOK_URL" ]; then
+            echo "QA_ALERT_WEBHOOK_URL not configured; skipping release readiness alert."
+            exit 0
+          fi
+          blockers=$(jq -r '.releaseReadiness.blockers | join("; ")' playwright/reports/qa-control-center.json 2>/dev/null || echo "Release readiness gate failed")
+          payload=$(jq -n \
+            --arg text "RELEASE BLOCKED (${GITHUB_REPOSITORY}@${GITHUB_REF_NAME}): ${blockers} — ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            '{text: $text}')
+          curl --fail --silent --show-error -X POST -H "Content-Type: application/json" -d "$payload" "$QA_ALERT_WEBHOOK_URL"

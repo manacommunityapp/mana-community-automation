@@ -14,3 +14,9 @@ else
     done
   fi
 fi
+
+if [ "${INCLUDE_REAL_DEVICE:-false}" = "true" ] && [ -f mobile/maestro/flows/real-device-resilience.yaml ]; then
+  if [ "$APP_ID" = "all" ] || [ "$APP_ID" = "community" ]; then
+    maestro test mobile/maestro/flows/real-device-resilience.yaml --format junit --output maestro-real-device-junit.xml
+  fi
+fi

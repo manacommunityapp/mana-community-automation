@@ -1,7 +1,38 @@
 {
-  "generatedAt": "2026-12-26T19:11:06.187Z",
+  "generatedAt": "2026-12-31T08:10:24.395Z",
   "org": "manacommunityapp",
   "mode": "offline",
+  "releaseReadiness": {
+    "passed": true,
+    "requireSentry": false,
+    "ciFailingCount": 0,
+    "sentryGatePassed": true,
+    "blockers": []
+  },
+  "monitoring": {
+    "sentry": {
+      "configured": false,
+      "status": "offline",
+      "gatePassed": true,
+      "environment": "production",
+      "checkedAt": "2026-12-31T08:10:24.394Z",
+      "policy": {
+        "maxUnresolvedFatal": 0,
+        "maxUnresolvedErrors": 5,
+        "maxErrorEvents24h": 100,
+        "minCrashFreeRate": 0.995,
+        "statsPeriod": "24h"
+      },
+      "metrics": {
+        "unresolvedFatalCount": 0,
+        "unresolvedErrorCount": 0,
+        "totalErrorEvents24h": 0,
+        "crashFreeSessionRate": null
+      },
+      "topIssues": [],
+      "reasons": []
+    }
+  },
   "ciSummary": {
     "total": 23,
     "passing": 0,
@@ -10,36 +41,38 @@
     "unknown": 23
   },
   "traceability": {
-    "totalModules": 23,
-    "totalSpecFiles": 23,
-    "totalTestCases": 94,
+    "totalModules": 25,
+    "totalSpecFiles": 27,
+    "totalTestCases": 119,
     "byPriority": {
       "P3": 4,
-      "P0": 37,
-      "P1": 37,
-      "P2": 16
+      "P0": 49,
+      "P1": 41,
+      "P2": 25
     },
     "summaryByModule": {
       "accessibility": 2,
       "community-admin": 4,
-      "contracts": 4,
+      "contracts": 10,
       "cpos-crm": 8,
-      "critical-negatives": 6,
+      "critical-negatives": 7,
       "cross-browser": 1,
       "cross-module": 8,
-      "education": 6,
+      "education-live": 4,
+      "education": 9,
       "healthcare": 3,
       "live-api-rbac": 4,
-      "mobile-e2e": 11,
+      "mobile-e2e": 13,
       "n8n-workflows": 3,
+      "open-platform": 3,
       "operations-gate": 3,
       "performance": 1,
       "procurement": 5,
-      "rbac-tenant": 5,
+      "rbac-tenant": 10,
       "resident-hub": 3,
       "service-provider": 3,
       "sports": 3,
-      "super-admin": 3,
+      "super-admin": 4,
       "vendor-commerce": 3,
       "visual": 2,
       "workforce": 3

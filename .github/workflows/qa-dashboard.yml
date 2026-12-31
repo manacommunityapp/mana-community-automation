@@ -29,6 +29,11 @@ jobs:
         env:
           MANA_REPOS_TOKEN: ${{ secrets.MANA_REPOS_TOKEN || '' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG || '' }}
+          SENTRY_PROJECTS: ${{ vars.SENTRY_PROJECTS || '' }}
+          SENTRY_ENVIRONMENT: ${{ vars.SENTRY_ENVIRONMENT || 'production' }}
+          SENTRY_BASE_URL: ${{ vars.SENTRY_BASE_URL || 'https://sentry.io' }}
         run: node playwright/scripts/generate-qa-dashboard.mjs --live
 
       - name: Upload QA Control Center report

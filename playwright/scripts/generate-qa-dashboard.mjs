@@ -19,6 +19,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectSentryMonitoring } from "./sentry-readiness.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..");
@@ -28,6 +29,8 @@ const traceabilityPath = path.join(reportsDir, "traceability-matrix.json");
 const ORG = process.env.MANA_GH_ORG || "manacommunityapp";
 const OFFLINE = process.argv.includes("--offline");
 const FORCE_LIVE = process.argv.includes("--live");
+const RELEASE_READINESS = process.argv.includes("--release-readiness");
+const REQUIRE_SENTRY = process.argv.includes("--require-sentry") || process.argv.includes("--strict-sentry");
 const TOKEN = process.env.MANA_REPOS_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_TOKEN || "";
 
 const TRACKED_REPOS = [
@@ -118,7 +121,29 @@ function statusBadge(conclusion) {
   return { cls: "muted", label: String(conclusion || "UNKNOWN").toUpperCase() };
 }
 
+function sentryBadge(status) {
+  if (status === "pass") return { cls: "ok", label: "PASS" };
+  if (status === "fail") return { cls: "fail", label: "BLOCKED" };
+  if (status === "unreachable") return { cls: "warn", label: "UNREACHABLE" };
+  return { cls: "muted", label: String(status || "NOT_CONFIGURED").toUpperCase() };
+}
+
 function renderHtml(report) {
+  const sentry = report.monitoring?.sentry;
+  const sBadge = sentryBadge(sentry?.status);
+  const crashFreeLabel =
+    sentry?.metrics?.crashFreeSessionRate !== null && sentry?.metrics?.crashFreeSessionRate !== undefined
+      ? `${(sentry.metrics.crashFreeSessionRate * 100).toFixed(2)}%`
+      : "—";
+  const sentryIssuesRows = (sentry?.topIssues || [])
+    .map((issue) => `<tr>
+      <td>${escapeHtml(issue.shortId)}</td>
+      <td>${escapeHtml(issue.level.toUpperCase())}</td>
+      <td>${escapeHtml(issue.project || "—")}</td>
+      <td>${escapeHtml(issue.count)}</td>
+      <td>${escapeHtml(issue.title)}</td>
+    </tr>`)
+    .join("\n");
   const repoRows = report.repositories
     .map((r) => {
       const b = statusBadge(r.latestRun.conclusion);
@@ -190,6 +215,20 @@ function renderHtml(report) {
     </div>
 
     <section>
+      <h2>Crash &amp; Error Monitoring (Sentry Release Readiness)</h2>
+      <p>
+        Status: <span class="badge ${sBadge.cls}">${escapeHtml(sBadge.label)}</span>
+        · Environment: <strong>${escapeHtml(sentry?.environment || "production")}</strong>
+        · Fatal (unresolved): <strong>${escapeHtml(sentry?.metrics?.unresolvedFatalCount ?? 0)}</strong>
+        · Error issues: <strong>${escapeHtml(sentry?.metrics?.unresolvedErrorCount ?? 0)}</strong>
+        · 24h events: <strong>${escapeHtml(sentry?.metrics?.totalErrorEvents24h ?? 0)}</strong>
+        · Crash-free rate: <strong>${escapeHtml(crashFreeLabel)}</strong>
+      </p>
+      ${sentry?.reasons?.length ? `<p style="color:#991b1b;font-weight:600;">Blockers: ${escapeHtml(sentry.reasons.join(" | "))}</p>` : ""}
+      ${sentryIssuesRows ? `<table><thead><tr><th>Issue</th><th>Level</th><th>Project</th><th>Events</th><th>Title</th></tr></thead><tbody>${sentryIssuesRows}</tbody></table>` : ""}
+    </section>
+
+    <section>
       <h2>Repository CI Health</h2>
       <table>
         <thead>
@@ -230,14 +269,20 @@ async function main() {
   }
 
   const useLive = !OFFLINE && (FORCE_LIVE || Boolean(TOKEN));
-  const repositories = await Promise.all(
-    TRACKED_REPOS.map(async (entry) => ({
-      ...entry,
-      latestRun: useLive
-        ? await fetchLatestRun(entry.repo)
-        : { status: "offline", conclusion: "offline", branch: null, workflowName: null, updatedAt: null, url: `https://github.com/${ORG}/${entry.repo}/actions` },
-    })),
-  );
+  const [repositories, sentry] = await Promise.all([
+    Promise.all(
+      TRACKED_REPOS.map(async (entry) => ({
+        ...entry,
+        latestRun: useLive
+          ? await fetchLatestRun(entry.repo)
+          : { status: "offline", conclusion: "offline", branch: null, workflowName: null, updatedAt: null, url: `https://github.com/${ORG}/${entry.repo}/actions` },
+      })),
+    ),
+    collectSentryMonitoring({
+      offline: OFFLINE || !useLive,
+      requireConfigured: REQUIRE_SENTRY,
+    }),
+  ]);
 
   const ciSummary = { total: repositories.length, passing: 0, failing: 0, inProgress: 0, unknown: 0 };
   for (const r of repositories) {
@@ -248,10 +293,24 @@ async function main() {
     else ciSummary.unknown += 1;
   }
 
+  const releaseGatePassed = ciSummary.failing === 0 && Boolean(sentry.gatePassed);
   const report = {
     generatedAt: new Date().toISOString(),
     org: ORG,
     mode: useLive ? "live" : "offline",
+    releaseReadiness: {
+      passed: releaseGatePassed,
+      requireSentry: REQUIRE_SENTRY,
+      ciFailingCount: ciSummary.failing,
+      sentryGatePassed: Boolean(sentry.gatePassed),
+      blockers: [
+        ...(ciSummary.failing > 0 ? [`${ciSummary.failing} repository CI run(s) failing.`] : []),
+        ...(sentry.reasons || []),
+      ],
+    },
+    monitoring: {
+      sentry,
+    },
     ciSummary,
     traceability: {
       totalModules: traceability.totalModules,
@@ -277,6 +336,7 @@ async function main() {
     const lines = [
       "### Mana Community Quality Control Center",
       `- **Mode:** \`${report.mode}\` | **Repos:** ${ciSummary.total} (${ciSummary.passing} passing, ${ciSummary.failing} failing, ${ciSummary.unknown} unknown)`,
+      `- **Sentry Gate (\`${sentry.environment}\`):** \`${sentry.status}\` (fatal: ${sentry.metrics.unresolvedFatalCount}, errors: ${sentry.metrics.unresolvedErrorCount}, 24h events: ${sentry.metrics.totalErrorEvents24h}, gatePassed: ${sentry.gatePassed})`,
       `- **Automated QA cases:** ${report.traceability.totalTestCases} across ${report.traceability.totalModules} modules`,
       "",
       "| Repository | Area | Status | Branch | Workflow |",
@@ -287,6 +347,11 @@ async function main() {
       ),
     ];
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n", "utf8");
+  }
+
+  if (RELEASE_READINESS && !releaseGatePassed) {
+    console.error("Release readiness check FAILED:", report.releaseReadiness.blockers.join(" | "));
+    process.exit(1);
   }
 }
 
