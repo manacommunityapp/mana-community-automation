@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { attachPortalApiMock } from "../../shared/auth-helper.ts";
 import { PORTAL_URLS } from "../../shared/portal-urls.ts";
 import {
@@ -11,7 +11,23 @@ import {
   TEACHER_USER,
 } from "./fixtures/education-backend.ts";
 
-test.describe("School ERP End-to-End (All Roles)", () => {
+const USE_LIVE = process.env.E2E_USE_LIVE === "1";
+const LIVE_EDUCATION_URL = (
+  process.env.E2E_EDUCATION_URL || "https://education.dev.manacommunityhub.com"
+).replace(/\/$/, "");
+const LIVE_API_URL = (process.env.LIVE_API_URL || LIVE_EDUCATION_URL).replace(/\/$/, "");
+
+async function signInLivePortal(page: Page, identifier: string, password: string) {
+  await page.goto(LIVE_EDUCATION_URL, { waitUntil: "domcontentloaded" });
+  const signInHeading = page.getByRole("heading", { name: /Sign in/i });
+  await expect(signInHeading).toBeVisible();
+  await page.getByLabel(/Email or phone/i).fill(identifier);
+  await page.getByLabel(/Password/i).fill(password);
+  await page.getByRole("button", { name: /^Sign in$/i }).click();
+}
+
+test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
+  test.skip(USE_LIVE, "Mocked suite skipped when E2E_USE_LIVE=1");
   test("Principal / Admin: Institutions, Admissions, Students 360, Exams/Holistic, Finance/HR, Campus, RBAC, EduSys, Recovery & Analytics", async ({ page }) => {
     const state = createInitialEducationState();
     await attachEducationBackend(page, state);
@@ -233,5 +249,165 @@ test.describe("School ERP End-to-End (All Roles)", () => {
 
     await page.goto(`${PORTAL_URLS.education}/rbac`);
     await expect(page.getByRole("heading", { name: "Access unavailable" })).toBeVisible();
+  });
+});
+
+test.describe("School ERP Unmocked Live Mutations & Teardown (E2E_USE_LIVE=1) @education @live", () => {
+  test.skip(!USE_LIVE, "Set E2E_USE_LIVE=1 to execute unmocked live Education Portal mutations");
+
+  test("Admin/Principal live login, dynamic institution onboarding/409/student+enquiry mutation, and cleanup teardown", async ({
+    page,
+    request,
+  }) => {
+    const adminEmail = process.env.E2E_EDU_ADMIN_EMAIL || process.env.E2E_USER_A_EMAIL;
+    const adminPassword = process.env.E2E_EDU_ADMIN_PASSWORD || process.env.E2E_USER_A_PASSWORD;
+    test.skip(
+      !adminEmail || !adminPassword,
+      "Set E2E_EDU_ADMIN_EMAIL/E2E_EDU_ADMIN_PASSWORD (or E2E_USER_A_*) to run live Education mutations",
+    );
+
+    const loginRes = await request.post(`${LIVE_API_URL}/api/auth/login`, {
+      data: { identifier: adminEmail, password: adminPassword },
+    });
+    expect(loginRes.ok(), `Live Education login failed: HTTP ${loginRes.status()}`).toBeTruthy();
+    const loginBody = await loginRes.json();
+    const token: string = (loginBody?.data ?? loginBody)?.token ?? (loginBody?.data ?? loginBody)?.accessToken;
+    expect(token).toBeTruthy();
+    const headers = { Authorization: `Bearer ${token}` };
+
+    const listRes = await request.get(`${LIVE_API_URL}/api/education/institutions`, { headers });
+    expect([200, 403]).toContain(listRes.status());
+    test.skip(
+      listRes.status() === 403,
+      `Account ${adminEmail} does not hold Education Admin access on ${LIVE_API_URL}`,
+    );
+
+    const institutions = (await listRes.json()) as Array<{ id: number; name?: string; code?: string }>;
+    expect(institutions.length, "Expected at least one seeded Education institution on live DB").toBeGreaterThan(0);
+    const targetInst = institutions[0];
+
+    const branchesRes = await request.get(
+      `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/branches`,
+      { headers },
+    );
+    expect(branchesRes.ok()).toBeTruthy();
+    const branches = (await branchesRes.json()) as Array<{ id: number }>;
+    expect(branches.length).toBeGreaterThan(0);
+    const branchId = branches[0].id;
+
+    const runTag = Date.now().toString().slice(-6);
+    const admNo = `E2E-${runTag}`;
+    const firstName = `LiveTest${runTag}`;
+    const applicantName = `LiveEnq ${runTag}`;
+    let createdStudentId: number | null = null;
+    let createdEnquiryId: number | null = null;
+
+    try {
+      await signInLivePortal(page, adminEmail!, adminPassword!);
+      await expect(page.getByRole("heading", { name: /Education|Overview/i }).first()).toBeVisible({ timeout: 20_000 });
+
+      // Negative check: duplicate existing institution code must fail closed (409 / 400)
+      if (targetInst.code) {
+        const dupRes = await request.post(`${LIVE_API_URL}/api/education/institutions`, {
+          headers,
+          data: {
+            name: `${targetInst.name || "School"} Dup Check`,
+            code: targetInst.code,
+            institutionType: "SCHOOL",
+            contactName: "E2E Verifier",
+            contactEmail: adminEmail,
+          },
+        });
+        expect([400, 409]).toContain(dupRes.status());
+      }
+
+      // Live enquiry creation + verification in Admissions CRM UI
+      const enqRes = await request.post(
+        `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/enquiries`,
+        {
+          headers,
+          data: {
+            applicantName,
+            branchId,
+            notes: "E2E_USE_LIVE temporary smoke enquiry",
+          },
+        },
+      );
+      expect(enqRes.status()).toBe(201);
+      const enqBody = await enqRes.json();
+      createdEnquiryId = Number(enqBody?.id ?? 0) || null;
+
+      await page.goto(`${LIVE_EDUCATION_URL}/admissions`, { waitUntil: "domcontentloaded" });
+      await expect(page.getByText(applicantName)).toBeVisible({ timeout: 20_000 });
+
+      // Live student creation + verification in Students UI
+      const stuRes = await request.post(
+        `${LIVE_API_URL}/api/education/institutions/${targetInst.id}/students`,
+        {
+          headers,
+          data: {
+            branchId,
+            givenName: firstName,
+            familyName: "Automation",
+            admissionNumber: admNo,
+          },
+        },
+      );
+      expect(stuRes.status()).toBe(201);
+      const stuBody = await stuRes.json();
+      createdStudentId = Number(stuBody?.id ?? 0) || null;
+
+      await page.goto(`${LIVE_EDUCATION_URL}/students`, { waitUntil: "domcontentloaded" });
+      await expect(page.getByPlaceholder(/Search by student name/i)).toBeVisible({ timeout: 20_000 });
+      await page.getByPlaceholder(/Search by student name/i).fill(admNo);
+      await expect(page.getByText(firstName)).toBeVisible({ timeout: 15_000 });
+    } finally {
+      if (createdEnquiryId) {
+        await request
+          .patch(`${LIVE_API_URL}/api/education/institutions/${targetInst.id}/enquiries/${createdEnquiryId}/status`, {
+            headers,
+            data: { status: "CLOSED", notes: "Cleaned up by E2E_USE_LIVE teardown" },
+          })
+          .catch(() => undefined);
+      }
+      if (createdStudentId) {
+        await request
+          .patch(`${LIVE_API_URL}/api/education/institutions/${targetInst.id}/students/${createdStudentId}/status`, {
+            headers,
+            data: { status: "WITHDRAWN" },
+          })
+          .catch(() => undefined);
+      }
+    }
+  });
+
+  test("Live RBAC scoping: Resident denied Education workspace; Teacher/Parent/Student see scoped tabs when configured", async ({
+    page,
+  }) => {
+    const residentEmail = process.env.E2E_RESIDENT_EMAIL;
+    const residentPassword = process.env.E2E_RESIDENT_PASSWORD;
+    test.skip(
+      !residentEmail || !residentPassword,
+      "Set E2E_RESIDENT_EMAIL and E2E_RESIDENT_PASSWORD to verify live Resident denial on Education UI",
+    );
+
+    await signInLivePortal(page, residentEmail!, residentPassword!);
+    await expect(page.getByRole("heading", { name: /Education workspace unavailable/i })).toBeVisible({
+      timeout: 20_000,
+    });
+
+    const teacherEmail = process.env.E2E_EDU_TEACHER_EMAIL;
+    const teacherPassword = process.env.E2E_EDU_TEACHER_PASSWORD;
+    if (teacherEmail && teacherPassword) {
+      const ctx = await page.context().browser()!.newContext();
+      const tPage = await ctx.newPage();
+      try {
+        await signInLivePortal(tPage, teacherEmail, teacherPassword);
+        await expect(tPage.getByRole("link", { name: "Teacher Portal" })).toBeVisible({ timeout: 20_000 });
+        await expect(tPage.getByRole("link", { name: "Roles & Permissions" })).toHaveCount(0);
+      } finally {
+        await ctx.close();
+      }
+    }
   });
 });

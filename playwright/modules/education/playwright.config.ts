@@ -10,9 +10,12 @@ export default defineConfig({
   reporter: [["list"], ["html", { outputFolder: "../../../playwright-report/education", open: "never" }]],
   use: { trace: "on-first-retry", screenshot: "only-on-failure", video: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: [
-    viteWebServer("education"),
-    viteWebServer("super-admin"),
-    viteWebServer("resident"),
-  ],
+  webServer:
+    process.env.E2E_USE_LIVE === "1"
+      ? undefined
+      : [
+          viteWebServer("education"),
+          viteWebServer("super-admin"),
+          viteWebServer("resident"),
+        ],
 });

@@ -159,6 +159,21 @@ jobs:
           E2E_RESIDENT_PASSWORD: ${{ secrets.E2E_RESIDENT_PASSWORD }}
         run: corepack pnpm run test:education-live
 
+      - name: Run Education live mutations & teardown (E2E_USE_LIVE=1)
+        if: steps.live_cfg.outputs.has_url == 'true' && steps.live_cfg.outputs.has_rbac == 'true'
+        env:
+          E2E_USE_LIVE: "1"
+          E2E_EDUCATION_URL: ${{ vars.E2E_EDUCATION_URL || 'https://education.dev.manacommunityhub.com' }}
+          E2E_EDU_ADMIN_EMAIL: ${{ secrets.E2E_EDU_ADMIN_EMAIL }}
+          E2E_EDU_ADMIN_PASSWORD: ${{ secrets.E2E_EDU_ADMIN_PASSWORD }}
+          E2E_EDU_TEACHER_EMAIL: ${{ secrets.E2E_EDU_TEACHER_EMAIL }}
+          E2E_EDU_TEACHER_PASSWORD: ${{ secrets.E2E_EDU_TEACHER_PASSWORD }}
+          E2E_USER_A_EMAIL: ${{ secrets.E2E_USER_A_EMAIL }}
+          E2E_USER_A_PASSWORD: ${{ secrets.E2E_USER_A_PASSWORD }}
+          E2E_RESIDENT_EMAIL: ${{ secrets.E2E_RESIDENT_EMAIL }}
+          E2E_RESIDENT_PASSWORD: ${{ secrets.E2E_RESIDENT_PASSWORD }}
+        run: corepack pnpm run test:education
+
       - name: Generate traceability matrix
         run: corepack pnpm run test:traceability
 

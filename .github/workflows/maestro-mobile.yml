@@ -142,20 +142,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: |
-            set -euo pipefail
-            adb install -r /tmp/app.apk
-            if [ "$APP_ID" = "all" ]; then
-              maestro test mobile/maestro/flows/*-smoke.yaml --format junit --output maestro-junit.xml
-            else
-              maestro test "mobile/maestro/flows/${APP_ID}-smoke.yaml" --format junit --output maestro-junit.xml
-              if [ "$INCLUDE_MODULE" = "true" ]; then
-                for f in mobile/maestro/flows/${APP_ID}-*.yaml; do
-                  [ "$f" = "mobile/maestro/flows/${APP_ID}-smoke.yaml" ] && continue
-                  maestro test "$f"
-                done
-              fi
-            fi
+          script: bash playwright/scripts/run-maestro-android.sh
 
       - name: Upload Maestro report
         if: always() && steps.apk_cfg.outputs.ready == 'true'
