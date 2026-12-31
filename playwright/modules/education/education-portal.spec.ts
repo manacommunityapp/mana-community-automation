@@ -348,7 +348,7 @@ test.describe("School ERP Unmocked Live Mutations & Teardown (E2E_USE_LIVE=1) @e
         createdEnquiryId = Number(enqBody?.id ?? 0) || null;
 
         await page.goto(`${LIVE_EDUCATION_URL}/admissions`, { waitUntil: "domcontentloaded" });
-        await expect(page.getByText(applicantName)).toBeVisible({ timeout: 20_000 });
+        await expect(page.getByText(applicantName).first()).toBeVisible({ timeout: 20_000 });
 
         // Live student creation + verification in Students UI
         const stuRes = await api.post(
@@ -370,7 +370,7 @@ test.describe("School ERP Unmocked Live Mutations & Teardown (E2E_USE_LIVE=1) @e
         await page.goto(`${LIVE_EDUCATION_URL}/students`, { waitUntil: "domcontentloaded" });
         await expect(page.getByPlaceholder(/Search by student name/i)).toBeVisible({ timeout: 20_000 });
         await page.getByPlaceholder(/Search by student name/i).fill(admNo);
-        await expect(page.getByText(firstName)).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByText(firstName).first()).toBeVisible({ timeout: 15_000 });
       } finally {
         if (createdEnquiryId) {
           await api
