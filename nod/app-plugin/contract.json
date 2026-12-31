@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "appId": "mana-community",
+  "trustCheckPolicy": {
+    "financialThresholdInr": 25000,
+    "requireApprovalFor": [
+      "financialImpactInr >= 25000",
+      "broadcastsToCommunity",
+      "mutatesLegalOrKyc",
+      "isClinicalOrEmergency",
+      "isDestructive"
+    ],
+    "neverAutoExecute": [
+      "clinicalDiagnosis",
+      "gateBarrierOverride",
+      "emergencyDispatchDelay",
+      "productionDeploymentApproval",
+      "rawCredentialHandling"
+    ]
+  },
+  "tools": [
+    { "name": "mana_list_workflows", "risk": "LOW", "requiresApproval": false },
+    { "name": "mana_get_app_context", "risk": "LOW", "requiresApproval": false },
+    { "name": "mana_evaluate_trust_check", "risk": "LOW", "requiresApproval": false },
+    { "name": "mana_list_approvals", "risk": "LOW", "requiresApproval": false },
+    { "name": "mana_request_approval", "risk": "MEDIUM", "requiresApproval": false },
+    { "name": "mana_run_workflow", "risk": "DYNAMIC", "requiresApproval": "WHEN_TRUST_CHECK_TRIGGERS" },
+    { "name": "mana_resolve_approval", "risk": "HIGH", "requiresApproval": "HUMAN_REVIEWER" }
+  ]
+}
