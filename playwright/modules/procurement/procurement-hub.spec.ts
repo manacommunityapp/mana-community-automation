@@ -32,8 +32,12 @@ test.describe.serial("Mana Business & Procurement Hub E2E (Admin + Vendor + Resi
 
     // 1. Admin navigates to Procurement Hub
     await adminPage.goto(PORTAL_URLS.admin);
-    await adminPage.getByLabel("Community Admin navigation").getByRole("link", { name: "Procurement Hub" }).click();
-    await expect(adminPage.getByRole("heading", { name: "Mana Procurement Hub" })).toBeVisible();
+    const nav = adminPage.getByLabel("Primary navigation");
+    const filter = adminPage.getByLabel("Filter navigation menu");
+    await filter.fill("Procurement hub");
+    await nav.getByRole("link", { name: "Procurement hub" }).click();
+    await filter.fill("");
+    await expect(adminPage.getByRole("heading", { name: "Procurement hub" })).toBeVisible();
 
     // 2. Admin parses RFQ with Mana Buddy AI & publishes it
     await adminPage
@@ -53,25 +57,25 @@ test.describe.serial("Mana Business & Procurement Hub E2E (Admin + Vendor + Resi
     await expect(vendorPage.getByRole("heading", { name: "Society Procurement" })).toBeVisible();
     await expect(vendorPage.getByText("Monthly Cleaning & Floor Care Supply")).toBeVisible();
 
-    await vendorPage.getByPlaceholder(/Unit price ₹\//).fill("180");
+    await vendorPage.getByLabel(/Unit price for /).first().fill("180");
     await vendorPage.getByRole("button", { name: "Submit Quote" }).click();
     await expect(vendorPage.getByText("Quotation submitted.")).toBeVisible();
     await expect(vendorPage.getByText(/Submitted quote:/)).toBeVisible();
 
     // 4. Admin inspects quotes and awards the PO
     await adminPage.getByRole("button", { name: "Refresh" }).click();
-    await adminPage.getByRole("button", { name: "Quotes" }).first().click();
+    await adminPage.getByRole("button", { name: "Quotes", exact: true }).first().click();
     await expect(adminPage.getByText(/GreenClean Distributors/)).toBeVisible();
     await adminPage.getByRole("button", { name: "Award & Issue PO" }).click();
     await expect(adminPage.getByText("Quote awarded and Purchase Order issued.")).toBeVisible();
 
     // 5. Vendor refreshes and confirms the Purchase Order
     await vendorPage.getByRole("button", { name: "Refresh" }).click();
-    await vendorPage.getByRole("button", { name: /Purchase Orders/ }).click();
+    await vendorPage.getByRole("tab", { name: /Purchase Orders/ }).click();
     await expect(vendorPage.getByText(/PO-1-/)).toBeVisible();
     await vendorPage.getByRole("button", { name: "Confirm Order" }).click();
     await expect(vendorPage.getByText("Purchase order acknowledged.")).toBeVisible();
-    await expect(vendorPage.getByText("ACKNOWLEDGED", { exact: true })).toBeVisible();
+    await expect(vendorPage.getByText(/^ACKNOWLEDGED$/i)).toBeVisible();
 
     // 6. Admin records GRN (fulfilling PO) and records + pays Supplier Invoice
     await adminPage.getByRole("button", { name: /POs, GRN & Invoices/ }).click();
@@ -120,16 +124,16 @@ test.describe.serial("Mana Business & Procurement Hub E2E (Admin + Vendor + Resi
     // Vendor places bid and lowers it
     await vendorPage.goto(PORTAL_URLS.vendor);
     await vendorPage.getByRole("link", { name: "Society Procurement" }).click();
-    await vendorPage.getByRole("button", { name: /Auctions/ }).click();
+    await vendorPage.getByRole("tab", { name: /Auctions/ }).click();
     await expect(vendorPage.getByText("Corridor LED Retrofit")).toBeVisible();
 
     await vendorPage.getByPlaceholder("Total bid ₹").fill("12500");
-    await vendorPage.getByRole("button", { name: "Bid", exact: true }).click();
+    await vendorPage.getByRole("button", { name: "Place bid", exact: true }).click();
     await expect(vendorPage.getByText("Bid placed.")).toBeVisible();
     await expect(vendorPage.getByText("Rank #1")).toBeVisible();
 
     await vendorPage.getByPlaceholder("Total bid ₹").fill("11800");
-    await vendorPage.getByRole("button", { name: "Bid", exact: true }).click();
+    await vendorPage.getByRole("button", { name: "Place bid", exact: true }).click();
     await expect(vendorPage.getByText(/Lowest bid:.*11,800/)).toBeVisible();
 
     // Admin awards bid
@@ -202,18 +206,18 @@ test.describe.serial("Mana Business & Procurement Hub E2E (Admin + Vendor + Resi
     // 1. Vendor adds a product & replies to reliability feedback
     await vendorPage.goto(PORTAL_URLS.vendor);
     await vendorPage.getByRole("link", { name: "Society Procurement" }).click();
-    await vendorPage.getByRole("button", { name: /Catalogue/ }).click();
-    await vendorPage.getByPlaceholder("Product name *").fill("Microfiber Lobby Mop");
-    await vendorPage.getByPlaceholder("Wholesale price ₹ *").fill("240");
-    await vendorPage.getByRole("button", { name: "Add Product" }).click();
+    await vendorPage.getByRole("tab", { name: /Catalogue/ }).click();
+    await vendorPage.getByLabel("Product name *").fill("Microfiber Lobby Mop");
+    await vendorPage.getByLabel("Wholesale price (₹) *").fill("240");
+    await vendorPage.getByRole("button", { name: "Add to catalogue" }).click();
     await expect(vendorPage.getByText("Wholesale product added.")).toBeVisible();
     await expect(vendorPage.getByText("Microfiber Lobby Mop")).toBeVisible();
 
-    await vendorPage.getByRole("button", { name: /Reliability/ }).click();
+    await vendorPage.getByRole("tab", { name: /Reliability/ }).click();
     await vendorPage
-      .getByPlaceholder("Respond or clarify facts...")
+      .getByPlaceholder("Write supplier response…")
       .fill("Traffic diversion delayed truck; notified gate guard in advance.");
-    await vendorPage.getByRole("button", { name: "Reply" }).click();
+    await vendorPage.getByRole("button", { name: "Submit reply" }).click();
     await expect(vendorPage.getByText("Response saved.")).toBeVisible();
     await expect(
       vendorPage.getByText("Your reply: Traffic diversion delayed truck; notified gate guard in advance."),
@@ -287,9 +291,9 @@ test.describe.serial("Mana Business & Procurement Hub E2E (Admin + Vendor + Resi
     );
     await vendorPage.goto(PORTAL_URLS.vendor);
     await vendorPage.getByRole("link", { name: "Society Procurement" }).click();
-    await vendorPage.getByRole("button", { name: /Auctions/ }).click();
+    await vendorPage.getByRole("tab", { name: /Auctions/ }).click();
     await vendorPage.getByPlaceholder("Total bid ₹").first().fill("99999");
-    await vendorPage.getByRole("button", { name: "Bid", exact: true }).first().click();
+    await vendorPage.getByRole("button", { name: "Place bid", exact: true }).first().click();
     await expect(vendorPage.getByText("Bid must be strictly lower than current best bid")).toBeVisible();
 
     await adminCtx.close();

@@ -107,7 +107,11 @@ export async function attachVendorBackend(page: Page, state: VendorMockState): P
     }
     if (path === "/vendor/gst/invoices" && method === "GET") return route.fulfill({ status: 200, json: state.gstInvoices });
     if (path === "/vendor/gst/invoices" && method === "POST") {
-      const inv = { id: ++state.nextId, invoiceNumber: `GST-2026-${state.nextId}`, status: "ISSUED", ...body };
+      const linesTotal = Array.isArray(body?.lines)
+        ? body.lines.reduce((sum: number, l: any) => sum + Number(l.rate || 0) * Number(l.quantity || 1), 0)
+        : 0;
+      const totalAmount = body?.totalAmount ?? linesTotal;
+      const inv = { id: ++state.nextId, invoiceNumber: `GST-2026-${state.nextId}`, status: "ISSUED", ...body, totalAmount };
       state.gstInvoices.unshift(inv);
       return route.fulfill({ status: 201, json: inv });
     }

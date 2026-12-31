@@ -33,17 +33,19 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
     await attachEducationBackend(page, state);
 
     await page.goto(PORTAL_URLS.education);
-    await expect(page.getByRole("heading", { name: "Mana Education Portal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Institution Overview" })).toBeVisible();
 
     // Institutions + Branch + Verification
-    await page.getByRole("button", { name: "Manage institutions" }).click();
-    await expect(page.getByText("Mana Global School")).toBeVisible();
+    await page.getByRole("button", { name: "Switch institution" }).click();
+    await expect(page.getByRole("heading", { name: "Mana Global School" })).toBeVisible();
     await page.getByPlaceholder("Institution name").fill("Mana Tech Academy");
     await page.getByPlaceholder(/Institution code/).fill("MTA-2026");
     await page.getByPlaceholder("City").fill("Bengaluru");
+    await page.getByPlaceholder("Contact name").fill("Dr. Tech Principal");
+    await page.getByPlaceholder("Contact email").fill("mta@school.test");
     await page.getByRole("button", { name: "Create institution" }).click();
     await expect(page.getByText("Institution registered.")).toBeVisible();
-    await expect(page.getByText("Mana Tech Academy")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mana Tech Academy" })).toBeVisible();
 
     // Admissions CRM
     await page.getByRole("link", { name: "Admissions CRM" }).click();
@@ -52,20 +54,21 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
 
     // Students 360 + ID + Pickup OTP + Guardians/Documents/Medical/Promotions
     await page.getByRole("link", { name: "Students" }).click();
-    await expect(page.getByRole("heading", { name: "Student Directory & Admissions" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Students Directory" })).toBeVisible();
+    await page.getByRole("button", { name: "Enroll student" }).click();
     await page.getByPlaceholder("First name").fill("Ananya");
     await page.getByPlaceholder("Last name").fill("Iyer");
     await page.getByPlaceholder("Admission number").fill("ADM-2026-9");
     await page.getByRole("button", { name: "Add student" }).click();
-    await expect(page.getByText("Student enrolled.")).toBeVisible();
+    await expect(page.getByText("Student added. Admit them to a section next.")).toBeVisible();
     await page.getByRole("button", { name: "Guardians" }).click();
     await expect(page.getByText("Suresh Verma")).toBeVisible();
     await page.getByRole("button", { name: "Documents" }).click();
-    await expect(page.getByText("Birth Certificate (BIRTH_CERTIFICATE)")).toBeVisible();
+    await expect(page.getByText(/BIRTH CERTIFICATE · version/)).toBeVisible();
 
     // Academics CRUD
     await page.getByRole("link", { name: "Academics & Courses" }).click();
-    await expect(page.getByText("Applied Physics")).toBeVisible();
+    await expect(page.getByText("Applied Physics").first()).toBeVisible();
 
     // Attendance & Devices
     await page.getByRole("link", { name: "Attendance & Devices" }).click();
@@ -113,16 +116,18 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
     await attachEducationBackend(page, state, ACCOUNTANT_USER);
 
     await page.goto(PORTAL_URLS.education);
-    await page.getByRole("button", { name: "Manage institutions" }).click();
+    await page.getByRole("button", { name: "Switch institution" }).click();
     await page.getByRole("link", { name: "Fees & Finance" }).click();
     await expect(page.getByRole("heading", { name: /Fees, Billing, Scholarships & Ledger/ })).toBeVisible();
+    await page.getByLabel("Receipt or transaction reference").fill("UTR-2026-8812");
     await page.getByRole("button", { name: "Record Payment" }).first().click();
-    await expect(page.getByText("Payment recorded.")).toBeVisible();
+    await expect(page.getByText(/Payment of INR .* recorded\./)).toBeVisible();
 
     await page.getByRole("link", { name: "HR & Payroll" }).click();
     await page.getByRole("button", { name: "Payroll Runs" }).click();
     await page.getByRole("button", { name: "Approve" }).click();
     await expect(page.getByText("Payroll run approved.")).toBeVisible();
+    await page.getByLabel("Payment reference").fill("PAY-SAL-2026-12");
     await page.getByRole("button", { name: "Mark Paid" }).click();
     await expect(page.getByText("Payroll run marked paid.")).toBeVisible();
   });
@@ -132,7 +137,7 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
     await attachEducationBackend(page, state, TEACHER_USER);
 
     await page.goto(PORTAL_URLS.education);
-    await page.getByRole("button", { name: "Manage institutions" }).click();
+    await page.getByRole("button", { name: "Switch institution" }).click();
     await page.getByRole("link", { name: "Teacher Portal" }).click();
     await expect(page.getByRole("heading", { name: "Mana Teacher Portal" })).toBeVisible();
     await page.getByPlaceholder(/Diary title/).fill("Science Lab Prep");
@@ -171,7 +176,7 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
 
     await page.goto(`${PORTAL_URLS["super-admin"]}/education`);
     await expect(page.getByRole("heading", { name: "Education Super Admin & Multi-School SaaS" })).toBeVisible();
-    await expect(page.getByText("Mana Global School")).toBeVisible();
+    await expect(page.getByText(/Mana Global School/).first()).toBeVisible();
 
     await page.getByRole("button", { name: "Verification Queue" }).click();
     await page.getByRole("button", { name: "Approve" }).click();
@@ -188,7 +193,7 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
     await expect(page.getByText("Surveys & Feedback")).toBeVisible();
 
     await page.getByRole("button", { name: "Education Subscriptions" }).click();
-    await expect(page.getByText("Mana Global School")).toBeVisible();
+    await expect(page.getByText(/Mana Global School/).first()).toBeVisible();
   });
 
   test("negative: duplicate institution 409 error and unauthorized resident denied", async ({ page }) => {
@@ -201,9 +206,11 @@ test.describe("School ERP End-to-End (All Roles — Mocked)", () => {
     );
 
     await page.goto(PORTAL_URLS.education);
-    await page.getByRole("button", { name: "Manage institutions" }).click();
+    await page.getByRole("button", { name: "Switch institution" }).click();
     await page.getByPlaceholder("Institution name").fill("Mana Global School Duplicate");
     await page.getByPlaceholder(/Institution code/).fill("MGS-01");
+    await page.getByPlaceholder("Contact name").fill("Dr. Test");
+    await page.getByPlaceholder("Contact email").fill("dup@school.test");
     await page.getByRole("button", { name: "Create institution" }).click();
     await expect(page.getByText("Institution code already exists")).toBeVisible();
 

@@ -63,9 +63,9 @@ const RESIDENT_DEFAULT_PERMISSIONS = [
 ];
 
 const DENIED_HEADING_RE =
-  /workspace unavailable|portal unavailable|access unavailable|access denied|unauthorized/i;
+  /workspace unavailable|portal unavailable|access unavailable|access denied|unauthorized|provider portal access required/i;
 const SIGN_IN_HEADING_RE = /sign in to mana/i;
-const SESSION_ERROR_RE = /could not verify your session/i;
+const SESSION_ERROR_RE = /could not verify your session|session check failed|unable to verify session/i;
 
 function makeUser(
   role: string,
@@ -479,7 +479,7 @@ test.describe("All 10 Portals × All Roles — Positive & Negative Matrix @rbac 
         page.getByRole("heading", { name: SESSION_ERROR_RE }),
         `500 session error screen missing on ${portal}`,
       ).toBeVisible();
-      await expect(page.getByRole("button", { name: /Try again/i })).toBeVisible();
+      await expect(page.getByRole("button", { name: /Try again|Retry connection|Retry verification/i })).toBeVisible();
     }
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join(" | ")}`).toEqual([]);
@@ -562,14 +562,14 @@ test.describe("All 10 Portals × All Roles — Positive & Negative Matrix @rbac 
     await mockUser(page, makeUser("COMMUNITY_ADMIN", { communityId: null, communityName: null }));
     await page.goto(PORTAL_URLS["community-admin"]);
     await expect(
-      page.getByRole("heading", { name: /No community workspace found|workspace unavailable/i }),
+      page.getByRole("heading", { name: /No community workspace found|No community assigned|workspace unavailable/i }),
       "COMMUNITY_ADMIN without community must be blocked on community-admin",
     ).toBeVisible();
 
     await mockUser(page, makeUser("ADMIN", { communityId: null, communityName: null }));
     await page.goto(PORTAL_URLS.healthcare);
     await expect(
-      page.getByRole("heading", { name: /No community workspace found|workspace unavailable/i }),
+      page.getByRole("heading", { name: /No community workspace found|No community assigned|workspace unavailable/i }),
       "ADMIN without community must be blocked on healthcare",
     ).toBeVisible();
 

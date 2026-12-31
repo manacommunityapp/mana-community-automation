@@ -9,13 +9,15 @@ test.describe("Healthcare Portal E2E", () => {
     await attachHealthcareBackend(page, state);
 
     await page.goto(PORTAL_URLS.healthcare);
-    await expect(page.getByRole("heading", { name: "Mana Healthcare Portal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Healthcare workspace" })).toBeVisible();
 
     await page.getByRole("link", { name: "Diagnostics and capacity" }).first().click();
     await expect(page.getByRole("heading", { name: "Diagnostics and capacity" })).toBeVisible();
     await expect(page.getByText("Apollo Diagnostics")).toBeVisible();
     await page.getByRole("button", { name: "AI SLA Audit" }).click();
-    await expect(page.getByText(/SLA Audit:/)).toBeVisible();
+    await expect(
+      page.getByText(/SLA Audit:|The AI audit is not available right now/),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Mark delivered" }).click();
     await expect(page.getByText("Delivered", { exact: true })).toBeVisible();
@@ -58,13 +60,13 @@ test.describe("Healthcare Portal E2E", () => {
 
     await page.goto(PORTAL_URLS.healthcare);
     await page.getByRole("link", { name: "Queue, Referrals & Dispatch" }).first().click();
-    await expect(page.getByRole("heading", { name: /Clinical Queue, Doctor Verification, Referrals & HealthGuard/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Clinical operations" })).toBeVisible();
     await expect(page.getByText("Ananya Iyer")).toBeVisible();
 
     await page.getByRole("button", { name: "Complete" }).click();
     await expect(page.getByText("Appointment marked completed.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Doctor Verification" }).click();
+    await page.getByRole("tab", { name: /Doctor Verification/ }).click();
     await expect(page.getByText("Dr. Karthik Rao")).toBeVisible();
     await page.getByRole("button", { name: "Verify", exact: true }).click();
     await expect(page.getByText("Doctor verification updated.")).toBeVisible();

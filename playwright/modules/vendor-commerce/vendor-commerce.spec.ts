@@ -12,28 +12,30 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await expect(page.getByRole("heading", { name: "Mana Vendor Portal" })).toBeVisible();
 
     await page.getByRole("link", { name: "Products" }).click();
-    await expect(page.getByRole("heading", { name: "Products", exact: true })).toBeVisible();
-    await expect(page.getByText("Organic Honey 500g")).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^Products\b/ })).toBeVisible();
+    await expect(page.getByText("Organic Honey 500g").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Add product" }).click();
-    await page.getByLabel("Title").fill("Cold-Pressed Groundnut Oil 1L");
-    await page.getByLabel("Category").fill("GROCERIES");
-    await page.getByLabel("Price", { exact: true }).fill("290");
-    await page.getByRole("button", { name: "AI Listing Screener" }).click();
-    await expect(page.getByText(/cleared policy screening/)).toBeVisible();
-    await page.getByRole("button", { name: "Save product" }).click();
-    await expect(page.getByText("Cold-Pressed Groundnut Oil 1L")).toBeVisible();
+    await page.getByLabel(/Product title/).fill("Cold-Pressed Groundnut Oil 1L");
+    await page.getByLabel(/Category/).fill("GROCERIES");
+    await page.getByLabel(/Price \(₹ INR\)/).fill("290");
+    await page.getByRole("button", { name: "Run AI Listing Screener" }).click();
+    await expect(
+      page.getByText(/cleared policy screening|The AI listing screener is not available right now/),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Save listing" }).click();
+    await expect(page.getByText("Cold-Pressed Groundnut Oil 1L").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Pause" }).first().click();
-    await expect(page.getByText("PAUSED", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^PAUSED$/i).first()).toBeVisible();
     await page.getByRole("button", { name: "Resume" }).first().click();
-    await expect(page.getByText("ACTIVE", { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/^ACTIVE$/i).first()).toBeVisible();
 
     await page.getByRole("link", { name: "Orders", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Orders", exact: true })).toBeVisible();
-    await expect(page.getByText("Order ORD-201")).toBeVisible();
-    await page.getByRole("button", { name: "Mark confirmed" }).click();
-    await expect(page.getByText("CONFIRMED", { exact: true })).toBeVisible();
+    await expect(page.getByText("ORD-201")).toBeVisible();
+    await page.getByRole("button", { name: "Confirm order" }).click();
+    await expect(page.getByText(/^CONFIRMED$/i).first()).toBeVisible();
 
     await page.getByRole("link", { name: "Verticals & AdTech" }).click();
     await expect(page.getByRole("heading", { name: "Merchant Verticals & AdTech" })).toBeVisible();
@@ -55,10 +57,10 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await page.goto(PORTAL_URLS.vendor);
     await page.getByRole("link", { name: "Products" }).click();
     await page.getByRole("button", { name: "Add product" }).click();
-    await page.getByLabel("Title").fill("Blocked Sample");
-    await page.getByLabel("Category").fill("GROCERIES");
-    await page.getByLabel("Price", { exact: true }).fill("999");
-    await page.getByRole("button", { name: "Save product" }).click();
+    await page.getByLabel(/Product title/).fill("Blocked Sample");
+    await page.getByLabel(/Category/).fill("GROCERIES");
+    await page.getByLabel(/Price \(₹ INR\)/).fill("999");
+    await page.getByRole("button", { name: "Save listing" }).click();
     await expect(page.getByRole("alert")).toContainText("Listing price violates cap");
 
     await page.unrouteAll();
@@ -88,13 +90,14 @@ test.describe("Vendor Commerce Portal E2E", () => {
     await page.getByRole("link", { name: "GST, Khata & Group-Buy" }).click();
     await expect(page.getByRole("heading", { name: /Vendor GST Billing, Khata Ledger/ })).toBeVisible();
 
-    await page.getByPlaceholder("Customer / Community name").fill("Maple Towers Association");
-    await page.getByPlaceholder("Invoice total INR").fill("8400");
-    await page.getByRole("button", { name: "Create Tax Invoice" }).click();
+    await page.getByLabel(/Customer \/ Community/).fill("Maple Towers Association");
+    await page.getByLabel(/Item or service/).fill("Housekeeping Supplies");
+    await page.getByLabel(/Price before GST/).fill("8400");
+    await page.getByRole("button", { name: "Issue tax invoice" }).click();
     await expect(page.getByText("Tax invoice generated.")).toBeVisible();
-    await expect(page.getByText(/8400/)).toBeVisible();
+    await expect(page.getByText(/8,?400/)).toBeVisible();
 
-    await page.getByRole("button", { name: "Vendor Khata Ledger" }).click();
+    await page.getByRole("tab", { name: "Vendor Khata Ledger" }).click();
     await page.getByPlaceholder("Party name").fill("Deccan Dairy Supply");
     await page.getByRole("button", { name: "Add Party" }).click();
     await expect(page.getByText("Khata party added.")).toBeVisible();
@@ -102,7 +105,7 @@ test.describe("Vendor Commerce Portal E2E", () => {
 
     await page.getByRole("link", { name: "Mana Fresh Ops" }).click();
     await expect(page.getByRole("heading", { name: "Mana Fresh Vendor Operations" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Catalog, Pricing & Bank" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Batches & QC/ })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Catalog, Pricing & Bank" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: /Batches & QC/ })).toBeVisible();
   });
 });

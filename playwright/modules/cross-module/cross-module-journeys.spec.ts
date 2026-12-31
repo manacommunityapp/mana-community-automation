@@ -44,13 +44,11 @@ test.describe("Cross-Module Multi-Role Journeys @integration @critical @regressi
 
       // Step 1: Admin publishes notice via portal navigation
       await adminPage.goto(PORTAL_URLS["community-admin"]);
-      await adminPage.getByLabel("Community Admin navigation").getByRole("link", { name: "Announcements" }).click();
-      await expect(adminPage.getByRole("heading", { name: "Community Announcements" })).toBeVisible();
-      await adminPage.getByPlaceholder("Announcement title").fill("Lift A Cable Replacement");
-      await adminPage
-        .getByPlaceholder("Details for residents...")
-        .fill("Tower A Lift 1 closed 10:00–14:00 IST tomorrow.");
-      await adminPage.getByRole("button", { name: "Publish announcement" }).click();
+      await adminPage.getByLabel("Primary navigation").getByRole("link", { name: "Announcements" }).click();
+      await expect(adminPage.getByRole("heading", { name: "Governance & announcements" })).toBeVisible();
+      await adminPage.getByLabel("Title").fill("Lift A Cable Replacement");
+      await adminPage.getByLabel("Text").fill("Tower A Lift 1 closed 10:00–14:00 IST tomorrow.");
+      await adminPage.getByRole("button", { name: "Publish notice" }).click();
       await expect(adminPage.getByText("Announcement published.")).toBeVisible();
       expect(sharedNotices).toHaveLength(1);
       sharedNotices[0].requiresAcknowledgement = true;
@@ -100,8 +98,12 @@ test.describe("Cross-Module Multi-Role Journeys @integration @critical @regressi
 
       // Step 2: Admin inspects Complaints queue and finds the exact resident ticket
       await adminPage.goto(PORTAL_URLS["community-admin"]);
-      await adminPage.getByLabel("Community Admin navigation").getByRole("link", { name: "Complaints" }).click();
-      await expect(adminPage.getByRole("heading", { name: "Complaints" })).toBeVisible();
+      const nav = adminPage.getByLabel("Primary navigation");
+      const filter = adminPage.getByLabel("Filter navigation menu");
+      await filter.fill("Complaints");
+      await nav.getByRole("link", { name: "Complaints" }).click();
+      await filter.fill("");
+      await expect(adminPage.getByRole("heading", { name: "Complaints queue" })).toBeVisible();
       await expect(adminPage.getByText("Generator exhaust vibration Block C")).toBeVisible();
     } finally {
       await residentCtx.close();

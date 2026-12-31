@@ -99,10 +99,34 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
     if (path === "/governance/meetings") {
       return route.fulfill({ status: 200, json: [] });
     }
-    if (path.startsWith("/helpdesk")) {
+    if (/^\/helpdesk\/\d+$/.test(path) && method === "GET") {
+      const id = Number(path.split("/").pop());
+      const item = state.complaints.find((c) => c.id === id) ?? state.complaints[0];
+      return route.fulfill({
+        status: 200,
+        json: {
+          ...item,
+          description: item?.description ?? "Intercom stops working intermittently.",
+          raisedByName: item?.residentName ?? "Kiran Verma",
+          status: item?.status ?? "OPEN",
+        },
+      });
+    }
+    if (path === "/helpdesk" && method === "GET") {
       return route.fulfill({
         status: 200,
         json: { content: state.complaints, totalElements: state.complaints.length, totalPages: 1, number: 0, size: 20 },
+      });
+    }
+    if (path === "/expenses/approval-steps" && method === "GET") {
+      return route.fulfill({
+        status: 200,
+        json: {
+          steps: ["COMMUNITY_ADMIN"],
+          autoApproveBelow: 1000,
+          roles: [{ role: "COMMUNITY_ADMIN", people: 2 }],
+          mayChange: true,
+        },
       });
     }
     if (path.includes("/members") || path.startsWith("/communities/1/members")) {
@@ -214,6 +238,7 @@ export async function attachCommunityAdminBackend(page: Page, state: CommunityAd
     if (path === "/governance/elections" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, totalVotes: 0, status: "OPEN" } });
     if (path === "/governance/bylaws" && method === "GET") return route.fulfill({ status: 200, json: { version: 3, content: "Quiet hours after 10 PM." } });
     if (path === "/cfbos/billing/runs/generate" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "GENERATED" } });
+    if (path === "/finance/cheques" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "PENDING" } });
     if (path === "/v1/generator-maintenance/generators" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "DG-Set 500kVA", fuelLevelPercent: 86, status: "STANDBY" }] });
     if (path === "/projects" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, status: "PLANNED" } });
     if (path === "/events/venues" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "Clubhouse Auditorium", capacity: 250 }] });

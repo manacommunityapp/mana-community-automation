@@ -107,7 +107,7 @@ test.describe("Portal RBAC Denial Matrix @rbac @critical", () => {
       await page.goto(url);
       await expect(
         page.getByRole("heading", {
-          name: /Workspace unavailable|Vendor workspace unavailable|Platform workspace unavailable|Workforce portal unavailable|Access unavailable|Access Denied|Unauthorized|Sign in/i,
+          name: /Workspace unavailable|Vendor workspace unavailable|Platform workspace unavailable|Workforce portal unavailable|Access unavailable|Access Denied|Unauthorized|Provider portal access required|Sign in/i,
         }),
         `Expected denial screen for resident at ${url}`,
       ).toBeVisible();

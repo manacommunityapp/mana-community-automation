@@ -313,6 +313,7 @@ export async function attachResidentBackend(page: Page, state: ResidentMockState
     if (path === "/group-buying/deals" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, title: "Organic Basmati 25kg", dealPrice: 2150, targetQuantity: 20 }] });
     if (path === "/group-buying/demand" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body, upvotes: 1 } });
     if (path === "/v1/personal-finance/dashboard" && method === "GET") return route.fulfill({ status: 200, json: { netWorth: 485000 } });
+    if (path === "/v1/personal-finance/accounts" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, name: "HDFC Savings", bankName: "HDFC Bank" }] });
     if (path === "/v1/gold/price" && method === "GET") return route.fulfill({ status: 200, json: { pricePerGram: 7850 } });
     if (path === "/v1/personal-finance/transactions" && method === "POST") return route.fulfill({ status: 201, json: { id: ++state.nextId, ...body } });
     if (path === "/commute/rides" && method === "GET") return route.fulfill({ status: 200, json: [{ id: 1, origin: "Oakridge Main Gate", destination: "Hitec City", availableSeats: 3, driverName: "Rohan" }] });

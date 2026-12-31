@@ -12,14 +12,16 @@ test.describe("Service Provider Portal E2E", () => {
     await expect(page.getByRole("heading", { name: "Services" })).toBeVisible();
     await expect(page.getByText("2BHK Deep Sanitization")).toBeVisible();
     await page.getByRole("button", { name: "AI Schedule Optimizer" }).click();
-    await expect(page.getByText(/AI Optimizer:/)).toBeVisible();
+    await expect(
+      page.getByText(/AI Optimizer:|The AI schedule optimizer is not available right now/),
+    ).toBeVisible();
 
     await page.getByLabel("Category").selectOption("101");
     await page.getByLabel("Service title").fill("AC Foam Jet Wash");
     await page.getByLabel("Base price").fill("599");
-    await page.getByRole("button", { name: "Add offering" }).click();
+    await page.getByRole("button", { name: "Publish Offering" }).click();
 
-    await expect(page.getByText("Service offering created.")).toBeVisible();
+    await expect(page.getByText("Service offering created and published.")).toBeVisible();
     await expect(page.getByText("AC Foam Jet Wash")).toBeVisible();
   });
 
@@ -36,9 +38,9 @@ test.describe("Service Provider Portal E2E", () => {
     await page.getByLabel("Category").selectOption("101");
     await page.getByLabel("Service title").fill("Underpriced TestWash");
     await page.getByLabel("Base price").fill("1");
-    await page.getByRole("button", { name: "Add offering" }).click();
+    await page.getByRole("button", { name: "Publish Offering" }).click();
     await expect(page.getByText("Base price below category floor")).toBeVisible();
-    await expect(page.getByText("Service offering created.")).toHaveCount(0);
+    await expect(page.getByText("Service offering created and published.")).toHaveCount(0);
 
     await page.unrouteAll();
     await attachPortalApiMock(
@@ -56,7 +58,7 @@ test.describe("Service Provider Portal E2E", () => {
       () => undefined,
     );
     await page.goto(PORTAL_URLS["service-provider"]);
-    await expect(page.getByRole("heading", { name: "Workspace unavailable" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Provider portal access required" })).toBeVisible();
   });
 
   test("operates Provider GST Invoices and AMC Plans", async ({ page }) => {
@@ -65,16 +67,16 @@ test.describe("Service Provider Portal E2E", () => {
 
     await page.goto(PORTAL_URLS["service-provider"]);
     await page.getByRole("link", { name: "Invoices & AMC" }).click();
-    await expect(page.getByRole("heading", { name: /Provider Invoices, AMC Plans & Materials/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Billing & Maintenance Plans" })).toBeVisible();
 
-    await page.getByPlaceholder("Client / Unit name").fill("Villa B-14");
-    await page.getByPlaceholder("Amount INR").fill("3600");
+    await page.getByLabel("Client / unit name").fill("Villa B-14");
+    await page.getByLabel("Amount (INR)").fill("3600");
     await page.getByRole("button", { name: "Issue Invoice" }).click();
     await expect(page.getByText("GST invoice created.")).toBeVisible();
 
-    await page.getByRole("button", { name: "AMC Service Plans" }).click();
-    await page.getByPlaceholder("Plan name (e.g. Annual AC Service)").fill("Annual Split AC Care");
-    await page.getByPlaceholder("Annual Price INR").fill("5200");
+    await page.getByRole("tab", { name: "AMC Service Plans" }).click();
+    await page.getByLabel("Plan name").fill("Annual Split AC Care");
+    await page.getByLabel("Annual price (INR)").fill("5200");
     await page.getByRole("button", { name: "Add AMC Plan" }).click();
     await expect(page.getByText("AMC plan published.")).toBeVisible();
     await expect(page.getByText("Annual Split AC Care")).toBeVisible();

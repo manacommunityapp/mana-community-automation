@@ -11,14 +11,14 @@ test.describe("Operations & Gate Management E2E", () => {
     await page.goto(PORTAL_URLS.operations);
     await page.getByRole("link", { name: "Visitor Entry" }).click();
     await expect(page.getByRole("heading", { name: "Visitor entry" })).toBeVisible();
-    await expect(page.getByText("Plumber Ganesh")).toBeVisible();
+    await expect(page.getByText("Plumber Ganesh").first()).toBeVisible();
 
     await page.getByLabel("Visitor name").fill("Technician Suman");
     await page.getByLabel("Flat number").fill("C-401");
     await page.getByLabel("Purpose").fill("Broadband repair");
     await page.getByRole("button", { name: "Record entry" }).click();
     await expect(page.getByText(/Entry recorded/)).toBeVisible();
-    await expect(page.getByText("Technician Suman")).toBeVisible();
+    await expect(page.getByText("Technician Suman").first()).toBeVisible();
 
     await page.getByRole("button", { name: "Check out" }).first().click();
     await expect(page.getByText(/checked out\./)).toBeVisible();
@@ -52,6 +52,9 @@ test.describe("Operations & Gate Management E2E", () => {
     await expect(page.getByText("Watchlist entry added.")).toBeVisible();
     await expect(page.getByText("Tailgate Suspect")).toBeVisible();
 
+    await page.getByPlaceholder("Resident's name").fill("Aarav");
+    await page.getByRole("button", { name: "Find" }).click();
+    await page.getByLabel("Card holder").selectOption("1001");
     await page.getByPlaceholder("Card # (e.g. RFID-901)").fill("RFID-905");
     await page.getByPlaceholder("Flat (e.g. A-204)").fill("C-302");
     await page.getByRole("button", { name: "Issue card" }).click();
@@ -144,6 +147,7 @@ test.describe("Operations & Gate Management E2E", () => {
     await page.getByRole("link", { name: "Intercom, Displays & Crew" }).click();
     await expect(page.getByRole("heading", { name: /Intercom Console, Lobby Terminals & Bus Crew Mode/ })).toBeVisible();
     await page.getByPlaceholder("Flat number (e.g. A-402)").fill("A-402");
+    await page.getByPlaceholder("Visitor's name").fill("Guest Rohan");
     await page.getByRole("button", { name: "Call Flat" }).click();
     await expect(page.getByText("Intercom call initiated.")).toBeVisible();
     await page.getByRole("button", { name: "Test OEM Wakeup Matrix" }).click();

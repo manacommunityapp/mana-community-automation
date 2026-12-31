@@ -110,26 +110,29 @@ test.describe("Super Admin Platform Control E2E", () => {
 
     await page.goto(PORTAL_URLS["super-admin"]);
     await page.getByRole("link", { name: "Provisioning, Comms & DPDP" }).click();
-    await expect(page.getByRole("heading", { name: /Platform Provisioning, Comms, Automation, DPDP & Partner APIs/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Provisioning, Comms & DPDP Compliance" })).toBeVisible();
 
     await page.getByPlaceholder("Community display name").fill("Serene Hills Villas");
-    await page.getByPlaceholder("Slug / tenant code").fill("serene-hills");
+    await page.getByPlaceholder("Invite code (optional)").fill("serene-hills");
     await page.getByRole("button", { name: "Provision Community" }).click();
     await expect(page.getByText("Community tenant provisioned.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Email Templates & SMS Gateway" }).click();
-    await page.getByPlaceholder("Template key").fill("VISITOR_CHECKIN");
+    await page.getByRole("tab", { name: "Email & SMS Ops" }).click();
+    await page.getByPlaceholder("Community ID").fill("1");
+    await page.getByPlaceholder("Template name").fill("VISITOR_CHECKIN");
     await page.getByPlaceholder("Email subject").fill("Visitor Arrived");
+    await page.getByLabel("Email text").fill("<p>Visitor has arrived.</p>");
     await page.getByRole("button", { name: "Create Template" }).click();
     await expect(page.getByText("Template saved.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Automation & DPDP Rights" }).click();
+    await page.getByRole("tab", { name: /Automation & DPDP/ }).click();
     await page.getByRole("button", { name: "Process" }).first().click();
     await expect(page.getByText("Data rights request processed.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Partner Keys & Central Finance" }).click();
-    await page.getByRole("button", { name: "Rotate Keys" }).click();
-    await expect(page.getByText("Partner key rotation initiated.")).toBeVisible();
+    await page.getByRole("tab", { name: "Partner Keys & Central Finance" }).click();
+    await page.getByPlaceholder("Partner ID").fill("partner-webhook-1");
+    await page.getByRole("button", { name: "Rotate key" }).click();
+    await expect(page.getByText("New partner key issued.")).toBeVisible();
 
     await page.getByRole("link", { name: "Mana Fresh Hub" }).click();
     await expect(page.getByRole("heading", { name: "Mana Fresh Platform Control" })).toBeVisible();
@@ -142,22 +145,22 @@ test.describe("Super Admin Platform Control E2E", () => {
     await page.goto(PORTAL_URLS["super-admin"]);
 
     await page.getByRole("link", { name: "Directory & Committees" }).click();
-    await expect(page.getByRole("heading", { name: "Leaders, Contacts & Committee Directory" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Directory & Committees" })).toBeVisible();
 
     await page.getByRole("link", { name: "Email Builder & Logs" }).click();
     await expect(page.getByRole("heading", { name: "Email Builder & Delivery Logs" })).toBeVisible();
 
     await page.getByRole("link", { name: "Pilot KPIs" }).click();
-    await expect(page.getByRole("heading", { name: "Community-Scoped Pilot KPIs" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pilot KPIs" })).toBeVisible();
 
     await page.getByRole("link", { name: "Payment Settings & Analytics" }).click();
-    await expect(page.getByRole("heading", { name: "Payment Settings & Community Analytics" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Payment Settings & Analytics" })).toBeVisible();
 
     await page.getByRole("link", { name: "Sports Meta & Jewellery" }).click();
-    await expect(page.getByRole("heading", { name: "Sports Metadata & Jewellery Vendors Admin" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sports & Jewellery" })).toBeVisible();
 
     await page.getByRole("link", { name: "Client Migration" }).click();
-    await expect(page.getByRole("heading", { name: "Client Data Migration Workspace" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Client Migration Workspace" })).toBeVisible();
 
     await page.getByRole("link", { name: "Analytics Hub" }).click();
     await expect(page.getByRole("group", { name: "Dashboard mode" })).toBeVisible();

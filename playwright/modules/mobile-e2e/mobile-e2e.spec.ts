@@ -684,11 +684,18 @@ test.describe("Mobile Automation Integrity & Expo-Web E2E (All 10 Apps)", () => 
       ]) {
         await page.setViewportSize(viewport);
         await page.goto(ctx.url);
+        await page.evaluate(() => {
+          localStorage.clear();
+          sessionStorage.clear();
+        });
+        await page.reload();
         await expect(page.getByText("Mana Community").first()).toBeVisible();
+        await page.getByText("Sign In to Existing Account").click();
+        await expect(page.getByText("Welcome back")).toBeVisible();
         await submitMobileLogin(page, "resident.device@portal.test", "DemoPass123!");
-        await expect(page.getByText("Home").first()).toBeVisible();
+        await expect(page.getByText("Safety & Help")).toBeVisible();
         await page.goto(`${ctx.url}/emergency`);
-        await expect(page.getByText(/Emergency|SOS/).first()).toBeVisible();
+        await expect(page.getByText(/Emergency|SOS/).last()).toBeVisible();
       }
       expect(ctx.pageErrors).toEqual([]);
     } finally {

@@ -21,7 +21,11 @@ test.describe.serial("CPOS Property CRM End-to-End Suite", () => {
     await attachCrmBackend(page, state);
 
     await page.goto(CRM_ADMIN_URL);
-    await page.getByLabel("Community Admin navigation").getByRole("link", { name: "Property CRM" }).click();
+    const nav = page.getByLabel("Primary navigation");
+    const filter = page.getByLabel("Filter navigation menu");
+    await filter.fill("Property CRM");
+    await nav.getByRole("link", { name: "Property CRM" }).click();
+    await filter.fill("");
     await expect(page.getByRole("heading", { name: "CPOS Sales & Rental CRM" })).toBeVisible();
     await expect(page.getByText("Meera Kapoor")).toBeVisible();
 

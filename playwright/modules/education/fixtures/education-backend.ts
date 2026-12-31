@@ -149,7 +149,7 @@ export function createInitialEducationState(): EducationMockState {
     courses: [{ id: 1, name: "Applied Physics", code: "PHY-101" }],
     students: [{ id: 10, fullName: "Rohan Verma", full_name: "Rohan Verma", admissionNumber: "ADM-010", status: "ACTIVE", institution_name: "Mana Global School" }],
     enquiries: [{ id: 1, applicant_name: "Meera Nair", guardian_name: "Rajesh Nair", contact_phone: "9876543210", target_grade: "Grade 5", status: "NEW" }],
-    guardians: [{ id: 1, name: "Suresh Verma", relationship: "FATHER", phone: "9876500001" }],
+    guardians: [{ id: 1, name: "Suresh Verma", guardian_name: "Suresh Verma", relationship: "FATHER", phone: "9876500001", guardian_phone: "9876500001", status: "ACTIVE" }],
     documents: [{ id: 1, title: "Birth Certificate", document_type: "BIRTH_CERTIFICATE", status: "PENDING" }],
     medical: { blood_group: "O+", allergies: "None" },
     promotions: [],

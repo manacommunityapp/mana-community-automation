@@ -88,6 +88,9 @@ export async function attachOperationsBackend(page: Page, state: OperationsMockS
       state.watchlist.unshift(entry);
       return route.fulfill({ status: 201, json: entry });
     }
+    if (path === "/users/search" && method === "GET") {
+      return route.fulfill({ status: 200, json: [{ id: 1001, fullName: "Aarav Sharma", flatNo: "C-302" }] });
+    }
     if (path === "/access/cards" && method === "GET") return route.fulfill({ status: 200, json: state.cards });
     if (path === "/access/cards" && method === "POST") {
       const card = { id: ++state.nextId, ...body, status: "ACTIVE" };

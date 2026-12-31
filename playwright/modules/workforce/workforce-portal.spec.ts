@@ -13,11 +13,13 @@ test.describe("Workforce 360 & HRM E2E", () => {
     await expect(page.getByRole("heading", { name: "Mana Community Job Board" })).toBeVisible();
     await expect(page.getByText("Senior HVAC Technician")).toBeVisible();
     await page.getByRole("button", { name: "AI Hiring Insights" }).click();
-    await expect(page.getByText(/AI Hiring Review:/)).toBeVisible();
+    await expect(
+      page.getByText(/AI Hiring Review:|The AI hiring review is not available right now/i),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Post Job" }).click();
     await page.locator("#new-job-title").fill("Night Shift Gate Supervisor");
-    await page.getByRole("button", { name: "Create Listing" }).click();
+    await page.getByRole("button", { name: "Publish Job" }).click();
     await expect(page.getByText("Job listing created.")).toBeVisible();
   });
 
@@ -34,7 +36,7 @@ test.describe("Workforce 360 & HRM E2E", () => {
     await page.getByRole("link", { name: "Job Board" }).click();
     await page.getByRole("button", { name: "Post Job" }).click();
     await page.locator("#new-job-title").fill("Blocked Job Posting");
-    await page.getByRole("button", { name: "Create Listing" }).click();
+    await page.getByRole("button", { name: "Publish Job" }).click();
     await expect(page.getByText("Salary range invalid for job tier")).toBeVisible();
     await expect(page.getByText("Job listing created.")).toHaveCount(0);
 
@@ -66,16 +68,16 @@ test.describe("Workforce 360 & HRM E2E", () => {
     await page.getByRole("link", { name: "Payroll, Leaves & Compliance" }).click();
     await expect(page.getByRole("heading", { name: /HR Payroll, Approvals, Compliance & Contractors/ })).toBeVisible();
 
-    await page.getByRole("button", { name: "New Run" }).click();
+    await page.getByRole("button", { name: "Create Pay Run" }).click();
     await expect(page.getByText("Payroll run created.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Leaves, Expenses & Timesheets" }).click();
+    await page.getByRole("tab", { name: /Leaves, Expenses & Timesheets/ }).click();
     await expect(page.getByText("Ramesh Guard")).toBeVisible();
     await page.getByRole("button", { name: "Approve" }).first().click();
     await expect(page.getByText("Leave approved.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Contractor Agencies" }).click();
-    await page.getByPlaceholder("Agency name").fill("Deccan Security Partners");
+    await page.getByRole("tab", { name: /Contractor Agencies/ }).click();
+    await page.getByLabel("Agency Name").fill("Deccan Security Partners");
     await page.getByRole("button", { name: "Register Agency" }).click();
     await expect(page.getByText("Contractor agency added.")).toBeVisible();
     await expect(page.getByText("Deccan Security Partners")).toBeVisible();

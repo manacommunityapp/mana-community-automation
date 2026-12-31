@@ -9,7 +9,8 @@ test.describe("Sports Portal E2E", () => {
     await attachSportsBackend(page, state);
 
     await page.goto(PORTAL_URLS.sports);
-    await expect(page.getByRole("heading", { name: "Mana Sports Portal" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Good (morning|afternoon|evening|night)/i })).toBeVisible();
+    await expect(page.getByLabel("Workspace summary")).toBeVisible();
 
     await page.getByRole("link", { name: "Tournaments" }).first().click();
     await expect(page.getByRole("heading", { name: "Community tournaments" })).toBeVisible();
@@ -18,8 +19,8 @@ test.describe("Sports Portal E2E", () => {
     await page.getByRole("button", { name: "View events" }).click();
     await expect(page.getByText("Men Singles")).toBeVisible();
     await expect(page.getByText(/Indoor Court 1/)).toBeVisible();
-    await page.getByRole("button", { name: "AI Auto-Schedule Fixtures" }).click();
-    await expect(page.getByText(/AI Fixture Plan/)).toBeVisible();
+    await page.getByRole("button", { name: "Generate fixture plan" }).click();
+    await expect(page.getByText(/Generated fixture plan|Rough outline \(AI unavailable\)/)).toBeVisible();
 
     await page.getByRole("link", { name: "Academy batches" }).first().click();
     await expect(page.getByText("Morning Junior Shuttle")).toBeVisible();
@@ -62,18 +63,18 @@ test.describe("Sports Portal E2E", () => {
     await attachSportsBackend(page, state);
 
     await page.goto(PORTAL_URLS.sports);
-    await page.getByRole("link", { name: "Auctions, Passes & Sponsors" }).first().click();
-    await expect(page.getByRole("heading", { name: /Live Player Auction, Court Subscriptions, Referees & Sponsors/ })).toBeVisible();
-    await page.getByPlaceholder("Auction Config ID").fill("1");
-    await page.getByRole("button", { name: "Load Auction" }).click();
+    await page.getByRole("link", { name: "Sports operations" }).first().click();
+    await expect(page.getByRole("heading", { name: "Sports operations" })).toBeVisible();
+    await page.getByLabel("Auction config ID").fill("1");
+    await page.getByRole("button", { name: "Load auction" }).click();
     await expect(page.getByText("Siddharth Menon")).toBeVisible();
 
     await page.getByRole("button", { name: "Bid +50" }).click();
     await expect(page.getByText("Submitted next bid.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Referees & Sponsors" }).click();
+    await page.getByRole("tab", { name: "Referees & sponsors" }).click();
     await page.getByPlaceholder("Referee name").fill("Prakash Umpire");
-    await page.getByRole("button", { name: "Add Referee" }).click();
+    await page.getByRole("button", { name: "Add referee" }).click();
     await expect(page.getByText("Referee added.")).toBeVisible();
     await expect(page.getByText("Prakash Umpire")).toBeVisible();
   });

@@ -16,7 +16,7 @@ test.describe("Open User Platform E2E (Guest, Standalone Non-Resident, and Resid
     // 1. Sign-in page offers link to unauthenticated Explore
     await page.goto(PORTAL_URLS.resident);
     await expect(page.getByRole("heading", { name: "Sign in to Mana" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Explore public activities without signing in/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Explore as guest/i }).first()).toBeVisible();
 
     // 2. Explore listing with filters
     await page.goto(`${PORTAL_URLS.resident}/explore/Hyderabad`);

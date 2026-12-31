@@ -109,6 +109,7 @@ test.describe("Resident Hub E2E", () => {
     await expect(page.getByText("Basement B1 Charger 1")).toBeVisible();
     await page.getByPlaceholder("Expense title (e.g. Badminton Lights)").fill("Court Light Fee");
     await page.getByPlaceholder("Total ₹").fill("600");
+    await page.getByPlaceholder("Split with (names, separated by commas)").fill("Rohan, Priya");
     await page.getByRole("button", { name: "Create split" }).click();
     await expect(page.getByText("Split bill created.")).toBeVisible();
     await expect(page.getByText("Court Light Fee")).toBeVisible();
@@ -215,8 +216,9 @@ test.describe("Resident Hub E2E", () => {
     await page.getByRole("link", { name: "Insurance Hub" }).click();
     await expect(page.getByRole("heading", { name: /Insurance Hub, Claims Assistance & Group Cover/ })).toBeVisible();
     await expect(page.getByText("Family Shield Floater")).toBeVisible();
-    await page.getByRole("button", { name: "Request Quote" }).click();
-    await expect(page.getByText("Quote request submitted.")).toBeVisible();
+    await page.getByRole("button", { name: "Insurer Consents" }).click();
+    await page.getByRole("button", { name: "Allow sharing my details for quotes" }).click();
+    await expect(page.getByText("Insurer data sharing consent granted.")).toBeVisible();
 
     // 7. UPI Pay & History, AI Concierge & mKit Calculators
     await page.getByRole("link", { name: "UPI Pay & History" }).click();
