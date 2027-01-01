@@ -1,0 +1,43 @@
+{
+  "id": "mana-community",
+  "displayName": "Mana Community",
+  "category": "Operations & Automation",
+  "description": "Unified Nod agent plugin for Mana Community's 10 web portals, 10 mobile apps, and 176 self-hosted n8n workflows with Trust Check approval gates.",
+  "interface": "mcp",
+  "auth": {
+    "type": "bearer",
+    "tokenEnv": "MANA_NOD_API_TOKEN",
+    "optionalOnLoopback": true,
+    "instructions": "Set MANA_NOD_API_TOKEN in nod/.env.nod when exposing the MCP bridge beyond localhost."
+  },
+  "healthCheck": {
+    "method": "GET",
+    "url": "http://localhost:4320/healthz"
+  },
+  "surfaces": {
+    "webPortals": [
+      "resident",
+      "community-admin",
+      "super-admin",
+      "vendor",
+      "sports",
+      "healthcare",
+      "service-provider",
+      "operations",
+      "workforce",
+      "education"
+    ],
+    "mobileApps": [
+      "community",
+      "gate",
+      "partner",
+      "field",
+      "sports",
+      "education",
+      "healthpro",
+      "manage",
+      "workforce",
+      "platform"
+    ]
+  }
+}

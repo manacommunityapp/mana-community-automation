@@ -1,0 +1,17 @@
+{
+  "name": "mana-community",
+  "version": "1.0.0",
+  "description": "Connect Nod by n8n to all 10 Mana Community web portals, all 10 mobile apps, and 176 self-hosted n8n workflows with Human-in-the-Loop Trust Checks.",
+  "author": {
+    "name": "Mana Community"
+  },
+  "license": "UNLICENSED",
+  "mcpServers": "./mcp.json",
+  "skills": "../skills",
+  "extensions": {
+    "io.n8n.nod": {
+      "appManifest": "./app.json",
+      "contract": "./contract.json"
+    }
+  }
+}

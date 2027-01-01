@@ -1,0 +1,48 @@
+# Mana Community - Nod MCP Bridge + n8n Integration Stack
+# Run alongside ../docker-compose.yml (shares the mana-community-network bridge).
+#
+# Start MCP Bridge + n8n together:
+#   docker compose -f docker-compose.yml -f nod/docker-compose.nod.yml up -d
+#
+# For the full self-hosted Nod desktop/browser agent (PostgreSQL + Chromium + Workspace),
+# clone https://github.com/n8n-io/nod and run its deployment/self-host/docker-compose.yml
+# on the same `mana-community-network`, then register ./app-plugin inside Nod.
+
+services:
+  mana-nod-mcp:
+    image: node:22-alpine
+    container_name: mana-nod-mcp-bridge
+    restart: unless-stopped
+    working_dir: /app
+    command: ["node", "nod/mcp-server/server.mjs"]
+    ports:
+      - "${MANA_NOD_MCP_PORT:-4320}:4320"
+    environment:
+      - NODE_ENV=production
+      - MANA_NOD_MCP_HOST=0.0.0.0
+      - MANA_NOD_MCP_PORT=4320
+      - NOD_PUBLIC_URL=${NOD_PUBLIC_URL:-http://localhost:4310}
+      - NOD_AUTH_TOKEN=${NOD_AUTH_TOKEN:-}
+      - MANA_NOD_API_TOKEN=${MANA_NOD_API_TOKEN:-}
+      - MANA_NOD_ALLOWED_ORIGINS=${MANA_NOD_ALLOWED_ORIGINS:-http://localhost:4310,http://localhost:5173}
+      - N8N_BASE_URL=${N8N_BASE_URL:-http://n8n:5678}
+      - N8N_WEBHOOK_BASE_URL=${N8N_WEBHOOK_BASE_URL:-http://n8n:5678/webhook}
+      - N8N_MCP_URL=${N8N_MCP_URL:-http://n8n:5678/mcp-server/http}
+      - MANA_BACKEND_API_URL=${MANA_BACKEND_API_URL:-http://host.docker.internal:8080/api}
+      - MANA_NOD_APPROVALS_FILE=/data/approvals.json
+    volumes:
+      - ./nod:/app/nod:ro
+      - ./n8n/workflows:/app/n8n/workflows:ro
+      - mana_nod_mcp_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:4320/healthz || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - mana-network
+
+volumes:
+  mana_nod_mcp_data:
+    name: mana_nod_mcp_data
