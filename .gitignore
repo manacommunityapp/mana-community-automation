@@ -8,4 +8,6 @@ blob-report/
 .env.local
 .n8n/
 n8n-local-data/
+nod/.env.nod
+nod/data/
 *.log
